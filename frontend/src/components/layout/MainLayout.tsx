@@ -1,16 +1,30 @@
-import { Outlet } from 'react-router'
+import { useEffect, useRef } from 'react'
+import { Outlet, useLocation } from 'react-router'
 import { useSite } from '@/context/site-context'
+import { AdmissionBadge } from './AdmissionBadge'
 import { AnnouncementPopup } from './AnnouncementPopup'
+import { BackToTop } from './BackToTop'
 import { Footer } from './Footer'
 import { Header } from './Header'
 import { ScrollManager } from './ScrollManager'
+import type { ScrollState } from './ScrollManager'
 
 /**
  * Page chrome shared by every route; the current page renders in place of the Outlet.
  * It stays mounted while visitors move between pages, so the announcement popup shows once per visit.
  */
 export function MainLayout() {
-  const { announcement } = useSite()
+  const { announcement, navigation } = useSite()
+  const { pathname, state } = useLocation()
+  const mainRef = useRef<HTMLElement>(null)
+  // Links that only switch a tab inside a page (see SideNavLayout) ask to keep the scroll position.
+  const switchingTab = (state as ScrollState | null)?.keepScroll === true
+
+  // Each new page fades in (the browser's own animate(), no library needed). Switching tabs inside a page is
+  // animated by the page itself.
+  useEffect(() => {
+    if (!switchingTab) mainRef.current?.animate({ opacity: [0, 1] }, { duration: 400, easing: 'ease-out' })
+  }, [pathname, switchingTab])
 
   return (
     <>
@@ -22,10 +36,12 @@ export function MainLayout() {
         Skip to content
       </a>
       <Header />
-      <main id="main">
+      <main id="main" ref={mainRef}>
         <Outlet />
       </main>
       <Footer />
+      <BackToTop />
+      {navigation.admissionBadge && <AdmissionBadge content={navigation.admissionBadge} />}
       {announcement.enabled && <AnnouncementPopup announcement={announcement} />}
     </>
   )

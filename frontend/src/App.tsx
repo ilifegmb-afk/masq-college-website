@@ -1,10 +1,11 @@
 import { useEffect } from 'react'
+import { MotionConfig } from 'motion/react'
 import { BrowserRouter, Route, Routes } from 'react-router'
 import { MainLayout } from '@/components/layout'
 import { FullPageMessage } from '@/components/ui'
 import { SiteProvider } from '@/context/SiteProvider'
 import { useSiteContent } from '@/hooks'
-import { hideSplash } from '@/lib'
+import { easeSmooth, hideSplash } from '@/lib'
 import { AboutPage } from '@/pages/AboutPage'
 import { AdmissionsPage } from '@/pages/AdmissionsPage'
 import { AlumniPage } from '@/pages/AlumniPage'
@@ -37,25 +38,29 @@ function App() {
 
   return (
     <SiteProvider site={site}>
-      <BrowserRouter>
-        <Routes>
-          <Route element={<MainLayout />}>
-            <Route index element={<HomePage />} />
-            <Route path="about/:section?" element={<AboutPage />} />
-            <Route path="academics/departments/:slug/:section?" element={<DepartmentPage />} />
-            <Route path="academics/programmes/:degree?" element={<ProgrammesPage />} />
-            <Route path="admissions/:section?" element={<AdmissionsPage />} />
-            <Route path="examination/:section?" element={<ExaminationPage />} />
-            <Route path="research/:section?" element={<ResearchPage />} />
-            <Route path="library/:section?" element={<LibraryPage />} />
-            <Route path="student-corner/:section?" element={<StudentCornerPage />} />
-            <Route path="placement/:section?" element={<PlacementPage />} />
-            <Route path="iqac/:section?" element={<IqacPage />} />
-            <Route path="alumni/:section?" element={<AlumniPage />} />
-            <Route path="*" element={<NotFoundPage />} />
-          </Route>
-        </Routes>
-      </BrowserRouter>
+      {/* Settings for every Motion animation: one easing curve and length unless a component says otherwise, and
+          no movement (fades only) for visitors who have asked their system for reduced motion. */}
+      <MotionConfig reducedMotion="user" transition={{ duration: 0.5, ease: easeSmooth }}>
+        <BrowserRouter>
+          <Routes>
+            <Route element={<MainLayout />}>
+              <Route index element={<HomePage />} />
+              <Route path="about/:section?" element={<AboutPage />} />
+              <Route path="academics/departments/:slug/:section?" element={<DepartmentPage />} />
+              <Route path="academics/programmes/:degree?" element={<ProgrammesPage />} />
+              <Route path="admissions/:section?" element={<AdmissionsPage />} />
+              <Route path="examination/:section?" element={<ExaminationPage />} />
+              <Route path="research/:section?" element={<ResearchPage />} />
+              <Route path="library/:section?" element={<LibraryPage />} />
+              <Route path="student-corner/:section?" element={<StudentCornerPage />} />
+              <Route path="placement/:section?" element={<PlacementPage />} />
+              <Route path="iqac/:section?" element={<IqacPage />} />
+              <Route path="alumni/:section?" element={<AlumniPage />} />
+              <Route path="*" element={<NotFoundPage />} />
+            </Route>
+          </Routes>
+        </BrowserRouter>
+      </MotionConfig>
     </SiteProvider>
   )
 }

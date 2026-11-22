@@ -1,10 +1,38 @@
 import { useEffect, useRef } from 'react'
 import type { ReactNode } from 'react'
+import { motion, stagger } from 'motion/react'
+import type { Variants } from 'motion/react'
 import { cn } from '@/lib'
 
 const sizes = {
   md: 'max-w-md',
   lg: 'max-w-lg',
+  xl: 'max-w-4xl',
+}
+
+/**
+ * The popup box. Opening: it springs up into place, then the parts marked with `modalItem` (src/lib/motion.ts)
+ * slide in one after another. Closing: it fades and sinks away, a little quicker.
+ */
+const popup: Variants = {
+  open: {
+    opacity: 1,
+    y: 0,
+    scale: 1,
+    transition: {
+      type: 'spring',
+      bounce: 0.25,
+      visualDuration: 0.4,
+      opacity: { duration: 0.25, ease: 'easeOut' },
+      delayChildren: stagger(0.06, { startDelay: 0.1 }),
+    },
+  },
+  closed: {
+    opacity: 0,
+    y: 24,
+    scale: 0.96,
+    transition: { duration: 0.2, ease: 'easeIn' },
+  },
 }
 
 interface ModalProps {
@@ -19,55 +47,37 @@ interface ModalProps {
 
 /**
  * A centred popup over a dimmed page. It is a native <dialog>, so focus stays inside while it is
- * open and returns to where it was when it closes. It fades and rises in as it opens, and fades and
- * sinks away as it closes (no animation for visitors who prefer reduced motion).
+ * open and returns to where it was when it closes. Visitors who prefer reduced motion get a plain fade.
  */
 export function Modal({ open, onClose, labelledBy, size = 'md', children }: ModalProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
 
-  // Open or close the native dialog whenever `open` changes.
+  // Show the native dialog as soon as `open` turns true. Closing waits for the closing animation (see onAnimationComplete).
   useEffect(() => {
     const dialog = dialogRef.current
-    if (!dialog) return
-
-    if (open) {
-      delete dialog.dataset.closing
-      if (!dialog.open) dialog.showModal()
-      return
-    }
-
-    if (!dialog.open) return
-
-    // Closing: `data-closing` starts the closing animation, and the dialog really closes when it ends.
-    // With reduced motion there is no animation, so it closes straight away.
-    let stillClosing = true
-    dialog.dataset.closing = ''
-    Promise.all(dialog.getAnimations().map((animation) => animation.finished))
-      .then(() => {
-        if (stillClosing) dialog.close()
-      })
-      .catch(() => {}) // The animation was cut short because the popup opened again.
-
-    return () => {
-      stillClosing = false
-    }
+    if (open && dialog && !dialog.open) dialog.showModal()
   }, [open])
 
   return (
-    <dialog
+    <motion.dialog
       ref={dialogRef}
       aria-labelledby={labelledBy}
+      initial="closed"
+      animate={open ? 'open' : 'closed'}
+      variants={popup}
+      onAnimationComplete={(definition) => {
+        if (definition === 'closed') dialogRef.current?.close()
+      }}
+      // Lets the dark backdrop fade out while the box closes (see the classes below).
+      data-closing={open ? undefined : ''}
       // Esc: hand the closing to the caller, so the closing animation plays.
       onCancel={(event) => {
         event.preventDefault()
         onClose()
       }}
-      // Fired once the dialog has closed: by close() above, or straight away by the browser (Esc
+      // Fired once the dialog has closed: after the closing animation, or straight away by the browser (Esc
       // before the visitor has clicked anything on the page skips the animation).
-      onClose={(event) => {
-        delete event.currentTarget.dataset.closing
-        onClose()
-      }}
+      onClose={() => onClose()}
       // A click on the dialog element itself, not its content, means the dark backdrop was clicked.
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose()
@@ -75,13 +85,11 @@ export function Modal({ open, onClose, labelledBy, size = 'md', children }: Moda
       className={cn(
         'm-auto w-[calc(100%-2rem)] overflow-hidden rounded-2xl bg-white p-0 text-body shadow-2xl',
         'backdrop:bg-heading/60 backdrop:backdrop-blur-sm',
-        // The opening animation plays each time the dialog appears; data-closing swaps in the closing one.
-        'motion-safe:animate-popup-in motion-safe:backdrop:animate-backdrop-in',
-        'motion-safe:data-closing:animate-popup-out motion-safe:data-closing:backdrop:animate-backdrop-out',
+        'motion-safe:backdrop:animate-backdrop-in motion-safe:data-closing:backdrop:animate-backdrop-out',
         sizes[size],
       )}
     >
       {children}
-    </dialog>
+    </motion.dialog>
   )
 }

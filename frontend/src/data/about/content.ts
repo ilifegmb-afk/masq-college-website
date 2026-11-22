@@ -34,6 +34,17 @@ export const aboutContent: AboutContent = {
     ],
   },
 
+  founders: {
+    blocks: [
+      {
+        paragraphs: [
+          'MASQ College began in 1982 as the dream of a few families who wanted every child of the region, whatever their means, to have a place in higher education. They gave their land, their savings and their time to build it.',
+          'Everything the college is today rests on their foundation. We remember them with gratitude, and we carry their values forward.',
+        ],
+      },
+    ],
+  },
+
   visionMission: {
     images: [
       { url: '/images/vision/vision.jpg', alt: 'Students on the campus' },

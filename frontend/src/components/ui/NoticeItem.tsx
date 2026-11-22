@@ -1,7 +1,8 @@
+import { FiExternalLink } from 'react-icons/fi'
 import { useFormatters } from '@/hooks'
+import { attachmentTypes } from '@/lib'
 import type { Notice } from '@/types/common'
 import { AppLink } from './AppLink'
-import { AttachmentList } from './AttachmentList'
 
 interface NoticeItemProps {
   notice: Notice
@@ -9,10 +10,14 @@ interface NoticeItemProps {
   newLabel: string
 }
 
-/** One row of the announcements / noticeboard lists: calendar date, title and attached files. */
+/**
+ * One row of the announcements / noticeboard lists: calendar date and title. A notice has one document, and
+ * its title opens it in a new tab; without a document the title opens the notice's own page, if it has one.
+ */
 export function NoticeItem({ notice, newLabel }: NoticeItemProps) {
   const { date, dateParts } = useFormatters()
   const { day, month } = dateParts(notice.date)
+  const document = notice.attachments?.[0]
 
   return (
     <div className="flex gap-4 border-b border-line px-6 py-4 transition-colors hover:bg-surface/60">
@@ -32,7 +37,21 @@ export function NoticeItem({ notice, newLabel }: NoticeItemProps) {
       <div className="min-w-0 flex-1">
         <h3 className="flex flex-wrap items-center gap-x-2 gap-y-1 text-base font-medium leading-snug">
           <span>
-            {notice.href ? (
+            {document ? (
+              <a
+                href={document.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-baseline gap-1.5 transition-colors hover:text-primary"
+              >
+                {notice.title}
+                <span className="shrink-0 rounded bg-surface px-1.5 py-0.5 text-[0.65rem] font-semibold uppercase leading-none text-body">
+                  {attachmentTypes[document.type].label}
+                </span>
+                <FiExternalLink aria-hidden className="shrink-0 self-center text-sm text-body" />
+                <span className="sr-only">(opens the document in a new tab)</span>
+              </a>
+            ) : notice.href ? (
               <AppLink href={notice.href} className="transition-colors hover:text-primary">
                 {notice.title}
               </AppLink>
@@ -47,11 +66,6 @@ export function NoticeItem({ notice, newLabel }: NoticeItemProps) {
           )}
         </h3>
 
-        {notice.attachments && (
-          <div className="mt-2.5">
-            <AttachmentList attachments={notice.attachments} />
-          </div>
-        )}
       </div>
     </div>
   )

@@ -1,10 +1,10 @@
-import { Section } from '@/components/ui'
+import { BlurFade, Section } from '@/components/ui'
 import type { Partner, PartnersContent } from '@/types/home'
 
 export function PartnersSection({ content }: { content: PartnersContent }) {
   return (
     <Section>
-      <div className="grid items-center gap-8 lg:grid-cols-12">
+      <BlurFade className="grid items-center gap-8 lg:grid-cols-12">
         <h2 className="text-2xl lg:col-span-3">{content.title}</h2>
         <ul className="flex flex-wrap items-center justify-center gap-4 lg:col-span-9 lg:justify-between">
           {content.items.map((partner) => (
@@ -13,7 +13,7 @@ export function PartnersSection({ content }: { content: PartnersContent }) {
             </li>
           ))}
         </ul>
-      </div>
+      </BlurFade>
     </Section>
   )
 }

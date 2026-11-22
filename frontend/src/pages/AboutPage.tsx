@@ -25,7 +25,7 @@ export function AboutPage() {
         trail={['About']}
         current={activeSection.label}
         subtitle={institute.tagline}
-        imageUrl="/images/hero/campus.jpg"
+        imageUrl="/images/hero/campus.webp"
       />
       <Section>
         <SideNavLayout label="About sections" basePath="/about" items={aboutSections} activeId={activeSection.id}>

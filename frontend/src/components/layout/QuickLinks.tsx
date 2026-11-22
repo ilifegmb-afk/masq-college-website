@@ -1,0 +1,149 @@
+import { useCallback, useEffect, useId, useRef, useState } from 'react'
+import { AnimatePresence, motion } from 'motion/react'
+import type { Variants } from 'motion/react'
+import { FiChevronDown, FiExternalLink, FiGrid } from 'react-icons/fi'
+import { AppLink, Button } from '@/components/ui'
+import { cn, easeSmooth, loginIcons, quickLinkIcons } from '@/lib'
+import type { LoginMenu, QuickLinksMenu } from '@/types/navigation'
+
+interface QuickLinksProps {
+  menu: QuickLinksMenu
+  login: LoginMenu
+}
+
+/** The panel drops in from just under the button; its tiles follow one after another. */
+const panelVariants: Variants = {
+  closed: { opacity: 0, y: -8, scale: 0.98, transition: { duration: 0.15 } },
+  open: {
+    opacity: 1,
+    y: 0,
+    scale: 1,
+    transition: { duration: 0.3, ease: easeSmooth, staggerChildren: 0.025, delayChildren: 0.05 },
+  },
+}
+
+const tileVariants: Variants = {
+  // Quick on the way out: the panel waits for its tiles before it is removed.
+  closed: { opacity: 0, y: 6, transition: { duration: 0.1 } },
+  open: { opacity: 1, y: 0, transition: { duration: 0.3, ease: easeSmooth } },
+}
+
+/**
+ * The Quick Links button in the header. It opens a panel just below it: the login choices first, then a grid of
+ * shortcuts without borders. The panel closes on Escape, on a click outside it, or when a link is chosen.
+ */
+export function QuickLinks({ menu, login }: QuickLinksProps) {
+  const [open, setOpen] = useState(false)
+  const rootRef = useRef<HTMLDivElement>(null)
+  const panelId = useId()
+  const close = useCallback(() => setOpen(false), [])
+
+  useEffect(() => {
+    if (!open) return
+
+    const onPointerDown = (event: PointerEvent) => {
+      if (!rootRef.current?.contains(event.target as Node)) close()
+    }
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return
+      close()
+      // Back to the button, so keyboard users are not left stranded.
+      rootRef.current?.querySelector('button')?.focus()
+    }
+
+    document.addEventListener('pointerdown', onPointerDown)
+    document.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown)
+      document.removeEventListener('keydown', onKeyDown)
+    }
+  }, [open, close])
+
+  return (
+    // On phones the panel hangs from the whole header (it is the nearest positioned box), so it can span the screen
+    // width; from tablet width it hangs from this button.
+    <div ref={rootRef} className="sm:relative">
+      <Button
+        variant="outline"
+        size="sm"
+        aria-expanded={open}
+        aria-controls={panelId}
+        aria-label={menu.label}
+        onClick={() => setOpen((value) => !value)}
+        className="whitespace-nowrap bg-white"
+      >
+        <FiGrid aria-hidden className="text-base" />
+        {/* Phones show just the icon, leaving room for the college name. */}
+        <span className="hidden sm:inline">{menu.label}</span>
+        <FiChevronDown aria-hidden className={cn('hidden transition-transform duration-300 sm:block', open && 'rotate-180')} />
+      </Button>
+
+      <AnimatePresence>
+        {open && (
+          <motion.nav
+            id={panelId}
+            aria-label={menu.label}
+            variants={panelVariants}
+            initial="closed"
+            animate="open"
+            exit="closed"
+            className="absolute inset-x-4 top-full z-50 mt-1 origin-top rounded-2xl bg-white p-4 shadow-2xl ring-1 ring-heading/5 sm:inset-x-auto sm:right-0 sm:mt-3 sm:w-[27rem] sm:origin-top-right sm:p-5"
+          >
+            {/* A small pointer up to the button. */}
+            <span aria-hidden className="absolute -top-1.5 right-8 hidden h-3 w-3 rotate-45 rounded-sm bg-white sm:block" />
+
+            <p className="px-1 text-xs font-semibold uppercase tracking-widest text-body">{login.label}</p>
+            <ul className="mt-2 grid gap-2 sm:grid-cols-2">
+              {login.options.map((option) => {
+                const Icon = loginIcons[option.icon]
+                return (
+                  <motion.li key={option.id} variants={tileVariants}>
+                    <a
+                      href={option.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={close}
+                      className="group flex items-center gap-3 rounded-xl bg-primary/5 p-3 transition-colors hover:bg-primary"
+                    >
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white text-xl text-primary shadow-sm">
+                        <Icon aria-hidden />
+                      </span>
+                      <span className="min-w-0 flex-1 text-sm font-semibold text-heading transition-colors group-hover:text-white">
+                        {option.label}
+                      </span>
+                      <FiExternalLink aria-hidden className="shrink-0 text-primary transition-colors group-hover:text-white" />
+                      <span className="sr-only">(opens in a new tab)</span>
+                    </a>
+                  </motion.li>
+                )
+              })}
+            </ul>
+
+            <p className="mt-5 px-1 text-xs font-semibold uppercase tracking-widest text-body">{menu.label}</p>
+            <ul className="mt-2 grid grid-cols-3 gap-1">
+              {menu.links.map((link) => {
+                const Icon = quickLinkIcons[link.icon]
+                return (
+                  <motion.li key={link.id} variants={tileVariants}>
+                    <AppLink
+                      href={link.href}
+                      onClick={close}
+                      className="group flex h-full flex-col items-center gap-2 rounded-xl px-1 py-3 text-center transition-colors hover:bg-surface"
+                    >
+                      <span className="flex h-11 w-11 items-center justify-center rounded-full bg-primary/10 text-lg text-primary transition-colors duration-300 group-hover:bg-primary group-hover:text-white">
+                        <Icon aria-hidden />
+                      </span>
+                      <span className="text-xs font-medium leading-tight text-heading transition-colors group-hover:text-primary">
+                        {link.label}
+                      </span>
+                    </AppLink>
+                  </motion.li>
+                )
+              })}
+            </ul>
+          </motion.nav>
+        )}
+      </AnimatePresence>
+    </div>
+  )
+}

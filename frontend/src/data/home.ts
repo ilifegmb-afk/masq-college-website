@@ -1,41 +1,20 @@
 import type { HomeContent } from '@/types/home'
+import { founders } from './about/founders'
 
 // Placeholder copy and images - the backend will supply the real homepage content.
 // Photos are free Unsplash stock images (Unsplash License) in public/images/; recruiter logos are
 // brand SVGs from Simple Icons in public/images/recruiters/.
 export const home: HomeContent = {
   hero: {
-    followText: 'Follow us on Facebook, X, Instagram and LinkedIn',
     // Slide photos are stock images from Unsplash (free under the Unsplash License), stored in
-    // public/images/hero/. Replace with the college's own photos once the backend provides them.
+    // public/images/hero/ as WebP (1920 x 900). Replace with the college's own photos once the backend provides them.
     //   admissions: Indian college students, New Delhi - Sanket Mishra
     //   excellence: Maharaja Sayajirao University of Baroda, Gujarat - Vardhan Halwai
     //   campus:     campus building and lawn (location not labelled on Unsplash) - Shashank Raghuvanshi
     slides: [
-      {
-        id: 'admissions',
-        eyebrow: 'Admissions open 2026-27',
-        title: 'Build your career',
-        highlight: 'with a college that cares',
-        imageUrl: '/images/hero/admissions.jpg',
-        cta: { label: 'Apply Now', href: '/admissions' },
-      },
-      {
-        id: 'excellence',
-        eyebrow: 'Excellence in education',
-        title: 'Knowledge that builds',
-        highlight: 'character and confidence',
-        imageUrl: '/images/hero/excellence.jpg',
-        cta: { label: 'Explore Programs', href: '#programs' },
-      },
-      {
-        id: 'campus',
-        eyebrow: 'Campus life',
-        title: 'Learning beyond',
-        highlight: 'the classroom',
-        imageUrl: '/images/hero/campus.jpg',
-        cta: { label: 'See Our Campus', href: '#gallery' },
-      },
+      { id: 'admissions', imageUrl: '/images/hero/admissions.webp', alt: 'Students walking together on campus' },
+      { id: 'excellence', imageUrl: '/images/hero/excellence.webp', alt: 'A heritage college building' },
+      { id: 'campus', imageUrl: '/images/hero/campus.webp', alt: 'The campus building and its lawn' },
     ],
   },
 
@@ -57,7 +36,7 @@ export const home: HomeContent = {
     emptyLabel: 'No notices right now.',
     announcements: {
       title: 'Announcements',
-      action: { label: 'View all announcements', href: '/announcements' },
+      action: { label: 'All announcements', href: '/announcements' },
       items: [
         {
           id: 'admissions-2026-27',
@@ -67,7 +46,6 @@ export const home: HomeContent = {
           href: '/announcements/admissions-2026-27',
           attachments: [
             { id: 'prospectus', name: 'Prospectus 2026-27', url: '/files/announcements/prospectus-2026-27.pdf', type: 'pdf', sizeBytes: 2411724 },
-            { id: 'application-form', name: 'Application form', url: '/files/announcements/application-form.docx', type: 'doc', sizeBytes: 184320 },
           ],
         },
         {
@@ -87,7 +65,6 @@ export const home: HomeContent = {
           href: '/announcements/merit-scholarships',
           attachments: [
             { id: 'scholarship-guidelines', name: 'Guidelines', url: '/files/announcements/scholarship-guidelines.pdf', type: 'pdf', sizeBytes: 389120 },
-            { id: 'eligibility-list', name: 'Eligibility criteria', url: '/files/announcements/scholarship-eligibility.xlsx', type: 'sheet', sizeBytes: 96256 },
           ],
         },
         {
@@ -110,14 +87,13 @@ export const home: HomeContent = {
           date: '2026-10-20',
           attachments: [
             { id: 'sports-events', name: 'Event list', url: '/files/announcements/sports-day-events.pdf', type: 'pdf', sizeBytes: 204800 },
-            { id: 'sports-form', name: 'Registration form', url: '/files/announcements/sports-day-form.docx', type: 'doc', sizeBytes: 71680 },
           ],
         },
       ],
     },
     noticeboard: {
       title: 'Noticeboard',
-      action: { label: 'View full noticeboard', href: '/noticeboard' },
+      action: { label: 'Full noticeboard', href: '/noticeboard' },
       categories: [
         {
           id: 'student',
@@ -130,7 +106,6 @@ export const home: HomeContent = {
               isNew: true,
               attachments: [
                 { id: 'timetable', name: 'Timetable', url: '/files/notices/exam-timetable.pdf', type: 'pdf', sizeBytes: 327680 },
-                { id: 'exam-rules', name: 'Exam instructions', url: '/files/notices/exam-instructions.pdf', type: 'pdf', sizeBytes: 153600 },
               ],
             },
             {
@@ -292,6 +267,16 @@ export const home: HomeContent = {
     ],
   },
 
+  // The same founders as the About page (src/data/about/founders.ts), so they are edited in one place.
+  founders: {
+    intro: {
+      title: 'The people who built our college',
+      description: 'A few families gave their land, savings and time in 1982 so that every child of the region could study.',
+      action: { label: 'Read their story', href: '/about/founders' },
+    },
+    items: founders,
+  },
+
   categories: [
     { id: 'science', label: 'Science', imageUrl: '/images/categories/science.jpg', href: '#programs' },
     { id: 'commerce', label: 'Commerce', imageUrl: '/images/categories/commerce.jpg', href: '#programs' },
@@ -301,30 +286,24 @@ export const home: HomeContent = {
     { id: 'arts', label: 'Arts & Humanities', imageUrl: '/images/categories/arts.jpg', href: '#programs' },
   ],
 
+  // Shown beside the noticeboard. Each tab's title is its tab label.
   vision: {
     intro: {
-      title: 'About us.',
-      description:
-        'What drives us, how we work, and where we are headed as an institution.',
+      title: 'Vision & Mission',
+      action: { label: 'Read more', href: '/about/vision-mission' },
     },
     tabs: [
       {
         id: 'vision',
-        title: 'Our vision.',
+        title: 'Vision',
         summary: 'To be a college that shapes confident, capable and responsible citizens.',
         imageUrl: '/images/vision/vision.jpg',
       },
       {
         id: 'mission',
-        title: 'Our mission.',
+        title: 'Mission',
         summary: 'To deliver accessible, high-quality education with real-world relevance.',
         imageUrl: '/images/vision/mission.jpg',
-      },
-      {
-        id: 'planning',
-        title: 'Our planning.',
-        summary: 'Continuous investment in faculty, facilities and student support.',
-        imageUrl: '/images/vision/planning.jpg',
       },
     ],
   },
@@ -334,10 +313,29 @@ export const home: HomeContent = {
       title: 'Our programs',
       action: { label: 'Browse all programs', href: '/academics/programmes' },
     },
+    ctaLabel: 'View programme',
     items: [
-      { id: 'bsc-cs', title: 'B.Sc Computer Science', imageUrl: '/images/programs/bsc-cs.jpg', href: '/academics/departments/computer-science/programmes' },
-      { id: 'bcom', title: 'B.Com', imageUrl: '/images/programs/bcom.jpg', href: '/academics/departments/commerce/programmes' },
-      { id: 'bba', title: 'BBA', imageUrl: '/images/programs/bba.jpg', href: '/academics/departments/business-administration/programmes' },
+      {
+        id: 'bsc-cs',
+        title: 'B.Sc Computer Science',
+        description: 'Programming, data structures, databases and networks, with regular hands-on lab work and a final-year project.',
+        imageUrl: '/images/programs/bsc-cs.jpg',
+        href: '/academics/departments/computer-science/programmes',
+      },
+      {
+        id: 'bcom',
+        title: 'B.Com',
+        description: 'Accounting, taxation, banking and business law, with practical training in accounting software.',
+        imageUrl: '/images/programs/bcom.jpg',
+        href: '/academics/departments/commerce/programmes',
+      },
+      {
+        id: 'bba',
+        title: 'BBA',
+        description: 'Management, marketing, finance and entrepreneurship, learnt through case studies, projects and internships.',
+        imageUrl: '/images/programs/bba.jpg',
+        href: '/academics/departments/business-administration/programmes',
+      },
     ],
   },
 

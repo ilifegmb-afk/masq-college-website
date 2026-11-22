@@ -2,18 +2,26 @@ import type { IconType } from 'react-icons'
 import { FaChalkboardUser, FaFacebookF, FaInstagram, FaLinkedinIn, FaUserGraduate, FaXTwitter, FaYoutube } from 'react-icons/fa6'
 import {
   FiAward,
+  FiBarChart2,
   FiBook,
+  FiBriefcase,
+  FiCalendar,
+  FiCreditCard,
   FiBookOpen,
   FiDatabase,
   FiFile,
   FiFileText,
+  FiGift,
   FiGlobe,
   FiGrid,
   FiHeart,
+  FiHome,
   FiImage,
   FiMonitor,
   FiPaperclip,
   FiPlayCircle,
+  FiShield,
+  FiTruck,
   FiLayers,
   FiUserCheck,
   FiUsers,
@@ -22,7 +30,7 @@ import type { ELearningType } from '@/types/academics'
 import type { AttachmentType } from '@/types/common'
 import type { FeatureIconName, StatIconName } from '@/types/home'
 import type { SocialPlatform } from '@/types/institute'
-import type { LoginIconName } from '@/types/navigation'
+import type { LoginIconName, QuickLinkIconName } from '@/types/navigation'
 
 /** Maps icon names sent by the backend to components. */
 export const featureIcons: Record<FeatureIconName, IconType> = {
@@ -72,4 +80,20 @@ export const statIcons: Record<StatIconName, IconType> = {
 export const loginIcons: Record<LoginIconName, IconType> = {
   student: FaUserGraduate,
   staff: FaChalkboardUser,
+}
+
+/** Icons for the shortcuts in the Quick Links popup. */
+export const quickLinkIcons: Record<QuickLinkIconName, IconType> = {
+  results: FiBarChart2,
+  hallTicket: FiFileText,
+  calendar: FiCalendar,
+  fees: FiCreditCard,
+  scholarship: FiGift,
+  library: FiBook,
+  eResources: FiMonitor,
+  placement: FiBriefcase,
+  hostel: FiHome,
+  transport: FiTruck,
+  alumni: FiUsers,
+  naac: FiShield,
 }

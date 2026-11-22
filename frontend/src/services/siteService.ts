@@ -1,5 +1,5 @@
 import { siteContent } from '@/data'
-import { aboutContent, leaders } from '@/data/about'
+import { aboutContent, founders, foundingFacts, leaders, milestones } from '@/data/about'
 import { alumniChapters, alumniContent, alumniMembers, notableAlumni, wellWishers } from '@/data/alumni'
 import { courses, degrees, departments, faculty, programmes } from '@/data/academics'
 import { admissionsContent, courseFees } from '@/data/admissions'
@@ -134,7 +134,7 @@ export async function getAbout(): Promise<AboutDetail> {
       .map((member) => ({ ...member, department })),
   )
 
-  return { content: aboutContent, leaders, faculty: allFaculty }
+  return { content: aboutContent, founders, foundingFacts, milestones, leaders, faculty: allFaculty }
 }
 
 /**

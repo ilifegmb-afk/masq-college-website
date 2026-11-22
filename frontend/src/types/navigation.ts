@@ -27,10 +27,51 @@ export interface LoginMenu {
   options: LoginOption[]
 }
 
+export type QuickLinkIconName =
+  | 'results'
+  | 'hallTicket'
+  | 'calendar'
+  | 'fees'
+  | 'scholarship'
+  | 'library'
+  | 'eResources'
+  | 'placement'
+  | 'hostel'
+  | 'transport'
+  | 'alumni'
+  | 'naac'
+
+/** A shortcut in the Quick Links popup, e.g. Results. */
+export interface QuickLink extends LinkItem {
+  id: string
+  icon: QuickLinkIconName
+}
+
+/** The Quick Links button in the header and the shortcuts shown in its popup (with the Login choices above them). */
+export interface QuickLinksMenu {
+  label: string
+  links: QuickLink[]
+}
+
+/** The "Admissions open" mascot fixed in the corner of every page, holding a sign. */
+export interface AdmissionBadgeContent {
+  /** First line of the sign, e.g. "Admissions Open". Keep it short: it is squeezed to fit the sign. */
+  title: string
+  /** Second line of the sign, e.g. "2026-27". */
+  subtitle?: string
+  /** The call to action in the speech bubble on hover, e.g. "Apply Now". */
+  label: string
+  href: string
+}
+
 export interface Navigation {
   main: NavItem[]
   /** Login button at the right end of the menu; it opens a popup listing `options`. */
   login: LoginMenu
+  /** Quick Links button beside the header button; its popup shows the login choices and these shortcuts. */
+  quickLinks: QuickLinksMenu
+  /** The floating admissions badge. Leave it out to hide the badge (e.g. once admissions close). */
+  admissionBadge?: AdmissionBadgeContent
   /** Highlighted button at the right of the header, e.g. Admission. Links to other websites open in a new tab. */
   headerAction: LinkItem
 }

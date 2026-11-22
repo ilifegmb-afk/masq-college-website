@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
+import { useInView } from 'motion/react'
 import { FiPause, FiPlay } from 'react-icons/fi'
 import { useAutoScroll } from '@/hooks'
 import { cn } from '@/lib'
@@ -25,7 +26,9 @@ export function AutoScrollArea({ label, className, children }: AutoScrollAreaPro
   const [focused, setFocused] = useState(false)
   const [stopped, setStopped] = useState(false)
 
-  const looping = useAutoScroll(viewportRef, contentRef, !(hovered || focused || stopped))
+  // Scrolled out of sight, the list holds still, so it does not keep the browser busy further down the page.
+  const onScreen = useInView(viewportRef)
+  const looping = useAutoScroll(viewportRef, contentRef, onScreen && !(hovered || focused || stopped))
 
   // The second copy only exists to make the loop seamless: keep it out of the keyboard tab order.
   useEffect(() => {

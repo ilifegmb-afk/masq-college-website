@@ -7,7 +7,7 @@ export const announcement: AnnouncementPopupContent = {
   enabled: true,
   title: 'Admissions open for 2026-27',
   message: 'Applications for undergraduate and postgraduate courses are now open. Apply online before 31 December.',
-  imageUrl: '/images/hero/admissions.jpg',
+  imageUrl: '/images/hero/admissions.webp',
   action: { label: 'Apply Online', href: applicationUrl },
   delaySeconds: 3,
   autoCloseSeconds: 8,

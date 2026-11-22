@@ -1,22 +1,20 @@
+import type { Founder } from './about'
 import type { LinkItem, ListSection, Notice, SectionIntro } from './common'
 
 export type { Notice } from './common'
 
 export type FeatureIconName = 'heart' | 'book' | 'monitor' | 'award' | 'users' | 'globe'
 
-/* Hero */
+/* Hero: a photo-only slider */
 export interface HeroSlide {
   id: string
-  eyebrow: string
-  title: string
-  highlight: string
   imageUrl: string
-  cta: LinkItem
+  /** Describes the photo for screen readers (the slider has no other text). */
+  alt: string
 }
 
 export interface HeroContent {
   slides: HeroSlide[]
-  followText: string
 }
 
 /* Flash news ticker (runs across the top of the hero) */
@@ -32,7 +30,7 @@ export interface FlashNewsContent {
   items: FlashNewsItem[]
 }
 
-/* Announcements & noticeboard */
+/* Noticeboard: announcements are its first tab, then the notice categories. Each "view all" link is a button under the list. */
 
 export interface NoticeCategory {
   id: string
@@ -100,9 +98,10 @@ export interface Category {
   href: string
 }
 
-/* Vision / mission tabs */
+/* Vision / mission tabs (shown beside the noticeboard) */
 export interface VisionTab {
   id: string
+  /** The tab's label, e.g. "Vision". */
   title: string
   summary: string
   imageUrl: string
@@ -113,10 +112,18 @@ export interface VisionContent {
   tabs: VisionTab[]
 }
 
+/* Founders (shown on the home page; the full story is on the About page) */
+export interface FoundersContent {
+  intro: SectionIntro
+  items: Founder[]
+}
+
 /* Programs */
 export interface Program {
   id: string
   title: string
+  /** One or two sentences about the programme, shown on its card. */
+  description?: string
   imageUrl: string
   href: string
 }
@@ -190,6 +197,7 @@ export interface HomeContent {
   notices: NoticesContent
   about: AboutContent
   stats: StatsContent
+  founders: FoundersContent
   categories: Category[]
   vision: VisionContent
   programs: ListSection<Program>

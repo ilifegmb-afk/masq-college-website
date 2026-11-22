@@ -19,6 +19,7 @@ export const navigation: Navigation = {
       label: 'About',
       children: [
         { id: 'about-us', label: 'About Us', href: '/about' },
+        { id: 'founders', label: 'Founders', href: '/about/founders' },
         { id: 'vision', label: 'Vision & Mission', href: '/about/vision-mission' },
         { id: 'leadership', label: 'Leadership', href: '/about/leadership' },
         { id: 'faculty', label: 'Faculty', href: '/about/faculty' },
@@ -167,5 +168,25 @@ export const navigation: Navigation = {
       },
     ],
   },
+  // Shortcuts to the pages visitors look for most. They all point to pages of this site.
+  quickLinks: {
+    label: 'Quick Links',
+    links: [
+      { id: 'results', icon: 'results', label: 'Results', href: '/examination/results' },
+      { id: 'hall-ticket', icon: 'hallTicket', label: 'Hall Ticket', href: '/examination/hall-ticket' },
+      { id: 'calendar', icon: 'calendar', label: 'Academic Calendar', href: '/academics/calendar' },
+      { id: 'fees', icon: 'fees', label: 'Fee Structure', href: '/admissions/fees' },
+      { id: 'scholarships', icon: 'scholarship', label: 'Scholarships', href: '/admissions/scholarships' },
+      { id: 'library', icon: 'library', label: 'Library Catalogue', href: '/library/catalogue' },
+      { id: 'e-resources', icon: 'eResources', label: 'E-Resources', href: '/library/e-resources' },
+      { id: 'placement', icon: 'placement', label: 'Placement Drives', href: '/placement/drives' },
+      { id: 'hostel', icon: 'hostel', label: 'Hostels', href: '/student-corner/mens-hostel' },
+      { id: 'transport', icon: 'transport', label: 'Transport', href: '/student-corner/transport' },
+      { id: 'alumni', icon: 'alumni', label: 'Alumni', href: '/alumni' },
+      { id: 'naac', icon: 'naac', label: 'NAAC', href: '/iqac/naac' },
+    ],
+  },
+  // The owl mascot with its sign in the bottom-left corner. Remove it once admissions close.
+  admissionBadge: { title: 'Admissions Open', subtitle: '2026-27', label: 'Apply Now', href: '/admissions' },
   headerAction: { label: 'Admission', href: '/admissions' },
 }

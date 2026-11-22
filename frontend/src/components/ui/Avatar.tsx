@@ -1,17 +1,8 @@
-import { cn } from '@/lib'
+import { cn, initialsOf } from '@/lib'
 
 const sizes = {
   md: 'h-16 w-16 text-lg',
   lg: 'h-20 w-20 text-2xl',
-}
-
-/** "Dr. R. Senthil Kumar" -> "SK": skips titles and initials, keeps the first letters of the last two names. */
-function initialsOf(name: string): string {
-  const words = name.split(/\s+/).filter((word) => word.length > 0 && !word.endsWith('.'))
-  return words
-    .slice(-2)
-    .map((word) => word[0].toUpperCase())
-    .join('')
 }
 
 interface AvatarProps {

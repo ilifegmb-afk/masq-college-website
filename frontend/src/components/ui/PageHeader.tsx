@@ -1,6 +1,20 @@
+import { motion } from 'motion/react'
 import { FiChevronRight } from 'react-icons/fi'
+import { useSplashGone } from '@/hooks'
+import { easeSmooth } from '@/lib'
 import { AppLink } from './AppLink'
+import { BlurFade } from './BlurFade'
 import { Container } from './Container'
+import { TextReveal } from './TextReveal'
+
+/** Sample photo used when a page does not pass its own. Replace with a real campus photo. */
+const DEFAULT_IMAGE = '/images/hero/campus.webp'
+
+/**
+ * A soft dark shadow around the white text. It keeps the words readable over a light photo without laying
+ * any colour over the photo itself.
+ */
+const textShadow = '[text-shadow:0_1px_3px_rgb(0_0_0/0.55),0_2px_14px_rgb(0_0_0/0.45)]'
 
 interface PageHeaderProps {
   title: string
@@ -9,42 +23,61 @@ interface PageHeaderProps {
   /** Last breadcrumb: the current page, e.g. "Commerce". */
   current: string
   subtitle?: string
-  /** Optional background photo, darkened so the text stays readable. */
+  /** Background photo, shown as it is (nothing laid over it). Defaults to a sample campus photo. */
   imageUrl?: string
 }
 
-/** Dark banner at the top of inner pages: breadcrumb, title and an optional line below it. */
-export function PageHeader({ title, trail, current, subtitle, imageUrl }: PageHeaderProps) {
+/**
+ * Compact banner at the top of inner pages: breadcrumb, title and an optional line below it, over a photo.
+ * As the page opens, the photo settles from a slight zoom, the title's words rise into place and the rest fades in.
+ */
+export function PageHeader({ title, trail, current, subtitle, imageUrl = DEFAULT_IMAGE }: PageHeaderProps) {
+  const splashGone = useSplashGone()
+
   return (
     <section className="relative isolate overflow-hidden bg-heading">
-      {imageUrl && <img src={imageUrl} alt="" className="absolute inset-0 -z-10 h-full w-full object-cover opacity-40" />}
-      <div aria-hidden className="absolute inset-0 -z-10 bg-linear-to-r from-heading via-heading/85 to-heading/40" />
+      <motion.img
+        src={imageUrl}
+        alt=""
+        initial={{ scale: 1.1 }}
+        animate={splashGone ? { scale: 1 } : undefined}
+        transition={{ duration: 1.6, ease: easeSmooth }}
+        className="absolute inset-0 -z-10 h-full w-full object-cover"
+      />
 
-      <Container className="py-14 lg:py-20">
-        <nav aria-label="Breadcrumb">
-          <ol className="flex flex-wrap items-center gap-1.5 text-sm text-white/70">
-            <li>
-              <AppLink href="/" className="transition-colors hover:text-white">
-                Home
-              </AppLink>
-            </li>
-            {trail.map((step) => (
-              <li key={step} className="flex items-center gap-1.5">
-                <FiChevronRight aria-hidden />
-                {step}
+      <Container className={`py-8 lg:py-10 ${textShadow}`}>
+        <BlurFade inView={false}>
+          <nav aria-label="Breadcrumb">
+            <ol className="flex flex-wrap items-center gap-1.5 text-xs font-medium text-white/90 sm:text-sm">
+              <li>
+                <AppLink href="/" className="transition-colors hover:text-white">
+                  Home
+                </AppLink>
               </li>
-            ))}
-            <li className="flex items-center gap-1.5">
-              <FiChevronRight aria-hidden />
-              <span aria-current="page" className="text-white">
-                {current}
-              </span>
-            </li>
-          </ol>
-        </nav>
+              {trail.map((step) => (
+                <li key={step} className="flex items-center gap-1.5">
+                  <FiChevronRight aria-hidden />
+                  {step}
+                </li>
+              ))}
+              <li className="flex items-center gap-1.5">
+                <FiChevronRight aria-hidden />
+                <span aria-current="page" className="text-white">
+                  {current}
+                </span>
+              </li>
+            </ol>
+          </nav>
+        </BlurFade>
 
-        <h1 className="mt-4 max-w-3xl text-3xl text-white sm:text-4xl lg:text-5xl">{title}</h1>
-        {subtitle && <p className="mt-3 text-white/80">{subtitle}</p>}
+        <h1 className="mt-2 max-w-3xl text-2xl text-white sm:text-3xl">
+          <TextReveal text={title} inView={false} delay={0.1} />
+        </h1>
+        {subtitle && (
+          <BlurFade inView={false} delay={0.2}>
+            <p className="mt-1.5 text-sm font-medium text-white">{subtitle}</p>
+          </BlurFade>
+        )}
       </Container>
     </section>
   )

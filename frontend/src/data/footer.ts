@@ -32,7 +32,6 @@ export const footer: FooterContent = {
     title: 'Newsletter',
     description: 'Get admission updates and campus news straight to your inbox.',
     placeholder: 'Enter your email',
-    submitLabel: 'Subscribe',
   },
   bottomLinks: [
     { label: 'Terms of Service', href: '/terms' },

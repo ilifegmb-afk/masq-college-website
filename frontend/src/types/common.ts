@@ -40,6 +40,7 @@ export interface Notice {
   href?: string
   /** Shows the "new" badge. */
   isNew?: boolean
+  /** The notice's document. Its title opens the first one in a new tab; the notice shows one document only. */
   attachments?: Attachment[]
 }
 

@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import type { FocusEvent } from 'react'
+import { motion } from 'motion/react'
 import { FiChevronDown, FiChevronRight } from 'react-icons/fi'
 import { useLocation } from 'react-router'
 import { AppLink } from '@/components/ui'
-import { cn } from '@/lib'
+import { cn, pillSpring } from '@/lib'
 import type { NavItem } from '@/types/navigation'
 import { NavBadge } from './NavBadge'
 import { NavSearchInput } from './NavSearchInput'
@@ -61,8 +62,18 @@ function DesktopNavItem({ item, level, index = 0, parentOpen = true, alignRight 
   }
 
   const linkClass = isRoot
-    ? 'flex items-center gap-1 whitespace-nowrap rounded-md px-1.5 py-1.5 text-[13px] font-medium text-heading transition-colors hover:bg-primary/5 hover:text-primary 2xl:px-2 2xl:text-sm'
+    ? 'relative isolate flex items-center gap-1 whitespace-nowrap rounded-md px-1.5 py-1.5 text-[13px] font-medium text-heading transition-colors hover:text-primary 2xl:px-2 2xl:text-sm'
     : 'flex w-full items-center justify-between gap-3 rounded-md px-3 py-2 text-left text-sm text-body transition-colors hover:bg-primary/5 hover:text-primary'
+
+  // Top-level entries share one soft highlight (layoutId), which glides along the bar to the entry under the mouse.
+  const hoverHighlight = isRoot && open && (
+    <motion.span
+      layoutId="main-menu-highlight"
+      transition={pillSpring}
+      aria-hidden
+      className="absolute inset-0 -z-10 rounded-md bg-primary/5"
+    />
+  )
 
   return (
     <li
@@ -84,8 +95,9 @@ function DesktopNavItem({ item, level, index = 0, parentOpen = true, alignRight 
           aria-expanded={open}
           aria-haspopup="true"
           onClick={() => setOpen((value) => !value)}
-          className={cn(linkClass, isRoot && open && 'bg-primary/5 text-primary')}
+          className={cn(linkClass, isRoot && open && 'text-primary')}
         >
+          {hoverHighlight}
           <span>{item.label}</span>
           {isRoot ? (
             <FiChevronDown
@@ -98,6 +110,7 @@ function DesktopNavItem({ item, level, index = 0, parentOpen = true, alignRight 
         </button>
       ) : (
         <AppLink href={item.href ?? '#'} className={linkClass}>
+          {hoverHighlight}
           <span>{item.label}</span>
           {item.badge && <NavBadge>{item.badge}</NavBadge>}
         </AppLink>

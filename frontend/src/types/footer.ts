@@ -10,7 +10,6 @@ export interface NewsletterContent {
   title: string
   description: string
   placeholder: string
-  submitLabel: string
 }
 
 export interface FooterContent {

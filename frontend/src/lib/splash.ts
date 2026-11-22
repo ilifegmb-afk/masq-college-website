@@ -17,6 +17,23 @@ const fontDownloads = Promise.all(
 
 let hiding = false
 
+// Whether the loading screen has started to fade away (or was not there), and who wants to know when it does.
+let gone = !document.getElementById('splash')
+const goneListeners = new Set<() => void>()
+
+/** True once the loading screen has started to fade away. Entrance animations wait for it (see useSplashGone). */
+export function isSplashGone() {
+  return gone
+}
+
+/** Calls `listener` when the loading screen starts to fade away. Returns a function that stops listening. */
+export function onSplashGone(listener: () => void) {
+  goneListeners.add(listener)
+  return () => {
+    goneListeners.delete(listener)
+  }
+}
+
 /** Fades out the loading screen (the college logo in index.html) once the site font has arrived, then removes it. */
 export function hideSplash() {
   const splash = document.getElementById('splash')
@@ -30,6 +47,8 @@ export function hideSplash() {
 
   Promise.all([minimumTime, font]).then(() => {
     splash.classList.add('splash-hidden')
+    gone = true
+    goneListeners.forEach((listener) => listener())
     window.setTimeout(() => splash.remove(), FADE_MS)
   })
 }

@@ -1,78 +1,145 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useLayoutEffect, useRef, useState } from 'react'
+import type { CSSProperties, RefObject } from 'react'
+import { motion, useInView } from 'motion/react'
+import type { Variants } from 'motion/react'
 import { FiArrowLeft, FiArrowRight } from 'react-icons/fi'
-import { ButtonLink, Container, SocialLinks } from '@/components/ui'
-import { useAutoplay } from '@/hooks'
-import { cn } from '@/lib'
+import { useAutoplay, usePrefersReducedMotion, useSplashGone } from '@/hooks'
+import { cn, easeCurtain } from '@/lib'
 import type { HeroContent } from '@/types/home'
-import type { SocialLink } from '@/types/institute'
 
-interface HeroSliderProps {
-  content: HeroContent
-  socials: SocialLink[]
+const AUTOPLAY_MS = 4500
+/** How long a new slide takes to wipe across the previous one, in seconds. */
+const WIPE_S = 0.8
+/** How far a swipe must travel, in pixels, to change the slide. */
+const SWIPE_PX = 50
+
+/** Which way the slides are moving (1 = next, -1 = previous) and how long the wipe takes. */
+interface Move {
+  direction: number
+  duration: number
 }
 
-const AUTOPLAY_MS = 6000
+/**
+ * The new slide wipes in from the side it comes from, over the previous slide, which drifts a little the
+ * other way as it is covered. The other slides are hidden.
+ */
+const slideVariants: Variants = {
+  current: ({ direction, duration }: Move) => ({
+    clipPath: [direction > 0 ? 'inset(0% 0% 0% 100%)' : 'inset(0% 100% 0% 0%)', 'inset(0% 0% 0% 0%)'],
+    x: '0%',
+    visibility: 'visible',
+    transition: { clipPath: { duration, ease: easeCurtain }, default: { duration: 0 } },
+  }),
+  // Shown in full straight away, in case it was still wiping in when the slide changed again.
+  previous: ({ direction, duration }: Move) => ({
+    clipPath: 'inset(0% 0% 0% 0%)',
+    x: direction > 0 ? '-8%' : '8%',
+    transition: { x: { duration, ease: easeCurtain }, default: { duration: 0 } },
+  }),
+  idle: { x: '0%', visibility: 'hidden', transition: { duration: 0 } },
+}
 
 const arrowClass =
-  'absolute top-1/2 hidden h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-white/40 text-xl text-white transition hover:bg-white hover:text-primary sm:flex'
+  'absolute top-1/2 z-40 hidden h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-white/50 bg-black/15 text-xl text-white backdrop-blur-sm transition hover:bg-white hover:text-primary sm:flex'
 
-export function HeroSlider({ content, socials }: HeroSliderProps) {
-  const { slides, followText } = content
+/** Full-width photo slider at the top of the homepage. Swipe, the arrows or the dots change the photo. */
+export function HeroSlider({ content }: { content: HeroContent }) {
+  const { slides } = content
   const count = slides.length
-  const [index, setIndex] = useState(0)
+  const [{ index, previous, direction }, setSlide] = useState({ index: 0, previous: -1, direction: 1 })
   const [paused, setPaused] = useState(false)
+  // The first photo is already in place under the loading screen; the slideshow starts once that screen goes.
+  const splashGone = useSplashGone()
+  const reducedMotion = usePrefersReducedMotion()
+  // Scrolled out of sight, the slideshow waits, so it does not keep the browser busy further down the page.
+  const sectionRef = useRef<HTMLElement>(null)
+  const top = useDistanceFromPageTop(sectionRef)
+  const onScreen = useInView(sectionRef)
+  const playing = count > 1 && !paused && splashGone && onScreen
 
-  const next = useCallback(() => setIndex((i) => (i + 1) % count), [count])
-  const prev = useCallback(() => setIndex((i) => (i - 1 + count) % count), [count])
+  const goTo = useCallback(
+    (to: number, dir: number) =>
+      setSlide((slide) => (to === slide.index ? slide : { index: to, previous: slide.index, direction: dir })),
+    [],
+  )
+  const next = useCallback(
+    () => setSlide((slide) => ({ index: (slide.index + 1) % count, previous: slide.index, direction: 1 })),
+    [count],
+  )
+  const prev = useCallback(
+    () => setSlide((slide) => ({ index: (slide.index - 1 + count) % count, previous: slide.index, direction: -1 })),
+    [count],
+  )
 
-  useAutoplay(next, AUTOPLAY_MS, count > 1 && !paused, index)
+  useAutoplay(next, AUTOPLAY_MS, playing, index)
 
   if (count === 0) return null
 
+  const move: Move = { direction, duration: reducedMotion ? 0 : WIPE_S }
+
   return (
-    <section
+    <motion.section
+      ref={sectionRef}
       aria-roledescription="carousel"
       aria-label="Featured"
-      className="relative h-130 overflow-hidden bg-heading sm:h-150"
+      // isolate keeps the slides' z-index inside the slider, so the flash news strip laid over it stays on top.
+      // touch-pan-y: a sideways swipe changes the slide, while scrolling up and down still moves the page.
+      // On laptops and desktops the slider fills exactly the rest of the screen below the header and menu bar, so
+      // the whole photo is seen without scrolling (never shorter than 26rem). Phones and tablets keep a fixed
+      // height: a screen-tall slider there would crop these wide photos to a thin strip.
+      style={{ '--hero-top': `${top}px` } as CSSProperties}
+      className="relative isolate h-72 touch-pan-y overflow-hidden bg-heading sm:h-110 lg:h-[calc(100svh-var(--hero-top))] lg:min-h-104"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
+      onPanEnd={(_, info) => {
+        if (count < 2 || Math.abs(info.offset.x) < SWIPE_PX) return
+        if (info.offset.x < 0) next()
+        else prev()
+      }}
     >
-      {slides.map((slide, i) => (
-        <div
-          key={slide.id}
-          inert={i !== index}
-          aria-roledescription="slide"
-          aria-label={`${i + 1} of ${count}`}
-          className={cn(
-            'absolute inset-0 transition-opacity duration-700 motion-reduce:transition-none',
-            i === index ? 'opacity-100' : 'pointer-events-none opacity-0',
-          )}
-        >
-          <img src={slide.imageUrl} alt="" className="absolute inset-0 h-full w-full object-cover" />
-          <div className="absolute inset-0 bg-heading/60" />
+      {slides.map((slide, i) => {
+        const role = i === index ? 'current' : i === previous ? 'previous' : 'idle'
+        // While its slide is on show the photo slowly zooms out. It is reset once the slide is hidden.
+        const zoomedIn = role === 'idle' || !splashGone
 
-          <Container className="relative flex h-full flex-col items-center justify-center text-center text-white">
-            <span className="rounded-full bg-white/15 px-4 py-1.5 text-xs font-medium uppercase tracking-widest backdrop-blur">
-              {slide.eyebrow}
-            </span>
-            <h1 className="mt-6 text-4xl font-medium text-white sm:text-5xl lg:text-6xl">
-              {slide.title}
-              <br />
-              <strong className="font-bold">{slide.highlight}</strong>
-            </h1>
-            <ButtonLink href={slide.cta.href} className="mt-8">
-              {slide.cta.label}
-            </ButtonLink>
+        return (
+          <motion.div
+            key={slide.id}
+            inert={role !== 'current'}
+            aria-roledescription="slide"
+            aria-label={`${i + 1} of ${count}`}
+            custom={move}
+            variants={slideVariants}
+            initial={false}
+            animate={role}
+            className={cn(
+              'absolute inset-0 overflow-hidden',
+              role === 'current' ? 'z-20' : role === 'previous' ? 'z-10' : 'pointer-events-none',
+            )}
+          >
+            <motion.img
+              src={slide.imageUrl}
+              alt={slide.alt}
+              draggable={false}
+              // The first photo is what visitors see first, so it is fetched ahead of the others.
+              fetchPriority={i === 0 ? 'high' : 'low'}
+              decoding="async"
+              initial={false}
+              animate={{ scale: zoomedIn ? 1.1 : 1 }}
+              transition={zoomedIn ? { duration: 0 } : { duration: AUTOPLAY_MS / 1000 + WIPE_S + 1, ease: 'easeOut' }}
+              className="absolute inset-0 h-full w-full object-cover"
+            />
+          </motion.div>
+        )
+      })}
 
-            <div className="mt-10 flex flex-col items-center gap-3">
-              <SocialLinks links={socials} variant="onDark" className="justify-center" />
-              <span className="text-sm text-white/80">{followText}</span>
-            </div>
-          </Container>
-        </div>
-      ))}
+      {/* Soft shading at the top and bottom, so the news strip and the dots stay readable on any photo. */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 z-30 bg-linear-to-b from-black/35 via-transparent via-35% to-black/30"
+      />
 
       {count > 1 && (
         <>
@@ -83,23 +150,64 @@ export function HeroSlider({ content, socials }: HeroSliderProps) {
             <FiArrowRight aria-hidden />
           </button>
 
-          <div className="absolute inset-x-0 bottom-5 flex justify-center gap-2">
-            {slides.map((slide, i) => (
-              <button
-                key={slide.id}
-                type="button"
-                aria-label={`Go to slide ${i + 1}`}
-                aria-current={i === index}
-                onClick={() => setIndex(i)}
-                className={cn(
-                  'h-2.5 rounded-full transition-all',
-                  i === index ? 'w-8 bg-white' : 'w-2.5 bg-white/50 hover:bg-white/80',
-                )}
-              />
-            ))}
+          <div className="absolute inset-x-0 bottom-5 z-40 flex justify-center gap-2">
+            {slides.map((slide, i) => {
+              const active = i === index
+
+              return (
+                <button
+                  key={slide.id}
+                  type="button"
+                  aria-label={`Go to slide ${i + 1}`}
+                  aria-current={active}
+                  onClick={() => goTo(i, i > index ? 1 : -1)}
+                  className={cn(
+                    'relative h-2.5 overflow-hidden rounded-full transition-all',
+                    active ? cn('w-8', playing ? 'bg-white/40' : 'bg-white') : 'w-2.5 bg-white/50 hover:bg-white/80',
+                  )}
+                >
+                  {/* The current dot fills up until the next slide (it restarts when autoplay resumes, like the timer). */}
+                  {active && playing && (
+                    <motion.span
+                      aria-hidden
+                      initial={{ scaleX: 0 }}
+                      animate={{ scaleX: 1 }}
+                      transition={{ duration: AUTOPLAY_MS / 1000, ease: 'linear' }}
+                      className="absolute inset-0 origin-left rounded-full bg-white"
+                    />
+                  )}
+                </button>
+              )
+            })}
           </div>
         </>
       )}
-    </section>
+    </motion.section>
   )
+}
+
+/**
+ * How far below the top of the page the element starts, in pixels (the height of everything above it: the top
+ * strip, the header and the menu bar). Measured again when the window is resized or anything on the page changes
+ * size, e.g. once the site font has loaded.
+ */
+function useDistanceFromPageTop(ref: RefObject<HTMLElement | null>): number {
+  const [top, setTop] = useState(160)
+
+  useLayoutEffect(() => {
+    const element = ref.current
+    if (!element) return
+
+    const measure = () => setTop(Math.round(element.getBoundingClientRect().top + window.scrollY))
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(document.body)
+    window.addEventListener('resize', measure)
+    return () => {
+      observer.disconnect()
+      window.removeEventListener('resize', measure)
+    }
+  }, [ref])
+
+  return top
 }

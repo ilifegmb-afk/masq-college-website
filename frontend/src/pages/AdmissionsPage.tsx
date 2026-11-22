@@ -25,7 +25,7 @@ export function AdmissionsPage() {
         trail={['Admissions']}
         current={activeSection.label}
         subtitle="Everything you need to join the college: courses, eligibility, fees and instructions."
-        imageUrl="/images/hero/admissions.jpg"
+        imageUrl="/images/hero/admissions.webp"
       />
       <Section>
         <SideNavLayout label="Admission sections" basePath="/admissions" items={admissionSections} activeId={activeSection.id}>

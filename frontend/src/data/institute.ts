@@ -4,7 +4,7 @@ import type { Institute } from '@/types/institute'
 export const institute: Institute = {
   id: 'inst_masq_001',
   slug: 'masq-college',
-  name: 'MASQ College of arts & Science',
+  name: 'MASQ College of arts and Science',
   shortName: 'MASQ',
   tagline: 'Learn. Lead. Succeed.',
   status: 'Autonomous',

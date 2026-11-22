@@ -1,7 +1,17 @@
 import { useEffect, useState } from 'react'
+import { motion } from 'motion/react'
+import type { Variants } from 'motion/react'
 import { FiBell, FiExternalLink, FiX } from 'react-icons/fi'
 import { Button, ButtonLink, Modal } from '@/components/ui'
+import { easeSmooth, modalItem } from '@/lib'
 import type { AnnouncementPopupContent } from '@/types/announcement'
+
+/** The photo settles from a slight zoom as the popup opens. */
+const photoZoom: Variants = {
+  open: { scale: 1, transition: { duration: 1.2, ease: easeSmooth } },
+  // As quick as the popup's own closing, which waits for it.
+  closed: { scale: 1.12, transition: { duration: 0.2 } },
+}
 
 /**
  * Shows the latest announcement a few seconds after the website opens (`delaySeconds`). It closes by
@@ -30,9 +40,9 @@ export function AnnouncementPopup({ announcement }: { announcement: Announcement
 
   return (
     <Modal open={open} onClose={close} labelledBy="announcement-title" size="lg">
-      <div className="relative">
+      <div className="relative overflow-hidden">
         {announcement.imageUrl && (
-          <img src={announcement.imageUrl} alt="" className="aspect-[2/1] w-full object-cover" />
+          <motion.img variants={photoZoom} src={announcement.imageUrl} alt="" className="aspect-2/1 w-full object-cover" />
         )}
         <button
           type="button"
@@ -44,17 +54,23 @@ export function AnnouncementPopup({ announcement }: { announcement: Announcement
         </button>
       </div>
 
+      {/* The badge, title, message and buttons slide in one after another. */}
       <div className="p-6 sm:p-8">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-rose-50 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-rose-600">
+        <motion.span
+          variants={modalItem}
+          className="inline-flex items-center gap-1.5 rounded-full bg-rose-50 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-rose-600"
+        >
           <FiBell aria-hidden />
           New announcement
-        </span>
-        <h2 id="announcement-title" className="mt-3 text-2xl">
+        </motion.span>
+        <motion.h2 variants={modalItem} id="announcement-title" className="mt-3 text-2xl">
           {announcement.title}
-        </h2>
-        <p className="mt-2">{announcement.message}</p>
+        </motion.h2>
+        <motion.p variants={modalItem} className="mt-2">
+          {announcement.message}
+        </motion.p>
 
-        <div className="mt-6 flex flex-wrap gap-3">
+        <motion.div variants={modalItem} className="mt-6 flex flex-wrap gap-3">
           {announcement.action && (
             <ButtonLink
               href={announcement.action.href}
@@ -69,7 +85,7 @@ export function AnnouncementPopup({ announcement }: { announcement: Announcement
           <Button variant="outline" onClick={close}>
             Close
           </Button>
-        </div>
+        </motion.div>
       </div>
 
       {/* Time left before the popup closes by itself. Rendered only while open, so the countdown starts when the popup appears. */}
