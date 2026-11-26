@@ -1,4 +1,4 @@
-import { getIqac } from '@/services/siteService'
+import { getIqac } from '@/services/iqacService'
 import { useAsync } from './useAsync'
 
 /** Loads the IQAC, NAAC, NIRF, AISHE and AQAR content. */

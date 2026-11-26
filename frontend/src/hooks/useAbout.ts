@@ -1,4 +1,4 @@
-import { getAbout } from '@/services/siteService'
+import { getAbout } from '@/services/aboutService'
 import { useAsync } from './useAsync'
 
 /** Loads the About text, leadership and faculty directory. */

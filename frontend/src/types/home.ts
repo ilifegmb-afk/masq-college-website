@@ -11,6 +11,8 @@ export interface HeroSlide {
   imageUrl: string
   /** Describes the photo for screen readers (the slider has no other text). */
   alt: string
+  /** Position in the slider (0 first). The backend sends slides already sorted by it. */
+  order?: number
 }
 
 export interface HeroContent {

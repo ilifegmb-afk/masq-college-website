@@ -1,5 +1,5 @@
 import { useCallback } from 'react'
-import { getDepartment } from '@/services/siteService'
+import { getDepartment } from '@/services/academicsService'
 import { useAsync } from './useAsync'
 
 /** Loads one department (with its faculty and programmes) by slug. */

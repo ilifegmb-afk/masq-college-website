@@ -1,4 +1,4 @@
-import { getLibrary } from '@/services/siteService'
+import { getLibrary } from '@/services/libraryService'
 import { useAsync } from './useAsync'
 
 /** Loads the library text, staff, book counts, journals and e-resources. */

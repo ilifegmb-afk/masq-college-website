@@ -1,4 +1,4 @@
-import { getExamination } from '@/services/siteService'
+import { getExamination } from '@/services/examinationService'
 import { useAsync } from './useAsync'
 
 /** Loads the examination text, exam timetable and published results. */

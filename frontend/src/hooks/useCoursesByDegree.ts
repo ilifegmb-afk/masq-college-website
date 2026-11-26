@@ -1,5 +1,5 @@
 import { useCallback } from 'react'
-import { getCoursesByDegree } from '@/services/siteService'
+import { getCoursesByDegree } from '@/services/academicsService'
 import type { DegreeId } from '@/types/academics'
 import { useAsync } from './useAsync'
 

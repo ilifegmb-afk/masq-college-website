@@ -1,4 +1,4 @@
-import { getAdmissions } from '@/services/siteService'
+import { getAdmissions } from '@/services/admissionsService'
 import { useAsync } from './useAsync'
 
 /** Loads the admission text, documents, courses and fees. */
