@@ -5,6 +5,8 @@ export interface LinkItem {
 
 export interface SectionIntro {
   title: string
+  /** A word or phrase of the title to mark with a hand-drawn highlight, e.g. "highlights". */
+  highlight?: string
   description?: string
   /** Optional "browse all" style link shown beside the heading. */
   action?: LinkItem
@@ -40,6 +42,10 @@ export interface Notice {
   href?: string
   /** Shows the "new" badge. */
   isNew?: boolean
+  /** Optional photo or poster. When given, it takes the place of the calendar date, and the date moves under the title. */
+  imageUrl?: string
+  /** A sentence or two about the notice, shown in the preview card when the mouse rests on it. */
+  description?: string
   /** The notice's document. Its title opens the first one in a new tab; the notice shows one document only. */
   attachments?: Attachment[]
 }

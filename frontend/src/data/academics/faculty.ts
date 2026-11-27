@@ -27,7 +27,7 @@ export const faculty: Faculty[] = [
   },
   {
     id: 'fac-com-3',
-    departmentId: 'dept-commerce-sf',
+    departmentId: 'dept-commerce-ca',
     name: 'Mr. K. Arun Prakash',
     designation: 'Assistant Professor & Head',
     qualification: 'M.Com., M.B.A., SET',
@@ -38,7 +38,7 @@ export const faculty: Faculty[] = [
   },
   {
     id: 'fac-com-4',
-    departmentId: 'dept-commerce-sf',
+    departmentId: 'dept-commerce-ca',
     name: 'Ms. P. Divya Bharathi',
     designation: 'Assistant Professor',
     qualification: 'M.Com., NET',
@@ -156,59 +156,5 @@ export const faculty: Faculty[] = [
     email: 'karthikeyan@masqcollege.example',
   },
 
-  // Chemistry
-  {
-    id: 'fac-chem-1',
-    departmentId: 'dept-chemistry',
-    name: 'Dr. T. Ramesh',
-    designation: 'Associate Professor & Head',
-    qualification: 'M.Sc., M.Phil., Ph.D.',
-    specialization: 'Organic Chemistry',
-    experienceYears: 24,
-    email: 'ramesh@masqcollege.example',
-    isHead: true,
-  },
-  {
-    id: 'fac-chem-2',
-    departmentId: 'dept-chemistry',
-    name: 'Dr. K. Nasreen Banu',
-    designation: 'Assistant Professor',
-    qualification: 'M.Sc., Ph.D., CSIR-NET',
-    specialization: 'Environmental Chemistry',
-    experienceYears: 10,
-    email: 'nasreen.banu@masqcollege.example',
-  },
-  {
-    id: 'fac-chem-3',
-    departmentId: 'dept-chemistry',
-    name: 'Mr. P. Vignesh',
-    designation: 'Assistant Professor',
-    qualification: 'M.Sc., SET',
-    specialization: 'Physical Chemistry',
-    experienceYears: 5,
-    email: 'vignesh@masqcollege.example',
-  },
 
-  // Hindi
-  {
-    id: 'fac-hindi-1',
-    departmentId: 'dept-hindi',
-    name: 'Dr. S. Meena Kumari',
-    designation: 'Associate Professor & Head',
-    qualification: 'M.A., M.Phil., Ph.D.',
-    specialization: 'Modern Hindi Literature',
-    experienceYears: 20,
-    email: 'meena.kumari@masqcollege.example',
-    isHead: true,
-  },
-  {
-    id: 'fac-hindi-2',
-    departmentId: 'dept-hindi',
-    name: 'Mr. R. Imran Khan',
-    designation: 'Assistant Professor',
-    qualification: 'M.A., B.Ed., NET',
-    specialization: 'Translation Studies',
-    experienceYears: 6,
-    email: 'imran.khan@masqcollege.example',
-  },
 ]

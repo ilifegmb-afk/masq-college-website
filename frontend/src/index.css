@@ -21,6 +21,8 @@
   --animate-backdrop-out: backdrop-out 0.2s ease-in forwards;
   /* A bar that shrinks to nothing, showing the time left before a popup closes itself. The duration is set inline. */
   --animate-countdown: countdown 3s linear forwards;
+  /* The bell on the announcements popup: a short ring now and then. */
+  --animate-bell-ring: bell-ring 2.4s ease-in-out infinite;
   /* A soft ring that keeps spreading out from a round button and fading (the campus video's play button). */
   --animate-pulse-ring: pulse-ring 2.4s var(--ease-smooth) infinite;
   /* The admissions owl (AdmissionBadge): a gentle bob with its shadow, a blink every few seconds, a swinging
@@ -28,6 +30,7 @@
   --animate-mascot-bob: mascot-bob 3s ease-in-out infinite;
   --animate-mascot-shadow: mascot-shadow 3s ease-in-out infinite;
   --animate-mascot-blink: mascot-blink 4.5s ease-in-out infinite;
+  /* Also swings the tassels of the graduation caps on the SectionDivider ribbon. */
   --animate-mascot-tassel: mascot-tassel 2.6s ease-in-out infinite;
   --animate-mascot-wiggle: mascot-wiggle 0.7s ease-in-out;
   /* A band of light that sweeps across the college logo, then rests for a few seconds before the next sweep. */
@@ -48,6 +51,26 @@
     }
     to {
       opacity: 0;
+    }
+  }
+
+  @keyframes bell-ring {
+    0%,
+    40%,
+    100% {
+      transform: rotate(0deg);
+    }
+    8% {
+      transform: rotate(16deg);
+    }
+    16% {
+      transform: rotate(-14deg);
+    }
+    24% {
+      transform: rotate(8deg);
+    }
+    32% {
+      transform: rotate(-4deg);
     }
   }
 
@@ -256,7 +279,52 @@
 }
 
 /* Faint dotted texture used on both sides of the header (see Header.tsx). */
+/* scrollbar-slim: a 6px rounded bar in a soft brand blue (darker on hover) with no track, kept clear of rounded
+   corners. Chrome, Edge and Safari use the ::-webkit-scrollbar rules; Firefox, which has no such rules, gets its own
+   thin scrollbar in the same colour. */
+@utility scrollbar-slim {
+  @supports not selector(::-webkit-scrollbar) {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklab, var(--color-primary) 30%, transparent) transparent;
+  }
+
+  &::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: transparent;
+    margin: 12px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    border-radius: 9999px;
+    background-color: color-mix(in oklab, var(--color-primary) 28%, transparent);
+  }
+
+  &::-webkit-scrollbar-thumb:hover {
+    background-color: color-mix(in oklab, var(--color-primary) 50%, transparent);
+  }
+}
+
 @utility dot-pattern {
   background-image: radial-gradient(var(--color-line) 1.2px, transparent 1.2px);
   background-size: 18px 18px;
+}
+
+/* The side menu of inner pages (SideNavLayout): deep navy flowing into the brand blue, with a soft violet glow in
+   the top right corner and a brighter blue one in the bottom left. White text stays readable over every part of it. */
+@utility side-nav-surface {
+  background:
+    radial-gradient(circle at 100% 0%, color-mix(in oklab, var(--color-secondary) 42%, transparent), transparent 55%),
+    radial-gradient(circle at 0% 100%, color-mix(in oklab, var(--color-primary) 55%, transparent), transparent 60%),
+    linear-gradient(165deg, var(--color-heading) 0%, #1d2f6e 55%, #2747c9 100%);
+}
+
+/* Faint white dots that fade out away from the top right corner, laid over side-nav-surface. */
+@utility side-nav-dots {
+  background-image: radial-gradient(rgb(255 255 255 / 0.16) 1px, transparent 1px);
+  background-size: 14px 14px;
+  mask-image: radial-gradient(ellipse at 100% 0%, black, transparent 60%);
 }

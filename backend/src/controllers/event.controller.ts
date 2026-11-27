@@ -21,6 +21,8 @@ const getEvents = async (_req: Request, res: Response) => {
       time: event.eventDate.toLocaleTimeString("en-IN", { timeZone: TIME_ZONE, hour: "numeric", minute: "2-digit" }),
       href: event.document ? `${process.env.ADMIN_URL}${event.document}` : "/events", // the event's document
       location: "MASQ College Auditorium", // hardcoded
+      description: event.description || undefined,
+      tags: event.tags,
     })),
   });
 };

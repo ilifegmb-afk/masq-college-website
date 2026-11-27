@@ -24,10 +24,15 @@ export interface Institute {
   tagline: string
   /** Shown in brackets before the city in the header, e.g. "Autonomous". */
   status?: string
-  /** Accreditation and affiliation line in the header, e.g. 'Accredited with "A" Grade by NAAC | Affiliated to ... University'. */
+  /**
+   * Accreditation and affiliation in the header, e.g. 'Accredited with "A" Grade by NAAC | Affiliated to ... University'.
+   * May hold several lines (e.g. the sponsoring society first); each is shown on its own line.
+   */
   accreditation?: string
   description: string
   logoUrl: string
+  /** Icon in the browser tab. Also shown, with the logo, on the loading screen of the next visit (see showBrand). */
+  faviconUrl?: string
   address: Address
   contact: {
     phone: string

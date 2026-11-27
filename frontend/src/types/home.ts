@@ -45,6 +45,10 @@ export interface NoticesContent {
   newLabel: string
   /** Shown when a list has no notices. */
   emptyLabel: string
+  /** Placeholder of the search box in the noticeboard header, e.g. "Search notices". */
+  searchLabel: string
+  /** Shown when no notice in the open tab matches the search. */
+  noMatchLabel: string
   announcements: {
     title: string
     /** Optional "view all" link shown under the list. */
@@ -96,6 +100,8 @@ export interface StatsContent {
 export interface Category {
   id: string
   label: string
+  /** One line about the discipline, shown when its panel is open. */
+  description?: string
   imageUrl: string
   href: string
 }
@@ -123,11 +129,15 @@ export interface FoundersContent {
 /* Programs */
 export interface Program {
   id: string
+  /** Small heading above the title, naming what the card is, e.g. "Principal's Desk". */
+  label?: string
   title: string
-  /** One or two sentences about the programme, shown on its card. */
+  /** One or two sentences, shown on the card. */
   description?: string
   imageUrl: string
   href: string
+  /** Text of the card's link, e.g. "Read the message". Falls back to the section's `ctaLabel`. */
+  ctaLabel?: string
 }
 
 /* News */
@@ -149,6 +159,10 @@ export interface EventItem {
   date: string
   time?: string
   location: string
+  /** One or two sentences about the event, shown on its card. */
+  description?: string
+  /** Short labels shown as coloured chips, e.g. "Cultural", "Open to all". */
+  tags?: string[]
 }
 
 /* Testimonials */
@@ -157,7 +171,8 @@ export interface Testimonial {
   name: string
   role: string
   quote: string
-  avatarUrl: string
+  /** Optional: without a photo the person is shown by their initials. */
+  avatarUrl?: string
   rating: number
 }
 
@@ -200,12 +215,16 @@ export interface HomeContent {
   about: AboutContent
   stats: StatsContent
   founders: FoundersContent
+  /** Heading of the categories grid, shown in the section divider above it. */
+  categoriesIntro: SectionIntro
   categories: Category[]
   vision: VisionContent
   programs: ListSection<Program>
   news: ListSection<Post>
   events: ListSection<EventItem>
   testimonials: Testimonial[]
+  /** Where the "+N more" faces under the testimonials lead, e.g. the alumni page. */
+  testimonialsLink: LinkItem
   recruiters: RecruitersContent
   gallery: GalleryImage[]
   partners: PartnersContent

@@ -9,13 +9,18 @@ import { MobileNav } from './MobileNav'
 import { QuickLinks } from './QuickLinks'
 
 /**
- * Two rows: the college logo, name block, Quick Links and Admission buttons (scrolls away with the page), then the
- * menu bar with the Login button, which stays at the top of the window while scrolling.
+ * Two rows: the college logo and the centred name block, then the shortcut links (IQAC, NIRF, ...), Quick Links and
+ * Admission buttons on the right (scrolls away with the page); then the menu bar with the Login button, which stays at
+ * the top of the window while scrolling.
  */
 export function Header() {
   const { institute, navigation } = useSite()
   const [mobileOpen, setMobileOpen] = useState(false)
   const closeMobile = useCallback(() => setMobileOpen(false), [])
+  const accreditationLines = (institute.accreditation ?? '')
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean)
 
   // The highlighted header button opens in a new tab only if it leads to another website.
   const actionIsExternal = navigation.headerAction.href.startsWith('http')
@@ -33,15 +38,15 @@ export function Header() {
           className="dot-pattern absolute inset-0 -z-10 [mask-image:linear-gradient(to_right,black,transparent_35%,transparent_65%,black)]"
         />
 
-        {/* Wider than the page container, so the logo and the buttons sit closer to the screen edges. The name is
-            centred between the logo and the buttons, which places it a little left of the middle of the page. */}
-        <div className="mx-auto grid w-full max-w-[96rem] grid-cols-[auto_1fr_auto] items-center gap-3 px-4 py-3 sm:gap-6 sm:px-6 sm:py-4">
+        {/* Wider than the page container, so the logo and the buttons sit closer to the screen edges.
+            Columns: logo | name (centred in the free space) | shortcut links (large screens only) | buttons. */}
+        <div className="mx-auto grid w-full max-w-[96rem] grid-cols-[auto_1fr_auto] items-center gap-3 px-4 py-1 sm:gap-6 sm:px-6 sm:py-1 lg:grid-cols-[auto_1fr_auto_auto]">
           <AppLink
             href="/"
             aria-label={`${institute.name} home page`}
             className="relative block justify-self-start transition-transform hover:scale-105"
           >
-            <img src={institute.logoUrl} alt="" className="h-12 w-12 object-contain drop-shadow-md sm:h-18 sm:w-18" />
+            <img src={institute.logoUrl} alt="" className="h-12 w-12 object-contain drop-shadow-md sm:h-16 sm:w-16 lg:h-20 lg:w-20" />
             {/* A band of light sweeps across the logo every few seconds. The logo itself is the mask, so the light
                 only falls on the logo, never on its transparent corners. Off for visitors who prefer less motion. */}
             <span
@@ -53,29 +58,50 @@ export function Header() {
             </span>
           </AppLink>
 
-          {/* e.g. MASQ COLLEGE / (Autonomous) Your City-000000 / Accredited with ... | Affiliated to ... */}
+          {/* e.g. MASQ COLLEGE / (Sponsored by ...) / Accredited with ... | Affiliated to ... / (Autonomous) City, State - PIN.
+              The accreditation comes from the admin and may hold several lines; each is shown on its own line. */}
           <div className="min-w-0 text-center">
-            <p className="text-balance text-sm leading-tight font-extrabold uppercase tracking-wider text-heading sm:text-xl lg:text-2xl 2xl:text-3xl">
+            <p className="text-balance text-sm leading-tight font-extrabold uppercase tracking-wider text-[#389909] sm:text-xl lg:text-2xl">
               {institute.name}
             </p>
-            <div className="mt-1 flex items-center justify-center gap-3">
-              <span aria-hidden className="hidden h-px w-12 bg-linear-to-r from-transparent to-primary sm:block" />
-              {/* On phones it may wrap after the status, but never inside "City-000000". */}
-              <p className="text-xs font-semibold tracking-wide text-primary sm:text-sm">
-                {institute.status && `(${institute.status}) `}
-                <span className="whitespace-nowrap">
-                  {institute.address.city}-{institute.address.postalCode}
-                </span>
-              </p>
-              <span aria-hidden className="hidden h-px w-12 bg-linear-to-l from-transparent to-primary sm:block" />
-            </div>
-            {institute.accreditation && (
-              <p className="mt-1.5 hidden items-center justify-center gap-1.5 text-xs sm:flex">
-                <FiAward aria-hidden className="shrink-0 text-secondary" />
-                {institute.accreditation}
-              </p>
+            {accreditationLines.length > 0 && (
+              <div className="mt-0.5 hidden text-xs font-bold text-heading sm:block">
+                {accreditationLines.map((line, index) => (
+                  <p key={line} className="flex items-center justify-center gap-1.5">
+                    {/* The award icon marks the last line (the grade), not the sponsor line above it. */}
+                    {index === accreditationLines.length - 1 && <FiAward aria-hidden className="shrink-0 text-secondary" />}
+                    {line}
+                  </p>
+                ))}
+              </div>
             )}
+            {/* On phones it may wrap after the status or the city, but never inside "State - PIN". */}
+            <p className="mt-0.5 text-xs font-bold text-heading">
+              {institute.status && `(${institute.status}) `}
+              {institute.address.city}
+              {institute.address.state && ', '}
+              <span className="whitespace-nowrap">
+                {[institute.address.state, institute.address.postalCode].filter(Boolean).join(' - ')}
+              </span>
+            </p>
           </div>
+
+          {/* The same shortcuts as the top bar, in small type laid out like a borderless table: two columns, two
+              rows. Hidden on smaller screens to leave room for the name. */}
+          {/* <nav aria-label="Shortcuts" className="hidden lg:block">
+            <ul className="grid grid-cols-2 gap-x-6 gap-y-1.5">
+              {navigation.topBarLinks.map((link) => (
+                <li key={link.href} className="leading-none">
+                  <AppLink
+                    href={link.href}
+                    className="text-[11px] font-semibold uppercase tracking-wide text-heading transition-colors hover:text-primary"
+                  >
+                    {link.label}
+                  </AppLink>
+                </li>
+              ))}
+            </ul>
+          </nav> */}
 
           <div className="flex items-center gap-2 justify-self-end sm:gap-3">
             <QuickLinks menu={navigation.quickLinks} login={navigation.login} />
@@ -96,7 +122,8 @@ export function Header() {
       </header>
 
       {/* Solid white: a backdrop blur behind a 95% white bar was barely visible but redrawn on every scroll frame. */}
-      <div className="sticky top-0 z-40 border-y border-line bg-white shadow-sm">
+      {/* data-menu-bar: the Academics panel opens just below this bar. */}
+      <div data-menu-bar className="sticky top-0 z-40 border-y border-line bg-white shadow-sm">
         {/* Same width as the top bar, so the menu lines up with the logo and has room for every item. */}
         <div className="mx-auto flex h-12 w-full max-w-[96rem] items-center justify-between gap-4 px-4 sm:px-6">
           <button
@@ -108,7 +135,7 @@ export function Header() {
             <FiMenu aria-hidden className="text-lg" />
             Menu
           </button>
-          <DesktopNav items={navigation.main} />
+          <DesktopNav items={navigation.main} academicsPanel={navigation.academicsPanel} />
           <LoginButton login={navigation.login} />
         </div>
 

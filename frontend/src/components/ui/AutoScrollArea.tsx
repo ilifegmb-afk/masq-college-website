@@ -48,7 +48,7 @@ export function AutoScrollArea({ label, className, children }: AutoScrollAreaPro
         onBlur={(event) => {
           if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false)
         }}
-        className="h-full overflow-y-auto [mask-image:linear-gradient(to_bottom,transparent,black_1rem,black_calc(100%_-_1rem),transparent)] scrollbar-thin focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
+        className="h-full overflow-y-auto [mask-image:linear-gradient(to_bottom,transparent,black_1rem,black_calc(100%_-_1rem),transparent)] scrollbar-slim focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
       >
         <div ref={contentRef}>{children}</div>
         {looping && (

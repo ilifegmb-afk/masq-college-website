@@ -7,6 +7,7 @@ import { BackToTop } from './BackToTop'
 import { Footer } from './Footer'
 import { Header } from './Header'
 import { ScrollManager } from './ScrollManager'
+import { TopBar } from './TopBar'
 import type { ScrollState } from './ScrollManager'
 
 /**
@@ -35,6 +36,8 @@ export function MainLayout() {
       >
         Skip to content
       </a>
+      {/* Email, phone and shortcut links above the header. Comment out this line to hide it. */}
+      <TopBar />
       <Header />
       <main id="main" ref={mainRef}>
         <Outlet />

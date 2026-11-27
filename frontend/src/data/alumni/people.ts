@@ -4,22 +4,22 @@ import type { AlumniChapter, AlumniMember, NotableAlumnus, WellWisher } from '@/
 
 export const alumniMembers: AlumniMember[] = [
   { id: 'president', name: 'Mr. K. Suresh', role: 'President', batch: 'B.Com., 1995', occupation: 'Chartered Accountant' },
-  { id: 'vice-president', name: 'Dr. M. Shanthi', role: 'Vice-President', batch: 'M.Sc. Chemistry, 1998', occupation: 'Associate Professor' },
+  { id: 'vice-president', name: 'Dr. M. Shanthi', role: 'Vice-President', batch: 'M.Sc. Physics, 1998', occupation: 'Associate Professor' },
   { id: 'secretary', name: 'Mr. A. Rahman Khan', role: 'Secretary', batch: 'BBA, 2007', occupation: 'Entrepreneur' },
   { id: 'joint-secretary', name: 'Ms. P. Deepa', role: 'Joint Secretary', batch: 'BCA, 2010', occupation: 'Software Engineer' },
   { id: 'treasurer', name: 'Mr. S. Ganesh', role: 'Treasurer', batch: 'M.Com., 2003', occupation: 'Bank Manager' },
   { id: 'member-1', name: 'Mr. R. Vijay', role: 'Executive Member', batch: 'B.Sc. Computer Science, 2012', occupation: 'Data Analyst' },
-  { id: 'member-2', name: 'Ms. N. Sameera', role: 'Executive Member', batch: 'M.A. Hindi, 2011', occupation: 'School Teacher' },
+  { id: 'member-2', name: 'Ms. N. Sameera', role: 'Executive Member', batch: 'M.A. Tamil, 2011', occupation: 'School Teacher' },
   { id: 'staff-coordinator', name: 'Dr. M. Abdul Rahman', role: 'Staff Coordinator', batch: 'B.Com., 2004', occupation: 'Assistant Professor of Commerce' },
 ]
 
 export const notableAlumni: NotableAlumnus[] = [
-  { id: 'arun-kumar', name: 'Dr. S. Arun Kumar', batch: 'B.Sc. Chemistry, 2005', achievement: 'IAS officer' },
+  { id: 'arun-kumar', name: 'Dr. S. Arun Kumar', batch: 'B.Sc. Physics, 2005', achievement: 'IAS officer' },
   { id: 'nivetha', name: 'Ms. R. Nivetha', batch: 'B.Com., 2001', achievement: 'Chief Financial Officer of an IT services company' },
   { id: 'yusuf', name: 'Mr. A. Mohamed Yusuf', batch: 'BBA, 2012', achievement: 'Founder of a fintech start-up in Bengaluru' },
-  { id: 'priya', name: 'Dr. K. Priya', batch: 'M.Sc. Chemistry, 2006', achievement: 'Senior Scientist at a national research laboratory' },
+  { id: 'priya', name: 'Dr. K. Priya', batch: 'M.Sc. Physics, 2006', achievement: 'Senior Scientist at a national research laboratory' },
   { id: 'karthik', name: 'Mr. J. Karthik', batch: 'B.Com., 1999', achievement: 'International cricket umpire' },
-  { id: 'ayesha', name: 'Ms. F. Ayesha', batch: 'M.A. Hindi, 2008', achievement: 'Award-winning author and translator' },
+  { id: 'ayesha', name: 'Ms. F. Ayesha', batch: 'M.A. Tamil, 2008', achievement: 'Award-winning author and translator' },
 ]
 
 export const alumniChapters: AlumniChapter[] = [

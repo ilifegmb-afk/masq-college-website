@@ -1,102 +1,332 @@
-import { useEffect, useState } from 'react'
-import { motion } from 'motion/react'
-import type { Variants } from 'motion/react'
-import { FiBell, FiExternalLink, FiX } from 'react-icons/fi'
-import { Button, ButtonLink, Modal } from '@/components/ui'
-import { easeSmooth, modalItem } from '@/lib'
-import type { AnnouncementPopupContent } from '@/types/announcement'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+import { AnimatePresence, motion } from 'motion/react'
+import type { PanInfo } from 'motion/react'
+import { FiArrowLeft, FiArrowRight, FiBell, FiExternalLink, FiX } from 'react-icons/fi'
+import { AppLink } from '@/components/ui'
+import { usePrefersReducedMotion, useSplashGone } from '@/hooks'
+import { cn, easeSmooth } from '@/lib'
+import type { Announcement, AnnouncementPopupContent } from '@/types/announcement'
 
-/** The photo settles from a slight zoom as the popup opens. */
-const photoZoom: Variants = {
-  open: { scale: 1, transition: { duration: 1.2, ease: easeSmooth } },
-  // As quick as the popup's own closing, which waits for it.
-  closed: { scale: 1.12, transition: { duration: 0.2 } },
+/*
+ * The announcements as a slider of cards, after the testimonials slider of the FLST template ("My clients approve",
+ * a Swiper "creative" effect): the current card in front, the previous and next cards behind it on either side,
+ * shifted out by over a third of a card and a little smaller. They stand straight (FLST tips them; not wanted
+ * here). It loops.
+ */
+const SIDE_SHIFT = 38 // % of a card's width
+const SIDE_SCALE = 0.9
+/** How far (px) or how fast (px/s) a card must be dragged to move on to the next one. */
+const DRAG_DISTANCE = 70
+const DRAG_SPEED = 450
+
+/** Where a card sits relative to the front one: 0 in front, -1 just before, +1 just after (wrapping round). */
+function slot(index: number, front: number, count: number) {
+  let offset = (index - front + count) % count
+  if (offset > count / 2) offset -= count
+  return offset
 }
 
 /**
- * Shows the latest announcement a few seconds after the website opens (`delaySeconds`). It closes by
- * itself after `autoCloseSeconds` (a bar at the bottom shows the time left), or straight away with ✕,
- * Close, Esc or a click outside.
+ * The latest announcements, shown `delaySeconds` after the page appears (once the loading screen has gone) as a slider of cards over
+ * a dimmed page. The front card moves on to the next by itself after `slideSeconds` (a bar along its bottom shows
+ * the time left; it waits while the pointer is on the cards). Visitors can drag or swipe the front card, click a
+ * card behind it, use the arrow buttons or the arrow keys. Each card has its own ✕; "Close all" above them (or Esc,
+ * or a click on the dimmed page) closes every one, and the popup goes when the last card has gone.
+ *
+ * Only transform and opacity move, as whole `transform` strings, which the browser animates on the graphics card.
  */
 export function AnnouncementPopup({ announcement }: { announcement: AnnouncementPopupContent }) {
+  const { delaySeconds, slideSeconds } = announcement
   const [open, setOpen] = useState(false)
-  const close = () => setOpen(false)
-  const { delaySeconds, autoCloseSeconds: seconds } = announcement
+  const [dealt, setDealt] = useState(false)
+  const [items, setItems] = useState<Announcement[]>(announcement.items)
+  const [active, setActive] = useState(0)
+  const [closingAll, setClosingAll] = useState(false)
+  const [paused, setPaused] = useState(false)
+  const still = usePrefersReducedMotion()
+  const splashGone = useSplashGone()
+  const closeAllRef = useRef<HTMLButtonElement>(null)
+  const count = items.length
+  const front = count > 0 ? active % count : 0
 
-  // Appear once, `delaySeconds` after the page opens.
+  // Appear once, `delaySeconds` after the page can be seen (the loading screen has gone; before that the popup
+  // would open behind it). The cards are dealt in during the first moment.
   useEffect(() => {
-    const timer = window.setTimeout(() => setOpen(true), delaySeconds * 1000)
-    return () => window.clearTimeout(timer)
-  }, [delaySeconds])
+    if (!splashGone) return
+    const show = window.setTimeout(() => setOpen(true), delaySeconds * 1000)
+    const done = window.setTimeout(() => setDealt(true), delaySeconds * 1000 + 1200)
+    return () => {
+      window.clearTimeout(show)
+      window.clearTimeout(done)
+    }
+  }, [delaySeconds, splashGone])
 
-  // Once open, close by itself after `seconds`.
+  // Move by `by` cards (negative: back), wrapping round. The count is added so `active` never goes below 0.
+  const step = useCallback((by: number) => setActive((current) => current + by + count * 100), [count])
+
+  // Close all: first mark the cards as leaving together, then, a frame later, remove them (a leaving card uses the
+  // props it last had, so the mark must reach it first).
+  const closeAll = useCallback(() => {
+    setClosingAll(true)
+    requestAnimationFrame(() => setItems([]))
+  }, [])
+
+  const closeOne = (id: string) => setItems((current) => current.filter((item) => item.id !== id))
+
+  // While open: Esc closes all, the arrow keys move between cards, and keyboard focus starts on "Close all" (and goes
+  // back where it was afterwards).
   useEffect(() => {
     if (!open) return
-    const timer = window.setTimeout(() => setOpen(false), seconds * 1000)
-    return () => window.clearTimeout(timer)
-  }, [open, seconds])
+    const before = document.activeElement as HTMLElement | null
+    const frame = requestAnimationFrame(() => closeAllRef.current?.focus({ preventScroll: true }))
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') closeAll()
+      else if (event.key === 'ArrowRight') step(1)
+      else if (event.key === 'ArrowLeft') step(-1)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => {
+      cancelAnimationFrame(frame)
+      window.removeEventListener('keydown', onKey)
+      before?.focus?.({ preventScroll: true })
+    }
+  }, [open, closeAll, step])
 
-  const actionIsExternal = announcement.action?.href.startsWith('http') ?? false
+  const onDragEnd = (_: PointerEvent | MouseEvent | TouchEvent, info: PanInfo) => {
+    setPaused(false)
+    if (info.offset.x < -DRAG_DISTANCE || info.velocity.x < -DRAG_SPEED) step(1)
+    else if (info.offset.x > DRAG_DISTANCE || info.velocity.x > DRAG_SPEED) step(-1)
+  }
+
+  return createPortal(
+    <AnimatePresence>
+      {open && (
+        <motion.div
+          key="announcements"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Announcements"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1, transition: { duration: 0.3 } }}
+          exit={{ opacity: 0, transition: { duration: 0.3 } }}
+          className="fixed inset-0 z-[70] flex items-center justify-center overflow-hidden p-4"
+        >
+          {/* The dimmed page; a click on it closes all. */}
+          <div aria-hidden onClick={closeAll} className="absolute inset-0 bg-heading/65" />
+
+          <div className="relative flex w-full max-w-3xl flex-col items-center">
+            {/* Above the cards: how many there are, and Close all. Fades away when everything is closed. */}
+            <motion.div
+              initial={{ opacity: 0, transform: 'translateY(-12px)' }}
+              animate={
+                closingAll
+                  ? { opacity: 0, transition: { duration: 0.3 } }
+                  : { opacity: 1, transform: 'translateY(0px)', transition: { duration: 0.4, delay: 0.1, ease: easeSmooth } }
+              }
+              className="flex w-full max-w-md items-center justify-between gap-3"
+            >
+              <p className="flex items-center gap-2 text-sm font-semibold text-white">
+                <span className="grid h-8 w-8 place-items-center rounded-full bg-linear-to-r from-primary to-secondary">
+                  <FiBell aria-hidden className="origin-top motion-safe:animate-bell-ring" />
+                </span>
+                {count} new announcement{count === 1 ? '' : 's'}
+              </p>
+              <button
+                ref={closeAllRef}
+                type="button"
+                onClick={closeAll}
+                className="group flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-semibold text-heading shadow-lg transition-colors hover:bg-linear-to-r hover:from-primary hover:to-secondary hover:text-white"
+              >
+                Close all
+                <FiX aria-hidden className="transition-transform duration-300 group-hover:rotate-90" />
+              </button>
+            </motion.div>
+
+            {/* The cards. */}
+            <div
+              onPointerEnter={() => setPaused(true)}
+              onPointerLeave={() => setPaused(false)}
+              className="relative mt-6 h-[30rem] w-full"
+            >
+              <AnimatePresence
+                onExitComplete={() => {
+                  if (items.length === 0) setOpen(false)
+                }}
+              >
+                {items.map((item, index) => {
+                  const offset = slot(index, front, count)
+                  const isFront = offset === 0
+                  const near = Math.abs(offset) <= 1
+                  const place = `translateX(${offset * SIDE_SHIFT}%) scale(${isFront ? 1 : SIDE_SCALE})`
+                  return (
+                    <motion.div
+                      key={item.id}
+                      initial={still ? { opacity: 0 } : { opacity: 0, transform: 'translateY(90px) scale(0.85)' }}
+                      animate={{
+                        opacity: near ? 1 : 0,
+                        ...(still ? {} : { transform: place }),
+                        // The first time, the cards are dealt in: the front one first, then the ones beside it.
+                        transition: { duration: 0.6, ease: easeSmooth, delay: dealt ? 0 : 0.2 + Math.abs(offset) * 0.15 },
+                      }}
+                      exit={{
+                        opacity: 0,
+                        ...(still ? {} : { transform: `${place} translateY(-24px) scale(0.85)` }),
+                        transition: { duration: 0.35, ease: easeSmooth, delay: closingAll ? Math.abs(offset) * 0.08 : 0 },
+                      }}
+                      style={{ zIndex: 10 - Math.abs(offset) }}
+                      className="absolute inset-x-0 top-0 mx-auto w-[min(86vw,25rem)]"
+                    >
+                      {/* Dragging moves this inner layer; the outer one keeps the card's place in the slider. */}
+                      <motion.div
+                        drag={isFront && count > 1 && !still ? 'x' : false}
+                        dragSnapToOrigin
+                        dragElastic={0.6}
+                        onDragStart={() => setPaused(true)}
+                        onDragEnd={onDragEnd}
+                        className={cn(isFront && count > 1 && 'cursor-grab active:cursor-grabbing')}
+                      >
+                        <AnnouncementCard
+                          item={item}
+                          isFront={isFront}
+                          slideSeconds={count > 1 ? slideSeconds : 0}
+                          paused={paused}
+                          onTimeUp={() => step(1)}
+                          onShow={() => step(offset)}
+                          onClose={() => closeOne(item.id)}
+                          onFollow={closeAll}
+                        />
+                      </motion.div>
+                    </motion.div>
+                  )
+                })}
+              </AnimatePresence>
+            </div>
+
+            {/* Previous / next. */}
+            {count > 1 && (
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: closingAll ? 0 : 1, transition: { duration: 0.4, delay: closingAll ? 0 : 0.6 } }}
+                className="mt-6 flex items-center gap-3"
+              >
+                {([-1, 1] as const).map((by) => (
+                  <button
+                    key={by}
+                    type="button"
+                    onClick={() => step(by)}
+                    aria-label={by < 0 ? 'Previous announcement' : 'Next announcement'}
+                    className="grid h-11 w-11 place-items-center rounded-full bg-white/15 text-white ring-1 ring-white/30 transition-colors hover:bg-white hover:text-heading"
+                  >
+                    {by < 0 ? <FiArrowLeft aria-hidden /> : <FiArrowRight aria-hidden />}
+                  </button>
+                ))}
+              </motion.div>
+            )}
+          </div>
+        </motion.div>
+      )}
+    </AnimatePresence>,
+    document.body,
+  )
+}
+
+interface AnnouncementCardProps {
+  item: Announcement
+  /** Whether this card is the one in front (the others are shown behind it, to either side). */
+  isFront: boolean
+  /** Seconds before the slider moves on (0: it stays). */
+  slideSeconds: number
+  paused: boolean
+  onTimeUp: () => void
+  /** Brings this card to the front (a click on a card behind). */
+  onShow: () => void
+  onClose: () => void
+  /** Called when the visitor follows the card's link: the popup closes. */
+  onFollow: () => void
+}
+
+/**
+ * One announcement as a tall card: its photo with a tag on the brand gradient, the title, the message, an optional
+ * link, its own ✕, and (on the front card) a bar along the bottom showing the time left before the slider moves on.
+ * A card behind the front one is shaded and, when clicked, comes to the front.
+ */
+function AnnouncementCard({ item, isFront, slideSeconds, paused, onTimeUp, onShow, onClose, onFollow }: AnnouncementCardProps) {
+  const external = item.action?.href.startsWith('http') ?? false
 
   return (
-    <Modal open={open} onClose={close} labelledBy="announcement-title" size="lg">
-      <div className="relative overflow-hidden">
-        {announcement.imageUrl && (
-          <motion.img variants={photoZoom} src={announcement.imageUrl} alt="" className="aspect-2/1 w-full object-cover" />
-        )}
-        <button
-          type="button"
-          onClick={close}
-          aria-label="Close"
-          className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-lg text-heading shadow-md transition-colors hover:text-primary"
-        >
-          <FiX aria-hidden />
-        </button>
-      </div>
-
-      {/* The badge, title, message and buttons slide in one after another. */}
-      <div className="p-6 sm:p-8">
-        <motion.span
-          variants={modalItem}
-          className="inline-flex items-center gap-1.5 rounded-full bg-rose-50 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-rose-600"
-        >
-          <FiBell aria-hidden />
-          New announcement
-        </motion.span>
-        <motion.h2 variants={modalItem} id="announcement-title" className="mt-3 text-2xl">
-          {announcement.title}
-        </motion.h2>
-        <motion.p variants={modalItem} className="mt-2">
-          {announcement.message}
-        </motion.p>
-
-        <motion.div variants={modalItem} className="mt-6 flex flex-wrap gap-3">
-          {announcement.action && (
-            <ButtonLink
-              href={announcement.action.href}
-              target={actionIsExternal ? '_blank' : undefined}
-              rel={actionIsExternal ? 'noopener noreferrer' : undefined}
-              onClick={close}
-            >
-              {announcement.action.label}
-              {actionIsExternal && <FiExternalLink aria-hidden />}
-            </ButtonLink>
+    <article className="relative flex h-[30rem] flex-col overflow-hidden rounded-2xl bg-white shadow-2xl shadow-heading/40 select-none">
+      {item.imageUrl && (
+        <div className="relative h-52 shrink-0 overflow-hidden bg-surface">
+          <img src={item.imageUrl} alt="" draggable={false} className="h-full w-full object-cover" />
+          <span aria-hidden className="absolute inset-0 bg-linear-to-t from-heading/40 to-transparent" />
+          {item.tag && (
+            <span className="absolute bottom-3 left-4 rounded-full bg-linear-to-r from-primary to-secondary px-3 py-1 text-[0.68rem] font-semibold uppercase tracking-wider text-white shadow-md">
+              {item.tag}
+            </span>
           )}
-          <Button variant="outline" onClick={close}>
-            Close
-          </Button>
-        </motion.div>
+        </div>
+      )}
+
+      <div className="flex flex-1 flex-col p-6">
+        {!item.imageUrl && item.tag && (
+          <span className="mb-2 self-start rounded-full bg-linear-to-r from-primary to-secondary px-3 py-1 text-[0.68rem] font-semibold uppercase tracking-wider text-white">
+            {item.tag}
+          </span>
+        )}
+        <h2 className="text-xl leading-snug">{item.title}</h2>
+        <p className="mt-2 text-sm leading-relaxed">{item.message}</p>
+        {item.action && (
+          <AppLink
+            href={item.action.href}
+            onClick={onFollow}
+            tabIndex={isFront ? undefined : -1}
+            target={external ? '_blank' : undefined}
+            rel={external ? 'noopener noreferrer' : undefined}
+            className="group mt-auto inline-flex items-center gap-2 self-start rounded-full bg-linear-to-r from-primary to-secondary px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-primary/25"
+          >
+            {item.action.label}
+            {external ? (
+              <FiExternalLink aria-hidden />
+            ) : (
+              <FiArrowRight aria-hidden className="transition-transform duration-300 group-hover:translate-x-1" />
+            )}
+          </AppLink>
+        )}
       </div>
 
-      {/* Time left before the popup closes by itself. Rendered only while open, so the countdown starts when the popup appears. */}
-      {open && (
-        <div aria-hidden className="h-1 bg-line">
+      <button
+        type="button"
+        onClick={onClose}
+        tabIndex={isFront ? undefined : -1}
+        aria-label={`Close: ${item.title}`}
+        className="absolute right-3 top-3 z-10 grid h-9 w-9 place-items-center rounded-full bg-white/90 text-heading shadow-md transition-colors hover:bg-heading hover:text-white"
+      >
+        <FiX aria-hidden />
+      </button>
+
+      {/* Front card: time left before the slider moves on (the end of this bar moves it on). */}
+      {isFront && slideSeconds > 0 && (
+        <div aria-hidden className="absolute inset-x-0 bottom-0 h-1 bg-line">
           <div
+            onAnimationEnd={onTimeUp}
             className="h-full origin-left animate-countdown bg-linear-to-r from-primary to-secondary"
-            style={{ animationDuration: `${seconds}s` }}
+            style={{ animationDuration: `${slideSeconds}s`, animationPlayState: paused ? 'paused' : 'running' }}
           />
         </div>
       )}
-    </Modal>
+
+      {/* A card behind the front one: shaded, and a click brings it to the front. */}
+      <button
+        type="button"
+        onClick={onShow}
+        tabIndex={-1}
+        aria-hidden
+        className={cn(
+          'absolute inset-0 z-20 bg-heading/30 transition-opacity duration-500',
+          isFront ? 'pointer-events-none opacity-0' : 'opacity-100',
+        )}
+      />
+    </article>
   )
 }

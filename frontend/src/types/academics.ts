@@ -17,9 +17,19 @@ export interface Programme {
   /** Full name, e.g. "Bachelor of Science" */
   name: string
   degreeId: DegreeId
+  /** Photo for the programme's card in the Academics menu. */
+  imageUrl?: string
 }
 
 export type DepartmentCategoryId = 'aided' | 'self-finance'
+
+export type StreamId = 'arts' | 'science' | 'languages'
+
+/** The stream (subject group) a department belongs to: Arts, Science or Languages. */
+export interface Stream {
+  id: StreamId
+  name: string
+}
 
 /** How a department is funded: Aided or Self-Finance. */
 export interface DepartmentCategory {
@@ -87,7 +97,11 @@ export interface Department {
   /** Full heading, e.g. "PG & Research Department of Commerce". */
   title: string
   category: DepartmentCategoryId
+  /** Stream (subject group), used to arrange the departments in the Academics menu. */
+  stream: StreamId
   imageUrl: string
+  /** Small icon (PNG) shown beside the name in the Academics menu. */
+  iconUrl?: string
   established: number
   /** About text, one entry per paragraph. */
   about: string[]

@@ -14,7 +14,7 @@ const SHRINK = 0.06
 const SHADE = 0.35
 
 /**
- * Programmes as stacking cards. Each card sticks just below the menu bar (a little lower than the one
+ * Highlights (Principal's Desk, Media Coverage, Achievements, ...) as stacking cards. Each card sticks just below the menu bar (a little lower than the one
  * before, so the edges show) and the next one slides over it. The covered cards shrink and darken a little.
  */
 export function ProgramsSection({ content }: { content: ListSection<Program> }) {
@@ -25,7 +25,7 @@ export function ProgramsSection({ content }: { content: ListSection<Program> }) 
   const reducedMotion = usePrefersReducedMotion()
 
   return (
-    <Section id="programs">
+    <Section id="highlights">
       <SectionHeading intro={intro} />
 
       <ul ref={listRef} className="flex flex-col gap-12">
@@ -33,7 +33,7 @@ export function ProgramsSection({ content }: { content: ListSection<Program> }) 
           // Never inside an element with overflow hidden or auto: that stops position: sticky from working.
           <li key={program.id} className="sticky" style={{ top: `calc(5rem + ${index * 1.5}rem)` }}>
             <StackedCard progress={scrollYProgress} index={index} total={items.length} still={reducedMotion}>
-              <ProgramCard program={program} index={index} total={items.length} ctaLabel={ctaLabel} />
+              <ProgramCard program={program} ctaLabel={ctaLabel} />
             </StackedCard>
           </li>
         ))}

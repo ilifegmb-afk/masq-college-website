@@ -5,15 +5,18 @@ import { FiChevronDown, FiChevronRight } from 'react-icons/fi'
 import { useLocation } from 'react-router'
 import { AppLink } from '@/components/ui'
 import { cn, pillSpring } from '@/lib'
-import type { NavItem } from '@/types/navigation'
+import type { AcademicsPanelContent, NavItem } from '@/types/navigation'
+import { AcademicsMenu } from './AcademicsMenu'
 import { NavBadge } from './NavBadge'
 import { NavSearchInput } from './NavSearchInput'
 
 interface DesktopNavProps {
   items: NavItem[]
+  /** Contents of the Academics panel, opened by the entry marked `panel: 'academics'`. */
+  academicsPanel?: AcademicsPanelContent
 }
 
-export function DesktopNav({ items }: DesktopNavProps) {
+export function DesktopNav({ items, academicsPanel }: DesktopNavProps) {
   // Re-mounting the list on every page change closes any dropdown that was left open.
   const { pathname } = useLocation()
 
@@ -24,7 +27,13 @@ export function DesktopNav({ items }: DesktopNavProps) {
       <ul key={pathname} className="flex h-full items-center justify-between">
         {items.map((item, index) => (
           // Entries in the right half open their dropdowns towards the left, so they stay on screen.
-          <DesktopNavItem key={item.id} item={item} level={0} alignRight={index >= items.length / 2} />
+          <DesktopNavItem
+            key={item.id}
+            item={item}
+            level={0}
+            alignRight={index >= items.length / 2}
+            academicsPanel={academicsPanel}
+          />
         ))}
       </ul>
     </nav>
@@ -40,6 +49,7 @@ interface DesktopNavItemProps {
   parentOpen?: boolean
   /** Open the dropdown (and any flyouts inside it) towards the left instead of the right. */
   alignRight?: boolean
+  academicsPanel?: AcademicsPanelContent
 }
 
 /**
@@ -47,7 +57,14 @@ interface DesktopNavItemProps {
  * Dropdowns stay mounted so they can fade and slide both in and out; while closed they are
  * `invisible`, which also keeps their links out of the tab order and away from screen readers.
  */
-function DesktopNavItem({ item, level, index = 0, parentOpen = true, alignRight = false }: DesktopNavItemProps) {
+function DesktopNavItem({
+  item,
+  level,
+  index = 0,
+  parentOpen = true,
+  alignRight = false,
+  academicsPanel,
+}: DesktopNavItemProps) {
   const [open, setOpen] = useState(false)
   const [search, setSearch] = useState('')
   const children = item.children ?? []
@@ -74,6 +91,11 @@ function DesktopNavItem({ item, level, index = 0, parentOpen = true, alignRight 
       className="absolute inset-0 -z-10 rounded-md bg-primary/5"
     />
   )
+
+  // An entry marked as a panel opens a full menu panel instead of a dropdown (its children serve the phone menu).
+  if (isRoot && item.panel === 'academics' && academicsPanel) {
+    return <AcademicsMenu label={item.label} content={academicsPanel} className={linkClass} />
+  }
 
   return (
     <li

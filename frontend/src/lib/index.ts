@@ -4,4 +4,4 @@ export { formatAddress, formatDate, formatDateParts, formatFileSize, formatMoney
 export { attachmentTypes, eLearningTypes, featureIcons, loginIcons, quickLinkIcons, socialPlatforms, statIcons } from './icons'
 export { initialsOf } from './initials'
 export { easeCurtain, easeSmooth, modalItem, pillSpring } from './motion'
-export { hideSplash, isSplashGone, onSplashGone } from './splash'
+export { hideSplash, isSplashGone, onSplashGone, showBrand } from './splash'

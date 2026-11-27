@@ -70,9 +70,19 @@ export function PageHeader({ title, trail, current, subtitle, imageUrl = DEFAULT
           </nav>
         </BlurFade>
 
-        <h1 className="mt-2 max-w-3xl text-2xl text-white sm:text-3xl">
-          <TextReveal text={title} inView={false} delay={0.1} />
-        </h1>
+        {/* The title sits on a translucent navy panel only as wide as the words, with a brand-gradient bar on its left
+            edge, so it stands out on any photo without covering the whole banner. */}
+        <motion.div
+          initial={{ opacity: 0, x: -12 }}
+          animate={splashGone ? { opacity: 1, x: 0 } : undefined}
+          transition={{ duration: 0.6, ease: easeSmooth }}
+          className="relative mt-3 w-fit max-w-3xl overflow-hidden rounded-lg bg-heading/65 py-2 pr-5 pl-6 shadow-lg shadow-heading/30"
+        >
+          <span aria-hidden className="absolute inset-y-0 left-0 w-1.5 bg-linear-to-b from-primary to-secondary" />
+          <h1 className="text-2xl text-white sm:text-3xl">
+            <TextReveal text={title} inView={false} delay={0.1} />
+          </h1>
+        </motion.div>
         {subtitle && (
           <BlurFade inView={false} delay={0.2}>
             <p className="mt-1.5 text-sm font-medium text-white">{subtitle}</p>

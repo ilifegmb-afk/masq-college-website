@@ -9,6 +9,53 @@ export interface NavItem {
   children?: NavItem[]
   /** Shows a search box above the children, for long flat lists such as departments. */
   searchable?: boolean
+  /**
+   * On wide screens, opens a full menu panel instead of a dropdown (the children are still used by the phone menu).
+   * "academics" opens the Academics panel (see Navigation.academicsPanel).
+   */
+  panel?: 'academics'
+}
+
+/** A department in the Academics menu. */
+export interface PanelDepartment {
+  id: string
+  label: string
+  href: string
+  /** Small PNG icon shown beside the name. */
+  iconUrl?: string
+  /** A short line under the name, e.g. the levels it teaches: "UG · PG · Ph.D." */
+  meta?: string
+  /** Which of `departmentFilters` it belongs to, e.g. "aided". */
+  filterId?: string
+}
+
+/** A programme card in the Academics menu. */
+export interface PanelProgramme {
+  id: string
+  /** Short form, e.g. "B.Sc." */
+  code: string
+  /** Full name, e.g. "Bachelor of Science" */
+  name: string
+  href: string
+  imageUrl?: string
+}
+
+/** The Academics menu panel: departments in groups on the left, programmes by degree on the right, quick links below. */
+export interface AcademicsPanelContent {
+  /** Heading of the panel, e.g. "Academics" (also its name for screen readers). */
+  title: string
+  departmentsLabel: string
+  /** Departments in groups, e.g. Arts, Science and Languages. */
+  departmentGroups: { id: string; label: string; items: PanelDepartment[] }[]
+  /** Buttons beside the Departments label that show one kind of department at a time, e.g. Aided, Self-Finance. */
+  departmentFilters: { id: string; label: string }[]
+  programmesLabel: string
+  /** Programmes by degree; each group is one tab, e.g. UG. */
+  programmeGroups: { id: string; label: string; items: PanelProgramme[] }[]
+  /** The last tile of the programme grid, e.g. "View all programmes". */
+  allProgrammes: LinkItem
+  /** Quick links along the bottom of the panel. */
+  links: LinkItem[]
 }
 
 export type LoginIconName = 'student' | 'staff'
@@ -74,4 +121,8 @@ export interface Navigation {
   admissionBadge?: AdmissionBadgeContent
   /** Highlighted button at the right of the header, e.g. Admission. Links to other websites open in a new tab. */
   headerAction: LinkItem
+  /** Shortcut links at the right of the slim top bar above the header, e.g. IQAC, NIRF, Alumni, Grievance. */
+  topBarLinks: LinkItem[]
+  /** Contents of the Academics menu panel (the main-menu entry with `panel: 'academics'`). */
+  academicsPanel: AcademicsPanelContent
 }

@@ -15,6 +15,7 @@ import {
   StatsSection,
   TestimonialsSection,
 } from '@/features/home'
+import { SectionDivider } from '@/components/ui'
 import { useDocumentTitle } from '@/hooks'
 
 export function HomePage() {
@@ -31,14 +32,23 @@ export function HomePage() {
         <HeroSlider content={home.hero} />
       </div>
       <NoticesSection content={home.notices} vision={home.vision} />
-      <AboutSection content={home.about} />
-      <StatsSection content={home.stats} />
-      <FoundersSection content={home.founders} />
-      <CategoriesSection categories={home.categories} />
-      <ProgramsSection content={home.programs} />
-      <NewsSection content={home.news} />
       <EventsSection content={home.events} />
-      <TestimonialsSection items={home.testimonials} />
+
+      {/* <AboutSection content={home.about} /> */}
+      <StatsSection content={home.stats} />
+      {/* <FoundersSection content={home.founders} /> */}
+      <ProgramsSection content={home.programs} />
+
+      {/* The categories' title over a scrolling ribbon of the discipline names. Comment out to remove. */}
+      <SectionDivider
+        title={home.categoriesIntro.title}
+        subtitle={home.categoriesIntro.description}
+        items={home.categories.map((category) => category.label)}
+      />
+      <CategoriesSection categories={home.categories} />
+
+      {/* <NewsSection content={home.news} /> */}
+      <TestimonialsSection items={home.testimonials} allLink={home.testimonialsLink} />
       <RecruitersSection content={home.recruiters} />
       <GallerySection images={home.gallery} />
       <PartnersSection content={home.partners} />

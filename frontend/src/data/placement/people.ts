@@ -78,11 +78,11 @@ export const placementDrives: PlacementDrive[] = [
   {
     id: 'navya-2026-12',
     company: 'Navya Pharma Labs',
-    role: 'Quality Control Chemist',
+    role: 'Quality Control Analyst',
     date: '2026-12-03',
-    eligibleCourses: 'B.Sc. Chemistry, M.Sc. Chemistry',
+    eligibleCourses: 'B.Sc. Physics, M.Sc. Physics, B.Sc. Nutrition & Dietetics',
     salary: '₹3.2 LPA',
-    venue: 'Chemistry Seminar Hall',
+    venue: 'Science Block Seminar Hall',
     registerUrl: 'https://portal.masqcollege.example/placement/navya',
   },
   {

@@ -7,6 +7,9 @@ const eventSchema = new Schema(
     image: String,
     imageName: String,
     description: String,
+    // Short labels shown as coloured chips on the event card, e.g. "Cultural". Optional: the admin's model
+    // needs this field too before events can have tags.
+    tags: [String],
     eventDate: { type: Date, required: true },
     expiryDate: Date,
     document: String,

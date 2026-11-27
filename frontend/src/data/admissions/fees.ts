@@ -7,11 +7,6 @@ export const courseFees: CourseFee[] = [
   { courseId: 'bcom-general', tuitionFee: 4500, otherFees: 3500 },
   { courseId: 'mcom', tuitionFee: 6000, otherFees: 4000 },
   { courseId: 'phd-commerce', tuitionFee: 15000, otherFees: 5000 },
-  { courseId: 'bsc-chemistry', tuitionFee: 5000, otherFees: 5500 },
-  { courseId: 'msc-chemistry', tuitionFee: 7000, otherFees: 6000 },
-  { courseId: 'phd-chemistry', tuitionFee: 15000, otherFees: 6000 },
-  { courseId: 'ba-hindi', tuitionFee: 3000, otherFees: 3000 },
-  { courseId: 'ma-hindi', tuitionFee: 4500, otherFees: 3500 },
 
   // Self-Finance
   { courseId: 'bcom-ca', tuitionFee: 32000, otherFees: 6000 },

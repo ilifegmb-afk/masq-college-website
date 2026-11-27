@@ -34,6 +34,30 @@ export function onSplashGone(listener: () => void) {
   }
 }
 
+/** Where the logo and favicon addresses are kept between visits. index.html reads the same key. */
+const BRAND_KEY = 'site-brand'
+
+/**
+ * Puts the institute's logo (from the backend) on the loading screen and its favicon in the browser tab, and remembers
+ * both, so the next visit's loading screen can show them before the site's code has even loaded (see index.html).
+ */
+export function showBrand(logoUrl: string, faviconUrl: string) {
+  const logo = document.querySelector<HTMLImageElement>('#splash .splash-logo')
+  if (logo && logo.getAttribute('src') !== logoUrl) logo.src = logoUrl
+
+  const icon = document.querySelector<HTMLLinkElement>('link[rel="icon"]')
+  if (icon) {
+    icon.removeAttribute('type') // The admin's file may be any image type.
+    icon.href = faviconUrl
+  }
+
+  try {
+    localStorage.setItem(BRAND_KEY, JSON.stringify({ logoUrl, faviconUrl }))
+  } catch {
+    // Storage may be off (private mode); the next visit then waits for the backend as this one did.
+  }
+}
+
 /** Fades out the loading screen (the college logo in index.html) once the site font has arrived, then removes it. */
 export function hideSplash() {
   const splash = document.getElementById('splash')

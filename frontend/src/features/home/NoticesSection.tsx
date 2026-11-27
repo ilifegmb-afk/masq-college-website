@@ -1,6 +1,6 @@
 import { useId, useState } from 'react'
 import { motion } from 'motion/react'
-import { FiClipboard } from 'react-icons/fi'
+import { FiClipboard, FiSearch } from 'react-icons/fi'
 import { AutoScrollArea, BlurFade, ButtonLink, NoticeItem, Section } from '@/components/ui'
 import { cn, pillSpring } from '@/lib'
 import type { LinkItem } from '@/types/common'
@@ -29,16 +29,26 @@ export function NoticesSection({ content, vision }: NoticesSectionProps) {
   )
 }
 
-/** A card with a coloured header, category tabs, a list that scrolls by itself, and "view all" buttons. */
+/** Whether a notice's title or description contains the search text (ignoring case). */
+function matches(notice: Notice, query: string) {
+  return `${notice.title} ${notice.description ?? ''}`.toLowerCase().includes(query)
+}
+
+/**
+ * A card with a coloured header (title, a small search box, category tabs), a list that scrolls by itself, and
+ * "view all" buttons. The search filters every tab at once, so the tab counts show where the matches are.
+ */
 function Noticeboard({ content }: { content: NoticesContent }) {
-  const { newLabel, emptyLabel, announcements, noticeboard } = content
+  const { newLabel, emptyLabel, searchLabel, noMatchLabel, announcements, noticeboard } = content
   const { title } = noticeboard
+  const [search, setSearch] = useState('')
+  const query = search.trim().toLowerCase()
 
   // Announcements are the first tab, ahead of the notice categories. Both "view all" links become buttons.
   const categories: NoticeCategory[] = [
     { id: 'announcements', label: announcements.title, items: announcements.items },
     ...noticeboard.categories,
-  ]
+  ].map((category) => (query ? { ...category, items: category.items.filter((notice) => matches(notice, query)) } : category))
   const actions = [announcements.action, noticeboard.action].filter((action): action is LinkItem => Boolean(action))
 
   const baseId = useId()
@@ -49,12 +59,35 @@ function Noticeboard({ content }: { content: NoticesContent }) {
     <div className="flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-sm">
       {/* The same blue-to-purple gradient as the Login button. */}
       <div className="bg-linear-to-r from-primary to-secondary px-6 py-5 text-white">
-        <h2 className="flex items-center gap-3 text-xl text-white">
-          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white/15">
-            <FiClipboard aria-hidden />
-          </span>
-          {title}
-        </h2>
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="flex shrink-0 items-center gap-3 text-xl text-white">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/15">
+              <FiClipboard aria-hidden />
+            </span>
+            {title}
+          </h2>
+
+          {/* Small search box: translucent on the gradient, white while typing in it. Escape clears it.
+              It takes the room left beside the title, up to 12rem, so it never widens the card on phones. */}
+          <div className="relative min-w-0 max-w-48 flex-1">
+            <input
+              type="search"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === 'Escape') setSearch('')
+              }}
+              placeholder={searchLabel}
+              aria-label={searchLabel}
+              className="peer h-9 w-full rounded-full border border-white/25 bg-white/15 pl-8 pr-2 text-xs text-white placeholder:text-white/75 sm:pr-3 sm:text-sm transition-colors focus:border-white focus:bg-white focus:text-heading focus:placeholder:text-body/60 focus:outline-none"
+            />
+            {/* After the input so it can follow the input's focus (peer-focus); it turns to the brand colour. */}
+            <FiSearch
+              aria-hidden
+              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-white/80 transition-colors peer-focus:text-primary"
+            />
+          </div>
+        </div>
 
         {/* isolate: the white pill (layer 1) and the labels (layer 2) stack only within this row. */}
         <div role="tablist" aria-label={title} className="isolate mt-4 flex flex-wrap gap-2">
@@ -101,7 +134,12 @@ function Noticeboard({ content }: { content: NoticesContent }) {
       <div role="tabpanel" id={`${baseId}-panel`} aria-labelledby={`${baseId}-${active.id}-tab`}>
         {/* The key restarts the list at the top, and fades it in, whenever the tab changes. */}
         <motion.div key={active.id} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 }}>
-          <NoticeList label={`${title}: ${active.label}`} items={active.items} newLabel={newLabel} emptyLabel={emptyLabel} />
+          <NoticeList
+            label={`${title}: ${active.label}`}
+            items={active.items}
+            newLabel={newLabel}
+            emptyLabel={query ? noMatchLabel : emptyLabel}
+          />
         </motion.div>
       </div>
 

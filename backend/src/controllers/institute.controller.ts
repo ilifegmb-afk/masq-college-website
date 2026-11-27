@@ -12,6 +12,8 @@ const getInstitute = async (_req: Request, res: Response) => {
 
   // The logo file lives on the admin server
   const logoUrl = institute.logo ? process.env.ADMIN_URL + institute.logo : "/logo.png";
+  // Without a favicon of its own, the browser tab shows the logo
+  const faviconUrl = institute.favicon ? process.env.ADMIN_URL + institute.favicon : logoUrl;
 
   res.json({
     // from the database
@@ -19,12 +21,16 @@ const getInstitute = async (_req: Request, res: Response) => {
     name: institute.name,
     shortName: institute.shortName,
     logoUrl,
+    faviconUrl,
+    status: institute.status,
+    // May hold several lines (e.g. the sponsoring society, then the NAAC grade); the header shows each on its own line.
+    accreditation: institute.accreditation,
     address: {
       line1: institute.address,
       city: institute.city,
       state: institute.state,
       country: institute.country,
-      postalCode: "620021", // hardcoded
+      postalCode: institute.postalCode,
     },
     contact: {
       phone: institute.phone,
@@ -34,8 +40,6 @@ const getInstitute = async (_req: Request, res: Response) => {
     // hardcoded
     slug: "masq-college",
     tagline: "Learn. Lead. Succeed.",
-    status: "Autonomous",
-    accreditation: 'Accredited with "A" Grade by NAAC | Affiliated to Your University',
     description:
       "We are always in search of talented and motivated people. Join a college where learning goes beyond the classroom.",
     socials: [

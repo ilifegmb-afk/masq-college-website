@@ -1,5 +1,5 @@
-import type { Navigation, NavItem } from '@/types/navigation'
-import { departments } from './academics'
+import type { Navigation, NavItem, PanelDepartment } from '@/types/navigation'
+import { courses, degrees, departmentCategories, departments, programmes, streams } from './academics'
 import { applicationUrl } from './admissions'
 
 // "/#..." links scroll to sections on the home page; the rest are pages.
@@ -10,6 +10,30 @@ const departmentLinks: NavItem[] = departments.map((department) => ({
   label: department.name,
   href: `/academics/departments/${department.slug}`,
 }))
+
+// The Academics menu panel. The backend will send these lists already grouped.
+
+/** The levels a department teaches, in degree order, e.g. "UG · PG · Ph.D." */
+const levelsOf = (departmentId: string) =>
+  degrees
+    .filter((degree) =>
+      courses.some(
+        (course) =>
+          course.departmentId === departmentId &&
+          programmes.find((programme) => programme.id === course.programmeId)?.degreeId === degree.id,
+      ),
+    )
+    .map((degree) => degree.code)
+    .join(' · ')
+
+const toPanelDepartment = (department: (typeof departments)[number]): PanelDepartment => ({
+  id: department.id,
+  label: department.name,
+  href: `/academics/departments/${department.slug}`,
+  iconUrl: department.iconUrl,
+  meta: levelsOf(department.id) || undefined,
+  filterId: department.category,
+})
 
 export const navigation: Navigation = {
   main: [
@@ -28,6 +52,8 @@ export const navigation: Navigation = {
     {
       id: 'academics',
       label: 'Academics',
+      // Wide screens open the Academics panel (academicsPanel below); the phone menu lists these children.
+      panel: 'academics',
       children: [
         {
           id: 'programs',
@@ -189,4 +215,47 @@ export const navigation: Navigation = {
   // The owl mascot with its sign in the bottom-left corner. Remove it once admissions close.
   admissionBadge: { title: 'Admissions Open', subtitle: '2026-27', label: 'Apply Now', href: '/admissions' },
   headerAction: { label: 'Admission', href: '/admissions' },
+  academicsPanel: {
+    title: 'Academics',
+    departmentsLabel: 'Departments',
+    // Departments by stream (Arts, Science, Languages). The panel adds an "All" button (the default) in front of the
+    // Aided / Self-Finance buttons, which show one kind at a time.
+    departmentGroups: streams.map((stream) => ({
+      id: stream.id,
+      label: stream.name,
+      items: departments.filter((department) => department.stream === stream.id).map(toPanelDepartment),
+    })),
+    departmentFilters: departmentCategories.map((category) => ({ id: category.id, label: category.name })),
+    programmesLabel: 'Programmes',
+    programmeGroups: degrees.map((degree) => ({
+      id: degree.id,
+      label: degree.code,
+      items: programmes
+        .filter((programme) => programme.degreeId === degree.id)
+        .map((programme) => ({
+          id: programme.id,
+          code: programme.code,
+          name: programme.name,
+          href: `/academics/programmes/${degree.id}`,
+          imageUrl: programme.imageUrl,
+        })),
+    })),
+    allProgrammes: { label: 'View all programmes', href: '/academics/programmes' },
+    links: [
+      { label: 'Academic Calendar', href: '/academics/calendar' },
+      { label: 'Examination', href: '/examination' },
+      { label: 'Library', href: '/library' },
+      { label: 'Research', href: '/research' },
+    ],
+  },
+  // Links in the top bar above the header. The Grievance page does not exist yet.
+  topBarLinks: [
+    { label: 'IQAC', href: '/iqac' },
+    { label: 'NIRF', href: '/iqac/nirf' },
+    { label: 'NAAC', href: '/iqac/naac' },
+    { label: 'Alumni', href: '/alumni' },
+    { label: 'Grievance', href: '/grievance' },
+    { label: 'RTI', href: '/rti' },
+    { label: 'ERP Login', href: '/grievance' },
+  ],
 }

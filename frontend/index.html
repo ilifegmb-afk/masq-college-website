@@ -2,7 +2,10 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/png" href="/logo.png" />
+    <!-- The favicon comes from the backend (the institute's favicon): src/lib/splash.ts sets it, and the script before
+         the loading screen below puts the one remembered from the last visit here straight away. "data:," stops the
+         browser asking for /favicon.ico in the meantime. -->
+    <link rel="icon" href="data:," />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>College</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -11,7 +14,6 @@
       href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
-    <link rel="preload" as="image" href="/logo.png" />
 
     <!--
       Loading screen styles. They live here (not in Tailwind) so the screen shows the moment the page
@@ -68,12 +70,17 @@
         mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 3px));
         animation: splash-spin 1.2s linear infinite;
       }
+      /* Hidden until its picture (the institute's logo from the backend) has loaded, then it pops in. */
       .splash-logo {
         position: relative;
+        visibility: hidden;
         width: 88px;
         height: 88px;
         object-fit: contain;
         filter: drop-shadow(0 10px 22px rgba(25, 35, 53, 0.2));
+      }
+      .splash-logo.splash-logo-ready {
+        visibility: visible;
         animation: splash-pop 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
       }
 
@@ -141,7 +148,7 @@
       @media (prefers-reduced-motion: reduce) {
         .splash-mark::before,
         .splash-ring,
-        .splash-logo,
+        .splash-logo.splash-logo-ready,
         .splash-bar::after {
           animation: none;
         }
@@ -149,15 +156,24 @@
     </style>
   </head>
   <body>
-    <!-- Loading screen: the college logo (public/logo.png, the same file as institute.logoUrl). -->
+    <!-- Loading screen: the institute's logo (institute.logoUrl from the backend). On a first visit only the ring shows
+         until the backend answers; after that the logo and favicon are remembered (see showBrand in src/lib/splash.ts). -->
     <div id="splash" role="status">
       <span class="splash-sr-only">Loading</span>
       <div class="splash-mark" aria-hidden="true">
         <div class="splash-ring"></div>
-        <img class="splash-logo" src="/logo.png" alt="" />
+        <img class="splash-logo" alt="" onload="this.classList.add('splash-logo-ready')" />
       </div>
       <div class="splash-bar" aria-hidden="true"></div>
     </div>
+    <script>
+      // Shows the logo and favicon remembered from the last visit at once, before the site's code has loaded.
+      try {
+        var brand = JSON.parse(localStorage.getItem('site-brand') || 'null')
+        if (brand && brand.logoUrl) document.querySelector('#splash .splash-logo').src = brand.logoUrl
+        if (brand && brand.faviconUrl) document.querySelector('link[rel="icon"]').href = brand.faviconUrl
+      } catch (error) {}
+    </script>
 
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>

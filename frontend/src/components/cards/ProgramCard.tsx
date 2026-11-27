@@ -4,16 +4,12 @@ import type { Program } from '@/types/home'
 
 interface ProgramCardProps {
   program: Program
-  /** Position in the list, shown as "01 / 03". */
-  index: number
-  total: number
+  /** Link text when the card has no `ctaLabel` of its own. */
   ctaLabel?: string
 }
 
-const twoDigits = (n: number) => String(n).padStart(2, '0')
-
-/** A wide card: the programme's photo beside its number, name, summary and link. */
-export function ProgramCard({ program, index, total, ctaLabel = 'View programme' }: ProgramCardProps) {
+/** A wide card: a photo beside the card's label (e.g. "Principal's Desk"), title, summary and link. */
+export function ProgramCard({ program, ctaLabel = 'Read more' }: ProgramCardProps) {
   return (
     <AppLink
       href={program.href}
@@ -28,15 +24,18 @@ export function ProgramCard({ program, index, total, ctaLabel = 'View programme'
         />
       </div>
 
-      <div className="flex flex-col justify-between gap-6 p-6 sm:p-8 lg:p-12">
-        <span aria-hidden className="text-sm font-semibold tracking-widest text-primary">
-          {twoDigits(index + 1)} / {twoDigits(total)}
-        </span>
+      <div className="flex flex-col justify-center p-6 sm:p-8 lg:p-12">
+        {program.label && (
+          <p className="mb-4 flex items-center gap-3 text-sm font-semibold uppercase tracking-widest text-primary">
+            <span aria-hidden className="h-px w-8 bg-primary" />
+            {program.label}
+          </p>
+        )}
         <div>
           <h3 className="text-2xl sm:text-3xl lg:text-4xl">{program.title}</h3>
           {program.description && <p className="mt-4">{program.description}</p>}
           <span className="mt-6 inline-flex items-center gap-2 font-semibold text-primary transition-colors group-hover:text-secondary">
-            {ctaLabel}
+            {program.ctaLabel ?? ctaLabel}
             <FiArrowRight aria-hidden className="transition-transform group-hover:translate-x-1" />
           </span>
         </div>

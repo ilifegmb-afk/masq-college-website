@@ -1,30 +1,41 @@
 import { EventCard } from '@/components/cards'
-import type { EventCardTone } from '@/components/cards'
-import { BlurFade, Section, SectionHeading } from '@/components/ui'
+import { BlurFade, Container, ScrollMarquee, SectionHeading } from '@/components/ui'
 import { cn } from '@/lib'
 import type { ListSection } from '@/types/common'
 import type { EventItem } from '@/types/home'
 
-/** The frame colours and resting tilts the cards take in turn, so the row looks pinned up by hand. */
-const tones: EventCardTone[] = ['dark', 'primary', 'light', 'secondary']
-const tilts = ['-rotate-2 lg:-rotate-5', 'rotate-1 lg:mt-8 lg:rotate-3', '-rotate-1 lg:-rotate-2', 'rotate-2 lg:mt-5 lg:rotate-4']
+/**
+ * Card widths, after the FLST marquee: most of a phone screen, about a third on tablets, a fifth on big screens.
+ * The space between cards is padding on each card's right (see ScrollMarquee).
+ */
+const cardSlot = 'w-[78vw] pr-6 sm:w-[45vw] md:w-[35vw] md:pr-10 xl:w-[24vw] 2xl:w-[20vw]'
 
-/** Upcoming events as tilted photo cards that swing when the mouse moves across them. */
+/**
+ * Upcoming events as one full-width row of cards that drifts to the left without end (see ScrollMarquee). Resting
+ * the mouse on a card opens a preview with its details (see EventCard).
+ */
 export function EventsSection({ content }: { content: ListSection<EventItem> }) {
-  return (
-    <Section id="events" tone="muted">
-      <SectionHeading intro={content.intro} />
+  const { intro, items } = content
 
-      <ul className="mx-auto grid max-w-sm gap-10 pt-2 sm:max-w-none sm:grid-cols-2 lg:grid-cols-4 lg:gap-x-5">
-        {content.items.map((event, index) => (
-          // The card being pointed at comes to the front, over its neighbours.
-          <li key={event.id} className={cn('relative hover:z-10 focus-within:z-10', tilts[index % tilts.length])}>
-            <BlurFade delay={(index % 4) * 0.1}>
-              <EventCard event={event} tone={tones[index % tones.length]} swingInDelay={0.3 + (index % 4) * 0.12} />
-            </BlurFade>
-          </li>
-        ))}
-      </ul>
-    </Section>
+  return (
+    <section id="events" className="scroll-mt-24 overflow-x-clip bg-surface py-12 lg:py-16">
+      <Container>
+        <SectionHeading intro={intro} />
+      </Container>
+
+      <BlurFade>
+        {/* Padding above and below leaves room for the cards' hover shadow. */}
+        <ScrollMarquee itemCount={items.length} className="py-2">
+          {(copy) =>
+            items.map((event) => (
+              // Only the first copy is for screen readers and the keyboard; the rest repeat it for the loop.
+              <li key={`${copy}-${event.id}`} aria-hidden={copy > 0 || undefined} className={cn('shrink-0', cardSlot)}>
+                <EventCard event={event} skipFocus={copy > 0} />
+              </li>
+            ))
+          }
+        </ScrollMarquee>
+      </BlurFade>
+    </section>
   )
 }

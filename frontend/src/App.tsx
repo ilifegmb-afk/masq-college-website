@@ -5,7 +5,7 @@ import { MainLayout } from '@/components/layout'
 import { FullPageMessage } from '@/components/ui'
 import { SiteProvider } from '@/context/SiteProvider'
 import { useSiteContent } from '@/hooks'
-import { easeSmooth, hideSplash } from '@/lib'
+import { easeSmooth, hideSplash, showBrand } from '@/lib'
 import { AboutPage } from '@/pages/AboutPage'
 import { AdmissionsPage } from '@/pages/AdmissionsPage'
 import { AlumniPage } from '@/pages/AlumniPage'
@@ -23,8 +23,10 @@ import { StudentCornerPage } from '@/pages/StudentCornerPage'
 function App() {
   const { site, error } = useSiteContent()
 
-  // The loading screen in index.html covers the page until the content (or an error) arrives.
+  // The loading screen in index.html covers the page until the content (or an error) arrives. The institute's logo
+  // and favicon come from the backend, so they are put in place (and remembered for the next visit) first.
   useEffect(() => {
+    if (site) showBrand(site.institute.logoUrl, site.institute.faviconUrl ?? site.institute.logoUrl)
     if (site || error) hideSplash()
   }, [site, error])
 
