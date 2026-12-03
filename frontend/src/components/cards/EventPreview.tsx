@@ -1,107 +1,69 @@
-import { useEffect } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { IconType } from 'react-icons'
 import { createPortal } from 'react-dom'
 import { motion } from 'motion/react'
 import type { Variants } from 'motion/react'
 import { FiArrowUpRight, FiCalendar, FiClock, FiMapPin } from 'react-icons/fi'
 import { useFormatters } from '@/hooks'
-import { cn, easeSmooth } from '@/lib'
+import { chipColour, cn, countdown, daysUntil, easeSmooth } from '@/lib'
 import type { EventItem } from '@/types/home'
 
-/** Width of the preview in pixels (w-96), and roughly its tallest height, to keep it inside the window. */
+/** Width of the preview in pixels (w-96). */
 const CARD_WIDTH = 384
-const CARD_MAX_HEIGHT = 520
 /** Gap between the event card and the preview (room for the pointer arrow), and the closest it may come to the edges. */
 const GAP = 18
 const EDGE = 8
 
-/** Chip colours for the tags. Each tag always gets the same colour (picked from its text). */
-const chipColours = [
-  'bg-sky-50 text-sky-700 ring-sky-200',
-  'bg-violet-50 text-violet-700 ring-violet-200',
-  'bg-amber-50 text-amber-800 ring-amber-200',
-  'bg-emerald-50 text-emerald-700 ring-emerald-200',
-  'bg-rose-50 text-rose-700 ring-rose-200',
-  'bg-indigo-50 text-indigo-700 ring-indigo-200',
-  'bg-teal-50 text-teal-700 ring-teal-200',
-  'bg-orange-50 text-orange-700 ring-orange-200',
-]
-
-function chipColour(tag: string) {
-  let hash = 0
-  for (const char of tag.toLowerCase()) hash = (hash * 31 + char.charCodeAt(0)) | 0
-  return chipColours[Math.abs(hash) % chipColours.length]
-}
-
-/** Days from today to an ISO date: 0 today, 1 tomorrow, negative once it has passed. */
-function daysUntil(isoDate: string): number {
-  const [year, month, day] = isoDate.split('-').map(Number)
-  const eventDay = new Date(year, month - 1, day)
-  const today = new Date()
-  today.setHours(0, 0, 0, 0)
-  return Math.round((eventDay.getTime() - today.getTime()) / 86_400_000)
-}
-
-/** "Today", "Tomorrow" or "In 5 days"; nothing for a date that has passed. */
-function countdown(days: number): string | null {
-  if (days < 0) return null
-  if (days === 0) return 'Today'
-  if (days === 1) return 'Tomorrow'
-  return `In ${days} days`
-}
-
 type Side = 'left' | 'right'
 
-// The preview grows out of the side facing the card; its contents follow one after another.
+// The preview slides out from the side facing the card, all in one piece. (Building it up part by part showed a
+// half-empty white box first, and scaling it made the text shimmer.)
 const card: Variants = {
-  hidden: (side: Side) => ({ opacity: 0, scale: 0.96, x: side === 'right' ? -10 : 10 }),
-  shown: {
-    opacity: 1,
-    scale: 1,
-    x: 0,
-    transition: { duration: 0.35, ease: easeSmooth, delayChildren: 0.1, staggerChildren: 0.05 },
-  },
-  exit: { opacity: 0, scale: 0.98, transition: { duration: 0.15 } },
-}
-
-const part: Variants = {
-  hidden: { opacity: 0, y: 6 },
-  shown: { opacity: 1, y: 0, transition: { duration: 0.3, ease: easeSmooth } },
-}
-
-const photo: Variants = {
-  hidden: { scale: 1.08 },
-  shown: { scale: 1, transition: { duration: 0.8, ease: easeSmooth } },
+  hidden: (side: Side) => ({ opacity: 0, x: side === 'right' ? -8 : 8 }),
+  shown: { opacity: 1, x: 0, transition: { duration: 0.2, ease: easeSmooth } },
+  exit: { opacity: 0, transition: { duration: 0.12 } },
 }
 
 interface EventPreviewProps {
   event: EventItem
   /** Where the hovered event card is on screen. */
   anchor: DOMRect
+  /** The hovered card itself, to tell scrolls that move it from scrolls elsewhere on the page. */
+  source: Node
   /** Called when the page scrolls, since the preview is fixed to the window and would drift away from its card. */
   onClose: () => void
 }
 
 /**
- * The details of an event in a card beside the hovered event card, with a small arrow pointing at it: the whole
+ * The details of an event in a card beside the hovered event card, with a small arrow pointing at it: the
  * poster, a status line ("Upcoming event · In 5 days", or "Recent event" once the date has passed), the title, the date, time and venue as labelled rows, a short
  * description, the tags, and a footer naming what clicking the card opens. EventCard shows it after the mouse has
  * rested on the card for a second. It is drawn over the page (a portal), and the pointer passes through it.
  */
-export function EventPreview({ event, anchor, onClose }: EventPreviewProps) {
+export function EventPreview({ event, anchor, source, onClose }: EventPreviewProps) {
   const { date } = useFormatters()
 
   useEffect(() => {
-    window.addEventListener('scroll', onClose, { capture: true, passive: true })
-    return () => window.removeEventListener('scroll', onClose, { capture: true })
-  }, [onClose])
+    // Only a scroll of the page, or of a box around the card, moves the card. Boxes that scroll on their own elsewhere
+    // (such as auto-scrolling lists) must not close the preview.
+    const closeIfMoved = ({ target }: Event) => {
+      if (target instanceof Node && target.contains(source)) onClose()
+    }
+    window.addEventListener('scroll', closeIfMoved, { capture: true, passive: true })
+    return () => window.removeEventListener('scroll', closeIfMoved, { capture: true })
+  }, [source, onClose])
+
+  // The preview's height depends on the event's text, so it is measured before it is first drawn.
+  const box = useRef<HTMLDivElement>(null)
+  const [height, setHeight] = useState(0)
+  useLayoutEffect(() => setHeight(box.current?.offsetHeight ?? 0), [])
 
   // Beside the card: on the right if there is room, otherwise on the left. Lined up with the card's top, but kept
   // inside the window; the arrow stays level with the upper part of the card.
   const side: Side = anchor.right + GAP + CARD_WIDTH + EDGE <= window.innerWidth ? 'right' : 'left'
   const left = side === 'right' ? anchor.right + GAP : Math.max(EDGE, anchor.left - GAP - CARD_WIDTH)
-  const top = Math.max(EDGE, Math.min(anchor.top, window.innerHeight - EDGE - CARD_MAX_HEIGHT))
-  const arrowTop = Math.min(Math.max(anchor.top + 48 - top, 20), CARD_MAX_HEIGHT - 40)
+  const top = Math.max(EDGE, Math.min(anchor.top, window.innerHeight - EDGE - height))
+  const arrowTop = Math.min(Math.max(anchor.top + 48 - top, 20), Math.max(20, height - 40))
 
   const days = daysUntil(event.date)
   const soon = countdown(days)
@@ -114,13 +76,14 @@ export function EventPreview({ event, anchor, onClose }: EventPreviewProps) {
 
   return createPortal(
     <motion.div
+      ref={box}
       role="tooltip"
       custom={side}
       variants={card}
       initial="hidden"
       animate="shown"
       exit="exit"
-      style={{ left, top, transformOrigin: `${side === 'right' ? 'left' : 'right'} ${arrowTop}px` }}
+      style={{ left, top }}
       className="pointer-events-none fixed z-[60] w-96 rounded-xl bg-white shadow-[0_24px_60px_-12px_rgb(25_35_53/0.35)] ring-1 ring-heading/10"
     >
       {/* The arrow pointing at the event card. */}
@@ -133,16 +96,14 @@ export function EventPreview({ event, anchor, onClose }: EventPreviewProps) {
         )}
       />
 
-      {/* The whole poster, over a blurred copy of itself, with a soft shade at the bottom. */}
-      <div className="relative aspect-video overflow-hidden rounded-t-xl bg-surface">
-        <img src={event.imageUrl} alt="" className="absolute inset-0 h-full w-full scale-125 object-cover opacity-60 blur-xl" />
-        <motion.img variants={photo} src={event.imageUrl} alt="" className="relative h-full w-full object-contain" />
+      {/* The poster filling the frame, with a soft shade at the bottom. */}
+      <div className="relative aspect-video overflow-hidden rounded-t-xl bg-linear-to-br from-primary/10 via-surface to-secondary/15">
+        <img src={event.imageUrl} alt="" className="h-full w-full object-cover" />
         <span aria-hidden className="absolute inset-x-0 bottom-0 h-12 bg-linear-to-t from-heading/25 to-transparent" />
       </div>
 
       <div className="px-5 pb-4 pt-4">
-        <motion.p
-          variants={part}
+        <p
           className="flex items-center gap-2 text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-primary"
         >
           <span className="relative flex h-2 w-2">
@@ -158,13 +119,13 @@ export function EventPreview({ event, anchor, onClose }: EventPreviewProps) {
               <span className="text-secondary">{soon}</span>
             </>
           )}
-        </motion.p>
+        </p>
 
-        <motion.p variants={part} className="mt-2 line-clamp-2 text-lg font-semibold leading-snug text-heading">
+        <p className="mt-2 line-clamp-2 text-lg font-semibold leading-snug text-heading">
           {event.title}
-        </motion.p>
+        </p>
 
-        <motion.dl variants={part} className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 border-y border-line py-4">
+        <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 border-y border-line py-4">
           {details.map(({ icon: Icon, label, value, dateTime }) => (
             <div key={label} className={cn('flex items-start gap-2.5', label === 'Venue' && 'col-span-2')}>
               <span className="grid h-8 w-8 shrink-0 place-items-center rounded-md bg-primary/8 text-primary">
@@ -178,28 +139,27 @@ export function EventPreview({ event, anchor, onClose }: EventPreviewProps) {
               </div>
             </div>
           ))}
-        </motion.dl>
+        </dl>
 
-        {event.description && event.description !== event.title && (
-          <motion.p variants={part} className="mt-3 line-clamp-3 text-sm leading-relaxed">
+        {event.description && (
+          <p className="mt-3 line-clamp-3 text-sm leading-relaxed">
             {event.description}
-          </motion.p>
+          </p>
         )}
 
         {event.tags && event.tags.length > 0 && (
-          <motion.ul variants={part} className="mt-3 flex flex-wrap gap-1.5">
+          <ul className="mt-3 flex flex-wrap gap-1.5">
             {event.tags.map((tag) => (
               <li key={tag} className={cn('rounded px-2 py-0.5 text-[0.7rem] font-semibold ring-1 ring-inset', chipColour(tag))}>
                 {tag}
               </li>
             ))}
-          </motion.ul>
+          </ul>
         )}
       </div>
 
       {/* What clicking the card opens. */}
-      <motion.div
-        variants={part}
+      <div
         className="flex items-center justify-between rounded-b-xl border-t border-line bg-surface px-5 py-3 text-sm"
       >
         <span className="font-semibold text-primary">{opensDocument ? 'View brochure' : 'View details'}</span>
@@ -207,7 +167,7 @@ export function EventPreview({ event, anchor, onClose }: EventPreviewProps) {
           {opensDocument ? 'PDF · opens in a new tab' : 'Click the card'}
           <FiArrowUpRight aria-hidden className="text-primary" />
         </span>
-      </motion.div>
+      </div>
     </motion.div>,
     document.body,
   )

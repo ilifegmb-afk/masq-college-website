@@ -49,6 +49,8 @@ export interface NoticesContent {
   searchLabel: string
   /** Shown when no notice in the open tab matches the search. */
   noMatchLabel: string
+  /** Name of the tab that lists the matches from every category while searching, e.g. "All". */
+  allLabel: string
   announcements: {
     title: string
     /** Optional "view all" link shown under the list. */
@@ -100,7 +102,7 @@ export interface StatsContent {
 export interface Category {
   id: string
   label: string
-  /** One line about the discipline, shown when its panel is open. */
+  /** One line about it, shown when its panel is open. */
   description?: string
   imageUrl: string
   href: string

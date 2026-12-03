@@ -37,7 +37,17 @@ const toPanelDepartment = (department: (typeof departments)[number]): PanelDepar
 
 export const navigation: Navigation = {
   main: [
-    { id: 'home', label: 'Home', href: '/' },
+    {
+      id: 'home',
+      label: 'Home',
+      // Each choice opens the home page with that header design (see useHeaderLayout).
+      children: [
+        { id: 'home-topbar', label: 'Header 1 - Top Bar', href: '/?header=topbar' },
+        { id: 'home-gradient', label: 'Header 2 - Gradient Bar', href: '/?header=gradient' },
+        { id: 'home-left', label: 'Header 3 - Left Title', href: '/?header=left' },
+        { id: 'home-logos', label: 'Header 4 - Center Title', href: '/?header=logos' },
+      ],
+    },
     {
       id: 'about',
       label: 'About',
@@ -248,6 +258,11 @@ export const navigation: Navigation = {
       { label: 'Research', href: '/research' },
     ],
   },
+  // Shown one at a time, in this order. Logo files from Wikipedia.
+  headerLogos: [
+    { label: 'NIRF', href: '/iqac/nirf', imageUrl: '/images/accreditation/nirf.png' },
+    { label: 'NAAC', href: '/iqac/naac', imageUrl: '/images/accreditation/naac.png' },
+  ],
   // Links in the top bar above the header. The Grievance page does not exist yet.
   topBarLinks: [
     { label: 'IQAC', href: '/iqac' },

@@ -92,7 +92,7 @@ export function QuickLinks({ menu, login }: QuickLinksProps) {
             {/* A small pointer up to the button. */}
             <span aria-hidden className="absolute -top-1.5 right-8 hidden h-3 w-3 rotate-45 rounded-sm bg-white sm:block" />
 
-            <p className="px-1 text-xs font-semibold uppercase tracking-widest text-body">{login.label}</p>
+            <p className="px-1 text-[11px] font-semibold uppercase tracking-widest text-body">{login.label}</p>
             <ul className="mt-2 grid gap-2 sm:grid-cols-2">
               {login.options.map((option) => {
                 const Icon = loginIcons[option.icon]
@@ -103,15 +103,15 @@ export function QuickLinks({ menu, login }: QuickLinksProps) {
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={close}
-                      className="group flex items-center gap-3 rounded-xl bg-primary/5 p-3 transition-colors hover:bg-primary"
+                      className="group flex items-center gap-2.5 rounded-xl bg-linear-to-br from-primary to-secondary p-3 shadow-md shadow-primary/25 transition hover:-translate-y-0.5 hover:shadow-lg motion-reduce:hover:translate-y-0"
                     >
-                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white text-xl text-primary shadow-sm">
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-lg text-primary shadow-sm transition-transform group-hover:scale-105">
                         <Icon aria-hidden />
                       </span>
-                      <span className="min-w-0 flex-1 text-sm font-semibold text-heading transition-colors group-hover:text-white">
+                      <span className="min-w-0 flex-1 text-[13px] font-semibold whitespace-nowrap text-white">
                         {option.label}
                       </span>
-                      <FiExternalLink aria-hidden className="shrink-0 text-primary transition-colors group-hover:text-white" />
+                      <FiExternalLink aria-hidden className="shrink-0 text-white" />
                       <span className="sr-only">(opens in a new tab)</span>
                     </a>
                   </motion.li>
@@ -119,7 +119,7 @@ export function QuickLinks({ menu, login }: QuickLinksProps) {
               })}
             </ul>
 
-            <p className="mt-5 px-1 text-xs font-semibold uppercase tracking-widest text-body">{menu.label}</p>
+            <p className="mt-5 px-1 text-[11px] font-semibold uppercase tracking-widest text-body">{menu.label}</p>
             <ul className="mt-2 grid grid-cols-3 gap-1">
               {menu.links.map((link) => {
                 const Icon = quickLinkIcons[link.icon]
@@ -133,7 +133,7 @@ export function QuickLinks({ menu, login }: QuickLinksProps) {
                       <span className="flex h-11 w-11 items-center justify-center rounded-full bg-primary/10 text-lg text-primary transition-colors duration-300 group-hover:bg-primary group-hover:text-white">
                         <Icon aria-hidden />
                       </span>
-                      <span className="text-xs font-medium leading-tight text-heading transition-colors group-hover:text-primary">
+                      <span className="text-[11px] font-medium leading-tight text-heading transition-colors group-hover:text-primary">
                         {link.label}
                       </span>
                     </AppLink>

@@ -21,10 +21,9 @@ export function PlacementPage() {
   return (
     <>
       <PageHeader
-        title="Placement"
+        title={activeSection.label}
         trail={['Placement']}
         current={activeSection.label}
-        subtitle="Training, campus drives and careers with leading companies."
         imageUrl="/images/placement/placed-students.jpg"
       />
       <Section>

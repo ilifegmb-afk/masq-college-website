@@ -3,17 +3,20 @@ import { FaGraduationCap } from 'react-icons/fa6'
 import { FiAward, FiMenu } from 'react-icons/fi'
 import { AppLink, ButtonLink, ScrollProgress } from '@/components/ui'
 import { useSite } from '@/context/site-context'
+import { cn } from '@/lib'
+import type { HeaderLayout } from '@/types/navigation'
 import { DesktopNav } from './DesktopNav'
+import { HeaderLogos } from './HeaderLogos'
 import { LoginButton } from './LoginButton'
 import { MobileNav } from './MobileNav'
 import { QuickLinks } from './QuickLinks'
 
 /**
- * Two rows: the college logo and the centred name block, then the shortcut links (IQAC, NIRF, ...), Quick Links and
- * Admission buttons on the right (scrolls away with the page); then the menu bar with the Login button, which stays at
- * the top of the window while scrolling.
+ * Two rows: the college logo and name block, then the shortcut links (IQAC, NIRF, ...), Quick Links and Admission
+ * buttons on the right (scrolls away with the page); then the menu bar with the Login button, which stays at the top
+ * of the window while scrolling. `layout` picks one of the designs described at HeaderLayout.
  */
-export function Header() {
+export function Header({ layout }: { layout: HeaderLayout }) {
   const { institute, navigation } = useSite()
   const [mobileOpen, setMobileOpen] = useState(false)
   const closeMobile = useCallback(() => setMobileOpen(false), [])
@@ -22,13 +25,17 @@ export function Header() {
     .map((line) => line.trim())
     .filter(Boolean)
 
+  const alignLeft = layout === 'left'
+  // Exactly the links of the top bar. The "topbar" design has them in the top bar, so not here as well.
+  const shortcuts = layout === 'topbar' ? [] : navigation.topBarLinks
+
   // The highlighted header button opens in a new tab only if it leads to another website.
   const actionIsExternal = navigation.headerAction.href.startsWith('http')
 
   return (
     <>
-      {/* Thin brand-coloured strip along the very top of the page. */}
-      <div aria-hidden className="h-1 bg-linear-to-r from-primary via-secondary to-primary" />
+      {/* Thin brand-coloured strip along the very top of the page (the top bar takes its place in "topbar"). */}
+      {layout !== 'topbar' && <div aria-hidden className="h-1 bg-linear-to-r from-primary via-secondary to-primary" />}
 
       {/* z-50 (and no overflow-hidden) so the Quick Links panel can drop down over the menu bar below. */}
       <header className="relative isolate z-50 bg-linear-to-r from-primary/5 via-white to-secondary/5">
@@ -39,8 +46,13 @@ export function Header() {
         />
 
         {/* Wider than the page container, so the logo and the buttons sit closer to the screen edges.
-            Columns: logo | name (centred in the free space) | shortcut links (large screens only) | buttons. */}
-        <div className="mx-auto grid w-full max-w-[96rem] grid-cols-[auto_1fr_auto] items-center gap-3 px-4 py-1 sm:gap-6 sm:px-6 sm:py-1 lg:grid-cols-[auto_1fr_auto_auto]">
+            Columns: logo | name | accreditation logos (large screens) | shortcut links (extra large screens) | buttons. */}
+        <div
+          className={cn(
+            'mx-auto grid w-full max-w-[96rem] grid-cols-[auto_1fr_auto] items-center gap-3 px-4 py-1 sm:gap-6 sm:px-6 lg:grid-cols-[auto_1fr_auto_auto]',
+            shortcuts.length > 0 && 'xl:grid-cols-[auto_1fr_auto_auto_auto]',
+          )}
+        >
           <AppLink
             href="/"
             aria-label={`${institute.name} home page`}
@@ -60,14 +72,27 @@ export function Header() {
 
           {/* e.g. MASQ COLLEGE / (Sponsored by ...) / Accredited with ... | Affiliated to ... / (Autonomous) City, State - PIN.
               The accreditation comes from the admin and may hold several lines; each is shown on its own line. */}
-          <div className="min-w-0 text-center">
-            <p className="text-balance text-sm leading-tight font-extrabold uppercase tracking-wider text-[#389909] sm:text-xl lg:text-2xl">
+          <div
+            className={cn(
+              'min-w-0',
+              alignLeft ? 'text-left' : 'text-center',
+              // Nudged towards the true middle of the window when the links take up room on the right.
+              !alignLeft && shortcuts.length > 0 && 'xl:-translate-x-4',
+            )}
+          >
+            <p
+              className={cn(
+                'text-balance text-sm leading-tight font-extrabold uppercase tracking-wider text-[#389909] sm:text-xl',
+                // A size smaller when the links are there too, until the window is wide enough for everything.
+                shortcuts.length > 0 ? '2xl:text-2xl' : 'lg:text-2xl',
+              )}
+            >
               {institute.name}
             </p>
             {accreditationLines.length > 0 && (
               <div className="mt-0.5 hidden text-xs font-bold text-heading sm:block">
                 {accreditationLines.map((line, index) => (
-                  <p key={line} className="flex items-center justify-center gap-1.5">
+                  <p key={line} className={cn('flex items-center gap-1.5', !alignLeft && 'justify-center')}>
                     {/* The award icon marks the last line (the grade), not the sponsor line above it. */}
                     {index === accreditationLines.length - 1 && <FiAward aria-hidden className="shrink-0 text-secondary" />}
                     {line}
@@ -86,22 +111,26 @@ export function Header() {
             </p>
           </div>
 
+          <HeaderLogos logos={navigation.headerLogos} />
+
           {/* The same shortcuts as the top bar, in small type laid out like a borderless table: two columns, two
-              rows. Hidden on smaller screens to leave room for the name. */}
-          {/* <nav aria-label="Shortcuts" className="hidden lg:block">
-            <ul className="grid grid-cols-2 gap-x-6 gap-y-1.5">
-              {navigation.topBarLinks.map((link) => (
-                <li key={link.href} className="leading-none">
-                  <AppLink
-                    href={link.href}
-                    className="text-[11px] font-semibold uppercase tracking-wide text-heading transition-colors hover:text-primary"
-                  >
-                    {link.label}
-                  </AppLink>
-                </li>
-              ))}
-            </ul>
-          </nav> */}
+              rows. Hidden below extra large screens to leave room for the name. */}
+          {shortcuts.length > 0 && (
+            <nav aria-label="Shortcuts" className="hidden xl:block">
+              <ul className="grid grid-cols-2 gap-x-6 gap-y-1.5">
+                {shortcuts.map((link) => (
+                  <li key={link.label} className="leading-none">
+                    <AppLink
+                      href={link.href}
+                      className="text-[11px] font-semibold uppercase tracking-wide text-heading transition-colors hover:text-primary"
+                    >
+                      {link.label}
+                    </AppLink>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )}
 
           <div className="flex items-center gap-2 justify-self-end sm:gap-3">
             <QuickLinks menu={navigation.quickLinks} login={navigation.login} />

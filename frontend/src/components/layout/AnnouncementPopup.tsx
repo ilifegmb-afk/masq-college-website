@@ -136,7 +136,7 @@ export function AnnouncementPopup({ announcement }: { announcement: Announcement
                 ref={closeAllRef}
                 type="button"
                 onClick={closeAll}
-                className="group flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-semibold text-heading shadow-lg transition-colors hover:bg-linear-to-r hover:from-primary hover:to-secondary hover:text-white"
+                className="group flex items-center gap-2 rounded-full bg-white/15 px-4 py-2 text-sm font-semibold text-white ring-1 ring-white/30 transition-colors hover:bg-white hover:text-heading"
               >
                 Close all
                 <FiX aria-hidden className="transition-transform duration-300 group-hover:rotate-90" />
@@ -300,7 +300,14 @@ function AnnouncementCard({ item, isFront, slideSeconds, paused, onTimeUp, onSho
         onClick={onClose}
         tabIndex={isFront ? undefined : -1}
         aria-label={`Close: ${item.title}`}
-        className="absolute right-3 top-3 z-10 grid h-9 w-9 place-items-center rounded-full bg-white/90 text-heading shadow-md transition-colors hover:bg-heading hover:text-white"
+        className={cn(
+          'absolute right-3 top-3 z-10 grid h-9 w-9 place-items-center rounded-full ring-1 transition-colors',
+          // See-through like the arrow buttons. Over a photo it carries a light navy tint, so the white ✕ shows even
+          // on a bright picture; on a plain white card the colours are the other way round.
+          item.imageUrl
+            ? 'bg-heading/35 text-white ring-white/40 backdrop-blur-sm hover:bg-white hover:text-heading'
+            : 'bg-heading/5 text-heading ring-heading/15 hover:bg-heading hover:text-white',
+        )}
       >
         <FiX aria-hidden />
       </button>

@@ -1,3 +1,4 @@
+import { withSamplePhoto } from '../facultyPhoto'
 import type { Leader } from '@/types/about'
 import type { StaffMember } from '@/types/academics'
 import type { PlacementDrive } from '@/types/placement'
@@ -14,7 +15,7 @@ export const placementHead: Leader = {
   ],
 }
 
-export const placementTeam: StaffMember[] = [
+export const placementTeam: StaffMember[] = withSamplePhoto([
   {
     id: 'placement-anitha',
     name: 'Ms. R. Anitha',
@@ -51,7 +52,7 @@ export const placementTeam: StaffMember[] = [
     experienceYears: 6,
     email: 'placement@masqcollege.example',
   },
-]
+])
 
 // Upcoming drives with made-up company names; dates, roles and salaries are examples.
 export const placementDrives: PlacementDrive[] = [

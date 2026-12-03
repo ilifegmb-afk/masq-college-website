@@ -14,7 +14,7 @@ export function DepartmentFaculty({ department }: { department: DepartmentDetail
       {members.length === 0 ? (
         <EmptyPanel>Faculty details will be added soon.</EmptyPanel>
       ) : (
-        <ul className="grid gap-x-6 gap-y-2 md:grid-cols-2">
+        <ul className="grid gap-5 md:grid-cols-2">
           {members.map((member, index) => (
             <li key={member.id}>
               <BlurFade delay={(index % 2) * 0.06} className="h-full">

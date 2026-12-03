@@ -8,6 +8,11 @@ import { TextReveal } from './TextReveal'
 interface SectionHeadingProps {
   intro: SectionIntro
   align?: 'left' | 'center'
+  /**
+   * Left-aligned headings only: a thin grey line under the title and link, with a thick gradient bar under the title (as
+   * under the chosen Vision / Mission tab) that fades out towards its end. Meant for headings without a description.
+   */
+  ruled?: boolean
   className?: string
 }
 
@@ -16,7 +21,7 @@ interface SectionHeadingProps {
  * place, then the description and link fade in. A word or phrase of the title named in `highlight` is then marked
  * with a hand-drawn highlight (see Highlighter).
  */
-export function SectionHeading({ intro, align = 'left', className }: SectionHeadingProps) {
+export function SectionHeading({ intro, align = 'left', ruled = false, className }: SectionHeadingProps) {
   const { title, description, action, highlight } = intro
 
   if (align === 'center') {
@@ -35,10 +40,26 @@ export function SectionHeading({ intro, align = 'left', className }: SectionHead
   }
 
   return (
-    <div className={cn('mb-10 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between', className)}>
+    <div
+      className={cn(
+        'mb-10 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between',
+        ruled && 'relative flex-row items-end justify-between pb-4',
+        className,
+      )}
+    >
+      {ruled && (
+        <span aria-hidden className="absolute inset-x-0 bottom-0 h-px bg-gray-300" />
+      )}
       <div className="max-w-2xl">
-        <h2 className="text-3xl sm:text-4xl">
+        <h2 className={cn('text-3xl sm:text-4xl', ruled && 'relative w-fit')}>
           <Title text={title} highlight={highlight} />
+          {/* Sits on the thin line, and runs a little past the title as it fades away. */}
+          {ruled && (
+            <span
+              aria-hidden
+              className="absolute -bottom-4 left-0 h-1 w-[calc(100%+4rem)] rounded-full bg-linear-to-r from-primary via-secondary via-65% to-secondary/0"
+            />
+          )}
         </h2>
         {description && (
           <BlurFade delay={0.15}>

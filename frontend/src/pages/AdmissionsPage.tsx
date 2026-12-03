@@ -21,10 +21,9 @@ export function AdmissionsPage() {
   return (
     <>
       <PageHeader
-        title="Admissions"
+        title={activeSection.label}
         trail={['Admissions']}
         current={activeSection.label}
-        subtitle="Everything you need to join the college: courses, eligibility, fees and instructions."
         imageUrl="/images/hero/admissions.webp"
       />
       <Section>

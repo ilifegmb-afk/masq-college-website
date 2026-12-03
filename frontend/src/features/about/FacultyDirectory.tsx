@@ -67,7 +67,7 @@ export function FacultyDirectory({ faculty }: { faculty: FacultyWithDepartment[]
         </div>
       ) : (
         // relative: popLayout takes leaving rows out of the grid and places them against this list.
-        <ul className="relative mt-6 grid gap-x-6 gap-y-2 border-t border-line pt-4 md:grid-cols-2">
+        <ul className="relative mt-6 grid gap-5 border-t border-line pt-6 md:grid-cols-2">
           <AnimatePresence mode="popLayout">
             {shown.map((member, index) => (
               <motion.li

@@ -21,10 +21,9 @@ export function AboutPage() {
   return (
     <>
       <PageHeader
-        title={`About ${institute.name}`}
+        title={activeSection.label}
         trail={['About']}
         current={activeSection.label}
-        subtitle={institute.tagline}
         imageUrl="/images/hero/campus.webp"
       />
       <Section>

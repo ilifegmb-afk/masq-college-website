@@ -26,8 +26,6 @@ const MAX_WIDTH = 1400
 const EDGE = 32
 /** Space between the menu bar and the panel. */
 const PANEL_GAP = 8
-/** Keys that scroll the page; they are ignored outside the panel while it is open. */
-const SCROLL_KEYS = new Set(['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '])
 
 interface Geometry {
   top: number
@@ -95,31 +93,26 @@ export function AcademicsMenu({ label, content, className }: AcademicsMenuProps)
     buttonRef.current?.focus()
   }, [])
 
-  // While open: Esc closes it, and the page behind does not scroll. Scrolling is stopped by cancelling the wheel,
-  // touch and scrolling keys outside the panel, not by hiding the page's scrollbar: that would change the page's
-  // width and make the browser lay out and repaint the whole long page just as the panel starts to open.
+  // While open: Esc closes it, and the page behind does not scroll at all (wheel, trackpad, keys, scrollbar drag).
+  // The page is locked with overflow: hidden on <html>; `scrollbar-gutter: stable` (index.css) keeps the
+  // scrollbar's space, so the page's width does not change and nothing behind the panel shifts or re-lays out.
+  // The panel's own scroll area still scrolls, and overscroll-contain stops it passing the scroll on.
   useEffect(() => {
     if (!open) return
-    const insidePanel = (target: EventTarget | null) =>
-      target instanceof Node && Boolean(document.getElementById(panelId)?.contains(target))
-    const stopScroll = (event: Event) => {
-      if (!insidePanel(event.target)) event.preventDefault()
-    }
+    const root = document.documentElement
+    const previousOverflow = root.style.overflow
+    root.style.overflow = 'hidden'
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') closeAndRefocus()
-      else if (SCROLL_KEYS.has(event.key) && !insidePanel(event.target)) event.preventDefault()
     }
-    window.addEventListener('wheel', stopScroll, { passive: false })
-    window.addEventListener('touchmove', stopScroll, { passive: false })
     window.addEventListener('keydown', onKey)
     window.addEventListener('resize', close)
     return () => {
-      window.removeEventListener('wheel', stopScroll)
-      window.removeEventListener('touchmove', stopScroll)
+      root.style.overflow = previousOverflow
       window.removeEventListener('keydown', onKey)
       window.removeEventListener('resize', close)
     }
-  }, [open, panelId, close, closeAndRefocus])
+  }, [open, close, closeAndRefocus])
 
   return (
     <li className="relative flex h-full items-center">
@@ -167,7 +160,6 @@ interface PanelProps {
 
 function Panel({ id, content, geometry, onClose }: PanelProps) {
   const reducedMotion = usePrefersReducedMotion()
-  const headingId = useId()
   const panelRef = useRef<HTMLDivElement>(null)
   const { top, left, width, maxHeight, fromLeft, fromRight } = geometry
 
@@ -190,7 +182,7 @@ function Panel({ id, content, geometry, onClose }: PanelProps) {
   const grow: Transition = { duration: 1, ease: easeMenu, times: [0, 0.4, 1] }
   const shrink: Transition = { duration: 0.6, ease: easeMenu, times: [0, 0.5, 1], delay: 0.12 }
 
-  // The title row and the three blocks (departments, programmes, quick links) rise into place one after another,
+  // The close button and the three blocks (departments, programmes, quick links) rise into place one after another,
   // as the background finishes growing behind them.
   const block = (index: number) =>
     reducedMotion
@@ -224,7 +216,7 @@ function Panel({ id, content, geometry, onClose }: PanelProps) {
         ref={panelRef}
         id={id}
         role="dialog"
-        aria-labelledby={headingId}
+        aria-label={content.title}
         tabIndex={-1}
         style={{ top, left, width, maxHeight }}
         initial={reducedMotion ? { opacity: 0 } : false}
@@ -251,21 +243,20 @@ function Panel({ id, content, geometry, onClose }: PanelProps) {
           <span className="absolute inset-x-0 top-0 h-1.5 bg-linear-to-r from-heading via-primary to-secondary" />
         </motion.div>
 
-        <div className="relative overflow-y-auto overscroll-contain rounded-[14px] p-5 scrollbar-slim sm:p-6 lg:p-8">
-          <motion.div {...block(0)} className="mb-6 flex items-center justify-between gap-4">
-            <h2 id={headingId} className="text-2xl lg:text-3xl">
-              {content.title}
-            </h2>
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label="Close the Academics menu"
-              className="grid h-10 w-10 place-items-center rounded-full border border-line text-lg text-heading transition-colors hover:border-primary hover:bg-primary hover:text-white"
-            >
-              <FiX aria-hidden />
-            </button>
-          </motion.div>
+        {/* Outside the scroll area, so it stays in the corner; the scroll area's right padding keeps clear of it. */}
+        <motion.div {...block(0)} className="absolute top-5 right-4 z-10 sm:top-6 lg:top-8">
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close the Academics menu"
+            className="grid h-9 w-9 place-items-center rounded-full border border-line bg-white text-lg text-heading transition-colors hover:border-primary hover:bg-primary hover:text-white"
+          >
+            <FiX aria-hidden />
+          </button>
+        </motion.div>
 
+        {/* Only this part scrolls when the panel is taller than the window; the quick links below stay in place. */}
+        <div className="relative min-h-0 overflow-y-auto overscroll-contain rounded-t-[14px] p-5 pr-14 scrollbar-slim sm:p-6 sm:pr-16 lg:p-8 lg:pr-16">
           <div className="grid gap-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-10">
             <motion.section {...block(1)} aria-label={content.departmentsLabel}>
               <Departments content={content} onNavigate={onClose} />
@@ -275,31 +266,31 @@ function Panel({ id, content, geometry, onClose }: PanelProps) {
               <ProgrammeGrid content={content} onNavigate={onClose} />
             </motion.section>
           </div>
-
-          <motion.div
-            {...block(3)}
-            className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-5"
-          >
-            <ul className="flex flex-wrap gap-2">
-              {content.links.map((link) => (
-                <li key={link.href}>
-                  <AppLink
-                    href={link.href}
-                    onClick={onClose}
-                    className="group flex items-center gap-1.5 rounded-full border border-line bg-white/80 px-4 py-2 text-sm font-medium text-heading transition-colors hover:border-primary hover:text-primary"
-                  >
-                    {link.label}
-                    <FiArrowRight aria-hidden className="transition-transform duration-300 group-hover:translate-x-0.5" />
-                  </AppLink>
-                </li>
-              ))}
-            </ul>
-            <p className="hidden text-xs text-body/70 sm:block">
-              Press <kbd className="rounded border border-line bg-surface px-1.5 py-0.5 font-sans text-[0.7rem]">Esc</kbd> to
-              close
-            </p>
-          </motion.div>
         </div>
+
+        <motion.div
+          {...block(3)}
+          className="relative flex shrink-0 flex-wrap items-center justify-between gap-4 border-t border-line px-5 py-4 sm:px-6 lg:px-8"
+        >
+          <ul className="flex flex-wrap gap-2">
+            {content.links.map((link) => (
+              <li key={link.href}>
+                <AppLink
+                  href={link.href}
+                  onClick={onClose}
+                  className="group flex items-center gap-1.5 rounded-full border border-line bg-white/80 px-4 py-2 text-sm font-medium text-heading transition-colors hover:border-primary hover:text-primary"
+                >
+                  {link.label}
+                  <FiArrowRight aria-hidden className="transition-transform duration-300 group-hover:translate-x-0.5" />
+                </AppLink>
+              </li>
+            ))}
+          </ul>
+          <p className="hidden text-xs text-body/70 sm:block">
+            Press <kbd className="rounded border border-line bg-surface px-1.5 py-0.5 font-sans text-[0.7rem]">Esc</kbd> to
+            close
+          </p>
+        </motion.div>
       </motion.div>
     </>
   )

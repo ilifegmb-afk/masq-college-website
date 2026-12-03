@@ -36,6 +36,18 @@
   /* A band of light that sweeps across the college logo, then rests for a few seconds before the next sweep. */
   --animate-logo-shine: logo-shine 5s ease-in-out infinite;
 
+  /* The brand gradient drifting through lettering (the partners title). */
+  --animate-gradient-flow: gradient-flow 4s linear infinite;
+
+  @keyframes gradient-flow {
+    from {
+      background-position: 0% center;
+    }
+    to {
+      background-position: 200% center;
+    }
+  }
+
   @keyframes backdrop-in {
     from {
       opacity: 0;
@@ -193,6 +205,9 @@
 
 @layer base {
   html {
+    /* Keeps the scrollbar's space even while a popup locks scrolling (overflow: hidden), so the page never shifts. */
+    scrollbar-gutter: stable;
+
     @media (prefers-reduced-motion: no-preference) {
       scroll-behavior: smooth;
     }
@@ -311,6 +326,16 @@
 @utility dot-pattern {
   background-image: radial-gradient(var(--color-line) 1.2px, transparent 1.2px);
   background-size: 18px 18px;
+}
+
+/* Background of the home page events section: soft blue and violet washes drifting in from the corners of a white
+   band that fades into the plain surface colour. */
+@utility events-surface {
+  background:
+    radial-gradient(ellipse 55% 60% at 0% 0%, color-mix(in oklab, var(--color-primary) 16%, transparent), transparent 70%),
+    radial-gradient(ellipse 50% 60% at 100% 15%, color-mix(in oklab, var(--color-secondary) 20%, transparent), transparent 70%),
+    radial-gradient(ellipse 60% 55% at 60% 100%, color-mix(in oklab, var(--color-primary) 11%, transparent), transparent 70%),
+    linear-gradient(180deg, #fff 0%, var(--color-surface) 100%);
 }
 
 /* The side menu of inner pages (SideNavLayout): deep navy flowing into the brand blue, with a soft violet glow in

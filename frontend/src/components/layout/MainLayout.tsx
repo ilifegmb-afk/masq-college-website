@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { Outlet, useLocation } from 'react-router'
 import { useSite } from '@/context/site-context'
+import { useHeaderLayout } from '@/hooks/useHeaderLayout'
 import { AdmissionBadge } from './AdmissionBadge'
 import { AnnouncementPopup } from './AnnouncementPopup'
 import { BackToTop } from './BackToTop'
@@ -18,6 +19,7 @@ export function MainLayout() {
   const { announcement, navigation } = useSite()
   const { pathname, state } = useLocation()
   const mainRef = useRef<HTMLElement>(null)
+  const headerLayout = useHeaderLayout()
   // Links that only switch a tab inside a page (see SideNavLayout) ask to keep the scroll position.
   const switchingTab = (state as ScrollState | null)?.keepScroll === true
 
@@ -36,9 +38,9 @@ export function MainLayout() {
       >
         Skip to content
       </a>
-      {/* Email, phone and shortcut links above the header. Comment out this line to hide it. */}
-      <TopBar />
-      <Header />
+      {/* Email, phone and shortcut links above the header, in the "topbar" design only. */}
+      {headerLayout === 'topbar' && <TopBar />}
+      <Header layout={headerLayout} />
       <main id="main" ref={mainRef}>
         <Outlet />
       </main>

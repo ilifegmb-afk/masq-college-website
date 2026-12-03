@@ -25,10 +25,9 @@ export function DepartmentPage() {
   return (
     <>
       <PageHeader
-        title={department.title}
+        title={department.name}
         trail={['Academics', 'Departments']}
         current={department.name}
-        subtitle={`Established in ${department.established}`}
         imageUrl={department.imageUrl}
       />
       <Section>

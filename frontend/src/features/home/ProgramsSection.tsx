@@ -26,7 +26,7 @@ export function ProgramsSection({ content }: { content: ListSection<Program> }) 
 
   return (
     <Section id="highlights">
-      <SectionHeading intro={intro} />
+      <SectionHeading intro={intro} align="center" />
 
       <ul ref={listRef} className="flex flex-col gap-12">
         {items.map((program, index) => (

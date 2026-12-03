@@ -89,10 +89,7 @@ export function SideNavLayout({ label, basePath, items, activeId, children }: Si
 
           {/* Screen readers already hear the menu's name from aria-label, so this visible heading is hidden from them. */}
           <div aria-hidden className="hidden px-2 pt-1 pb-4 lg:block">
-            <p className="flex items-center gap-2 text-[0.7rem] font-semibold tracking-[0.2em] text-white/65 uppercase">
-              <span className="h-px w-6 bg-linear-to-r from-secondary to-white/70" />
-              Explore
-            </p>
+            
             <p className="mt-1.5 text-lg font-semibold text-white capitalize">{label}</p>
           </div>
 

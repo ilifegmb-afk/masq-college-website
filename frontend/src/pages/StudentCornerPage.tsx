@@ -21,10 +21,9 @@ export function StudentCornerPage() {
   return (
     <>
       <PageHeader
-        title="Student Corner"
+        title={activeSection.label}
         trail={['Student Corner']}
         current={activeSection.label}
-        subtitle="Food, a place to stay, buses, prayer halls and more: facilities that make student life easier."
         imageUrl="/images/gallery/g5.jpg"
       />
       <Section>

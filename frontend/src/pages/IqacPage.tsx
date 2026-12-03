@@ -21,10 +21,9 @@ export function IqacPage() {
   return (
     <>
       <PageHeader
-        title="Quality Assurance"
+        title={activeSection.label}
         trail={['IQAC']}
         current={activeSection.label}
-        subtitle="Accreditation, rankings and quality reports of the college."
         imageUrl="/images/vision/planning.jpg"
       />
       <Section>

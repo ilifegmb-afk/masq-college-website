@@ -1,7 +1,8 @@
+import { withSamplePhoto } from '../facultyPhoto'
 import type { StaffMember } from '@/types/academics'
 
 // Placeholder library staff with made-up names - the backend will supply the real list.
-export const libraryStaff: StaffMember[] = [
+export const libraryStaff: StaffMember[] = withSamplePhoto([
   {
     id: 'lib-1',
     name: 'Dr. K. Rajendran',
@@ -39,4 +40,4 @@ export const libraryStaff: StaffMember[] = [
     experienceYears: 4,
     email: 'kavitha@masqcollege.example',
   },
-]
+])

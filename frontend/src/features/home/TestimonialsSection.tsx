@@ -41,6 +41,7 @@ export function TestimonialsSection({ items, allLink }: TestimonialsSectionProps
         <BlurFade>
           <QuoteCard
             item={active}
+            all={shown}
             index={activeIndex}
             panelId={`${baseId}-panel`}
             labelledBy={`${baseId}-${active.id}-tab`}
@@ -115,6 +116,8 @@ export function TestimonialsSection({ items, allLink }: TestimonialsSectionProps
 
 interface QuoteCardProps {
   item: Testimonial
+  /** Everyone who can be shown; the card is sized to the longest of their quotes. */
+  all: Testimonial[]
   /** Position of `item` among the people shown (the cards behind lean one way or the other by it). */
   index: number
   panelId: string
@@ -130,7 +133,26 @@ interface QuoteCardProps {
  * quote: the name, the role as a tag, and previous / next buttons. Choosing another person
  * fades the current quote away and brings theirs in.
  */
-function QuoteCard({ item, index, panelId, labelledBy, onStep }: QuoteCardProps) {
+function QuoteBody({ item }: { item: Testimonial }) {
+  return (
+    <>
+      <blockquote className="mt-4 text-xl leading-relaxed text-heading sm:text-2xl">
+        <span className="bg-linear-to-r from-primary to-secondary bg-clip-text font-serif text-3xl leading-none text-transparent">
+          &ldquo;
+        </span>
+        {item.quote}
+        <span className="bg-linear-to-r from-primary to-secondary bg-clip-text font-serif text-3xl leading-none text-transparent">
+          &rdquo;
+        </span>
+      </blockquote>
+
+      <p className="mt-7 font-semibold text-heading">{item.name}</p>
+      <p className="mt-1.5 inline-block rounded-full bg-primary/8 px-3 py-1 text-xs font-medium text-primary">{item.role}</p>
+    </>
+  )
+}
+
+function QuoteCard({ item, all, index, panelId, labelledBy, onStep }: QuoteCardProps) {
   // The cards behind lean one way for even positions and the other way for odd ones, so they shift on each change.
   const lean = index % 2 === 0 ? 1 : -1
   const swap = { opacity: 0, transform: 'translateY(10px)' }
@@ -177,28 +199,27 @@ function QuoteCard({ item, index, panelId, labelledBy, onStep }: QuoteCardProps)
             <Rating value={item.rating} />
           </div>
 
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.div
-              key={item.id}
-              initial={swap}
-              animate={{ opacity: 1, transform: 'translateY(0px)' }}
-              exit={{ opacity: 0, transform: 'translateY(-10px)' }}
-              transition={{ duration: 0.3, ease: easeSmooth }}
-            >
-              <blockquote className="mt-4 text-xl leading-relaxed text-heading sm:text-2xl">
-                <span className="bg-linear-to-r from-primary to-secondary bg-clip-text font-serif text-3xl leading-none text-transparent">
-                  &ldquo;
-                </span>
-                {item.quote}
-                <span className="bg-linear-to-r from-primary to-secondary bg-clip-text font-serif text-3xl leading-none text-transparent">
-                  &rdquo;
-                </span>
-              </blockquote>
-
-              <p className="mt-7 font-semibold text-heading">{item.name}</p>
-              <p className="mt-1.5 inline-block rounded-full bg-primary/8 px-3 py-1 text-xs font-medium text-primary">{item.role}</p>
-            </motion.div>
-          </AnimatePresence>
+          {/* Fixed height: every quote is laid out invisibly in the same grid cell, so the card is always as tall as
+              the longest one and does not grow or shrink when the person changes. */}
+          <div className="grid">
+            {all.map((other) => (
+              <div key={other.id} aria-hidden className="invisible col-start-1 row-start-1">
+                <QuoteBody item={other} />
+              </div>
+            ))}
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                key={item.id}
+                initial={swap}
+                animate={{ opacity: 1, transform: 'translateY(0px)' }}
+                exit={{ opacity: 0, transform: 'translateY(-10px)' }}
+                transition={{ duration: 0.3, ease: easeSmooth }}
+                className="col-start-1 row-start-1"
+              >
+                <QuoteBody item={item} />
+              </motion.div>
+            </AnimatePresence>
+          </div>
 
           <div className="mt-7 flex items-center justify-end gap-4 border-t border-line pt-5">
             <div className="flex gap-2">

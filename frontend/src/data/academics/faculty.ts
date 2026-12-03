@@ -1,8 +1,9 @@
+import { withSamplePhoto } from '../facultyPhoto'
 import type { Faculty } from '@/types/academics'
 
 // Placeholder faculty with made-up names - the backend will supply the real staff list.
 // departmentId points to src/data/academics/departments.ts.
-export const faculty: Faculty[] = [
+export const faculty: Faculty[] = withSamplePhoto([
   // Commerce (Aided and Self-Finance)
   {
     id: 'fac-com-1',
@@ -157,4 +158,4 @@ export const faculty: Faculty[] = [
   },
 
 
-]
+])

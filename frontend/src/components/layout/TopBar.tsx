@@ -6,7 +6,7 @@ import { toTelHref } from '@/lib'
 /**
  * Slim dark strip above the header: the college email and phone number on the left, a few shortcut links
  * (IQAC, NIRF, Alumni, Grievance) on the right. It scrolls away with the page.
- * To hide it, comment out the <TopBar /> line in MainLayout.
+ * Shown only with the "topbar" header design.
  */
 export function TopBar() {
   const { institute, navigation } = useSite()
@@ -38,7 +38,7 @@ export function TopBar() {
         <nav aria-label="Shortcuts">
           <ul className="flex items-center divide-x divide-white/35">
             {navigation.topBarLinks.map((link) => (
-              <li key={link.href} className="px-2.5 last:pr-0 sm:px-3">
+              <li key={link.label} className="px-2.5 last:pr-0 sm:px-3">
                 <AppLink href={link.href} className="font-medium transition-colors hover:text-[color-mix(in_oklab,var(--color-secondary)_45%,white)]">
                   {link.label}
                 </AppLink>

@@ -23,10 +23,9 @@ export function ExaminationPage() {
   return (
     <>
       <PageHeader
-        title="Examination"
+        title={activeSection.label}
         trail={['Examination']}
         current={activeSection.label}
-        subtitle="Timetables, hall tickets, results and revaluation, all in one place."
         imageUrl="/images/examination/exam-hall.jpg"
       />
       <Section>

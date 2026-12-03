@@ -21,10 +21,9 @@ export function AlumniPage() {
   return (
     <>
       <PageHeader
-        title="Alumni"
+        title={activeSection.label}
         trail={['Alumni']}
         current={activeSection.label}
-        subtitle="Once a student here, always part of the family."
         imageUrl="/images/gallery/g6.jpg"
       />
       <Section>

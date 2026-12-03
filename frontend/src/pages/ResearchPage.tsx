@@ -21,10 +21,9 @@ export function ResearchPage() {
   return (
     <>
       <PageHeader
-        title="Research"
+        title={activeSection.label}
         trail={['Research']}
         current={activeSection.label}
-        subtitle="Research centres, Ph.D. guides and the work of our scholars."
         imageUrl="/images/research/flasks.jpg"
       />
       <Section>

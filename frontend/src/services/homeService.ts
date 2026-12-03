@@ -15,12 +15,23 @@ export async function getHero(): Promise<HeroContent> {
   }
 }
 
+const sampleTags = [
+  ['Conference', 'Science', 'Open to all'],
+  ['Workshop', 'Tamil', 'Career'],
+  ['Seminar', 'Research', 'International'],
+]
+
 // Backend: GET /api/events (the admin's active, upcoming events)
 export async function getEvents(): Promise<ListSection<EventItem>> {
   try {
     const { data } = await api.get<{ items: EventItem[] }>('/events')
     // The heading and button text stay in the frontend; only the events come from the backend.
-    return { ...home.events, items: data.items }
+    // TEMPORARY: sample tags for events that have none, to preview the chips on the cards. Remove this (and
+    // sampleTags above) once the admin can add tags.
+    const items = data.items.map((event, index) =>
+      event.tags?.length ? event : { ...event, tags: sampleTags[index % sampleTags.length] },
+    )
+    return { ...home.events, items }
   } catch (error) {
     console.error('Could not load events', error)
     return { ...home.events, items: [] }

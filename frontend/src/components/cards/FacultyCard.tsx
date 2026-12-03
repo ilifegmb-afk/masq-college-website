@@ -1,11 +1,12 @@
 import { FiAward, FiBriefcase, FiMail } from 'react-icons/fi'
-import { Avatar, MetaList } from '@/components/ui'
+import { Avatar, CornerFrame, MetaList } from '@/components/ui'
 import type { StaffMember } from '@/types/academics'
 
 /** A staff member: portrait (or initials), name, designation, qualification and contact. */
 export function FacultyCard({ member }: { member: StaffMember }) {
   return (
-    <article className="flex h-full gap-4 rounded-2xl border border-line bg-white p-5 transition-shadow hover:shadow-lg">
+    <article className="group relative isolate flex h-full gap-4 p-5">
+      <CornerFrame />
       <Avatar name={member.name} photoUrl={member.photoUrl} />
 
       <div className="min-w-0 flex-1">

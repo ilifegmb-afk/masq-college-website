@@ -29,31 +29,49 @@ export function NoticesSection({ content, vision }: NoticesSectionProps) {
   )
 }
 
-/** Whether a notice's title or description contains the search text (ignoring case). */
+/** The id of the tab, shown only while searching, that lists the matches from every category. */
+const ALL_ID = 'all-matches'
+
+/** Whether a notice's title, description or file names contain the search text (ignoring case). */
 function matches(notice: Notice, query: string) {
-  return `${notice.title} ${notice.description ?? ''}`.toLowerCase().includes(query)
+  const files = notice.attachments?.map((file) => file.name).join(' ') ?? ''
+  return `${notice.title} ${notice.description ?? ''} ${files}`.toLowerCase().includes(query)
 }
 
 /**
  * A card with a coloured header (title, a small search box, category tabs), a list that scrolls by itself, and
- * "view all" buttons. The search filters every tab at once, so the tab counts show where the matches are.
+ * "view all" buttons. While searching, an "All" tab comes first and lists the matches from every category, newest
+ * first; the other tabs narrow the matches to one category, and their counts show where the matches are.
  */
 function Noticeboard({ content }: { content: NoticesContent }) {
-  const { newLabel, emptyLabel, searchLabel, noMatchLabel, announcements, noticeboard } = content
+  const { newLabel, emptyLabel, searchLabel, noMatchLabel, allLabel, announcements, noticeboard } = content
   const { title } = noticeboard
   const [search, setSearch] = useState('')
   const query = search.trim().toLowerCase()
+  // The tab chosen among the search results; every new search starts on "All".
+  const [resultTabId, setResultTabId] = useState(ALL_ID)
+  const changeSearch = (value: string) => {
+    setSearch(value)
+    if (!value.trim()) setResultTabId(ALL_ID)
+  }
 
   // Announcements are the first tab, ahead of the notice categories. Both "view all" links become buttons.
   const categories: NoticeCategory[] = [
     { id: 'announcements', label: announcements.title, items: announcements.items },
     ...noticeboard.categories,
   ].map((category) => (query ? { ...category, items: category.items.filter((notice) => matches(notice, query)) } : category))
+  if (query) {
+    // A notice filed under two categories is listed once.
+    const found = new Map(categories.flatMap((category) => category.items).map((notice) => [notice.id, notice]))
+    const items = [...found.values()].sort((a, b) => b.date.localeCompare(a.date))
+    categories.unshift({ id: ALL_ID, label: allLabel, items })
+  }
   const actions = [announcements.action, noticeboard.action].filter((action): action is LinkItem => Boolean(action))
 
   const baseId = useId()
-  const [activeId, setActiveId] = useState(categories[0].id)
-  const active = categories.find((category) => category.id === activeId) ?? categories[0]
+  const [activeId, setActiveId] = useState('announcements')
+  const shownId = query ? resultTabId : activeId
+  const active = categories.find((category) => category.id === shownId) ?? categories[0]
 
   return (
     <div className="flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-sm">
@@ -73,9 +91,9 @@ function Noticeboard({ content }: { content: NoticesContent }) {
             <input
               type="search"
               value={search}
-              onChange={(event) => setSearch(event.target.value)}
+              onChange={(event) => changeSearch(event.target.value)}
               onKeyDown={(event) => {
-                if (event.key === 'Escape') setSearch('')
+                if (event.key === 'Escape') changeSearch('')
               }}
               placeholder={searchLabel}
               aria-label={searchLabel}
@@ -90,7 +108,7 @@ function Noticeboard({ content }: { content: NoticesContent }) {
         </div>
 
         {/* isolate: the white pill (layer 1) and the labels (layer 2) stack only within this row. */}
-        <div role="tablist" aria-label={title} className="isolate mt-4 flex flex-wrap gap-2">
+        <div role="tablist" aria-label={title} className={cn('isolate mt-4 flex flex-wrap', query ? 'gap-1.5' : 'gap-2')}>
           {categories.map((category) => {
             const selected = category.id === active.id
             return (
@@ -101,10 +119,12 @@ function Noticeboard({ content }: { content: NoticesContent }) {
                 id={`${baseId}-${category.id}-tab`}
                 aria-selected={selected}
                 aria-controls={`${baseId}-panel`}
-                onClick={() => setActiveId(category.id)}
+                onClick={() => (query ? setResultTabId : setActiveId)(category.id)}
                 className={cn(
-                  'relative flex items-center gap-2 rounded-full px-4 py-1.5 text-sm font-medium transition-colors duration-300',
+                  'relative flex items-center gap-2 rounded-full py-1.5 text-sm font-medium transition-colors duration-300',
                   selected ? 'text-primary' : 'bg-white/15 text-white hover:bg-white/25',
+                  // The extra "All" tab shown while searching has to fit on the same row.
+                  query ? 'px-2.5' : 'px-4',
                 )}
               >
                 {/* The white pill slides to the chosen tab (one shared element, see layoutId), under every label. */}

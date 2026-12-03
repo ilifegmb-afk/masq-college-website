@@ -13,7 +13,7 @@ const twoDigits = (n: number) => String(n).padStart(2, '0')
 const panelMove: Transition = { duration: 0.6, ease: easeSmooth }
 
 /**
- * The disciplines (Science, Commerce, ...). On wide screens: a row of tall photo panels, one open at a time. The open
+ * The college facilities (Library, Transport, ...). On wide screens: a row of tall photo panels, one open at a time. The open
  * panel (the one under the pointer or keyboard focus; the first to begin with) widens to show its photo, name, a
  * line about it and a button; the others narrow to slim strips with a number and their name running upwards.
  * On smaller screens: a grid of tall photo cards with the name over each photo.
@@ -47,7 +47,7 @@ export function CategoriesSection({ categories }: { categories: Category[] }) {
                   href={category.href}
                   onPointerEnter={() => setOpenId(category.id)}
                   onFocus={() => setOpenId(category.id)}
-                  aria-label={`${category.label}: explore programmes`}
+                  aria-label={`${category.label}: view details`}
                   className="group absolute inset-0 block focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-white"
                 >
                   {/* The photo and its shading: one fixed-size layer, centred, wider than an open panel. */}
@@ -119,7 +119,7 @@ export function CategoriesSection({ categories }: { categories: Category[] }) {
                       <span className="mt-2 block max-w-md text-sm leading-relaxed text-white/80">{category.description}</span>
                     )}
                     <span className="mt-5 inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-heading transition-colors group-hover:bg-linear-to-r group-hover:from-primary group-hover:to-secondary group-hover:text-white">
-                      Explore programmes
+                      View details
                       <FiArrowRight aria-hidden className="transition-transform duration-300 group-hover:translate-x-1" />
                     </span>
                   </motion.span>

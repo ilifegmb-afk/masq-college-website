@@ -42,7 +42,7 @@ export interface PanelProgramme {
 
 /** The Academics menu panel: departments in groups on the left, programmes by degree on the right, quick links below. */
 export interface AcademicsPanelContent {
-  /** Heading of the panel, e.g. "Academics" (also its name for screen readers). */
+  /** Name of the panel for screen readers, e.g. "Academics". Not shown on screen. */
   title: string
   departmentsLabel: string
   /** Departments in groups, e.g. Arts, Science and Languages. */
@@ -111,6 +111,21 @@ export interface AdmissionBadgeContent {
   href: string
 }
 
+/**
+ * The header designs on offer, chosen from the Home menu. All show the accreditation logos (NIRF, NAAC).
+ * "topbar" - top bar with the shortcut links above a header without them, name centred.
+ * "gradient" - no top bar; a gradient strip, with the shortcut links inside the header after the logos, name centred.
+ * "left" - like "gradient", with the college name aligned left.
+ * "logos" - currently the same as "gradient".
+ */
+export type HeaderLayout = 'topbar' | 'gradient' | 'left' | 'logos'
+
+/** An accreditation or ranking body shown in the header, e.g. NAAC. */
+export interface HeaderLogo extends LinkItem {
+  /** The official logo file. Without it the name is shown in a round badge. */
+  imageUrl?: string
+}
+
 export interface Navigation {
   main: NavItem[]
   /** Login button at the right end of the menu; it opens a popup listing `options`. */
@@ -123,6 +138,8 @@ export interface Navigation {
   headerAction: LinkItem
   /** Shortcut links at the right of the slim top bar above the header, e.g. IQAC, NIRF, Alumni, Grievance. */
   topBarLinks: LinkItem[]
+  /** Logos shown one at a time in the header. */
+  headerLogos: HeaderLogo[]
   /** Contents of the Academics menu panel (the main-menu entry with `panel: 'academics'`). */
   academicsPanel: AcademicsPanelContent
 }

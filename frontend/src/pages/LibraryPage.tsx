@@ -21,10 +21,9 @@ export function LibraryPage() {
   return (
     <>
       <PageHeader
-        title="Library"
+        title={activeSection.label}
         trail={['Library']}
         current={activeSection.label}
-        subtitle="Books, journals and e-resources for every department, and a quiet place to study."
         imageUrl="/images/gallery/g3.jpg"
       />
       <Section>
