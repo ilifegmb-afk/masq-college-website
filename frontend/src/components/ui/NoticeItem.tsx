@@ -3,7 +3,7 @@ import type { PointerEvent } from 'react'
 import { AnimatePresence } from 'motion/react'
 import { FiCalendar, FiExternalLink } from 'react-icons/fi'
 import { useFormatters } from '@/hooks'
-import { attachmentTypes } from '@/lib'
+import { attachmentTypes, chipColour, cn } from '@/lib'
 import type { Notice } from '@/types/common'
 import { AppLink } from './AppLink'
 import { NoticePreview } from './NoticePreview'
@@ -21,7 +21,8 @@ const PREVIEW_DELAY_MS = 1000
 
 /**
  * One row of the announcements / noticeboard lists: calendar date and title. A notice with an image shows the image
- * where the calendar date would be, and the date as a line of text under the title.
+ * where the calendar date would be, and the date as a line of text under the title. A notice's tag is a coloured chip
+ * under the title.
  * The whole row is the link: a notice has one document, which opens in a new tab; without a document the row opens
  * the notice's own page, if it has one, and otherwise it is plain text.
  * Resting the mouse on a row for a second opens a preview card beside it (image, title, date, description).
@@ -102,11 +103,26 @@ export function NoticeItem({ notice, newLabel }: NoticeItemProps) {
           )}
         </h3>
 
-        {notice.imageUrl && (
-          <time dateTime={notice.date} className="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-primary">
-            <FiCalendar aria-hidden className="shrink-0" />
-            {date(notice.date)}
-          </time>
+        {(notice.imageUrl || notice.tag) && (
+          <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
+            {notice.imageUrl && (
+              <time dateTime={notice.date} className="flex items-center gap-1.5 text-xs font-medium text-primary">
+                <FiCalendar aria-hidden className="shrink-0" />
+                {date(notice.date)}
+              </time>
+            )}
+            {/* The notice's tag as one coloured chip, like the tags on the event cards. */}
+            {notice.tag && (
+              <span
+                className={cn(
+                  'max-w-full truncate rounded-sm px-2.5 py-0.5 text-[0.68rem] font-semibold ring-1 ring-inset',
+                  chipColour(notice.tag),
+                )}
+              >
+                {notice.tag}
+              </span>
+            )}
+          </div>
         )}
       </div>
 

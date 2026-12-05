@@ -23,6 +23,8 @@ const getEvents = async (_req: Request, res: Response) => {
       location: "MASQ College Auditorium", // hardcoded
       description: event.description || undefined,
       tags: event.tags,
+      category: event.category || undefined,
+      department: event.department || undefined,
     })),
   });
 };

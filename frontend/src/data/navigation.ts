@@ -45,7 +45,7 @@ export const navigation: Navigation = {
         { id: 'home-topbar', label: 'Header 1 - Top Bar', href: '/?header=topbar' },
         { id: 'home-gradient', label: 'Header 2 - Gradient Bar', href: '/?header=gradient' },
         { id: 'home-left', label: 'Header 3 - Left Title', href: '/?header=left' },
-        { id: 'home-logos', label: 'Header 4 - Center Title', href: '/?header=logos' },
+        // { id: 'home-logos', label: 'Header 4 - Center Title', href: '/?header=logos' },
       ],
     },
     {
@@ -178,7 +178,7 @@ export const navigation: Navigation = {
       id: 'campus',
       label: 'Campus Life',
       children: [
-        { id: 'events', label: 'Events', href: '/#events' },
+        { id: 'events', label: 'Events', href: '/events' },
         { id: 'gallery', label: 'Gallery', href: '/#gallery' },
         { id: 'facilities', label: 'Facilities', href: '/campus/facilities' },
       ],

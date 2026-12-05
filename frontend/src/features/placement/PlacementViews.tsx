@@ -27,7 +27,7 @@ export function TeamView({ placement }: ViewProps) {
       <ul className="grid gap-5 md:grid-cols-2">
         {placement.team.map((member) => (
           <li key={member.id}>
-            <FacultyCard member={member} />
+            <FacultyCard member={member} detailsHref={`/faculty/${member.id}`} />
           </li>
         ))}
       </ul>

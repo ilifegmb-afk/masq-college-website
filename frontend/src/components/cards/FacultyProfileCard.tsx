@@ -1,21 +1,25 @@
 import { FiAward, FiMail } from 'react-icons/fi'
-import { AppLink, CornerFrame, Portrait } from '@/components/ui'
+import { AppLink, CardFrame, Portrait } from '@/components/ui'
 import type { StaffMember } from '@/types/academics'
+import { ViewDetailsButton } from './ViewDetailsButton'
 
 interface FacultyProfileCardProps {
   member: StaffMember
   /** Shown above the name and linked, where teachers of several departments are listed together. */
   department?: { name: string; href: string }
+  /** The teacher's profile page; when given, a "View details" button shows on hover. */
+  detailsHref?: string
 }
 
 /**
  * A teacher in a compact row: a small rounded photo (or a silhouette) with the name, designation, qualification and
- * subject beside it, and an email button, framed by two corner strokes (CornerFrame).
+ * subject beside it, and an email button, on a white card frame (CardFrame). With `detailsHref`, hovering it shows a
+ * "View details" button that opens the teacher's profile page.
  */
-export function FacultyProfileCard({ member, department }: FacultyProfileCardProps) {
+export function FacultyProfileCard({ member, department, detailsHref }: FacultyProfileCardProps) {
   return (
     <article className="group relative isolate flex h-full items-center gap-3 p-3 sm:gap-4 sm:p-4">
-      <CornerFrame />
+      <CardFrame />
       <div className="relative size-16 shrink-0 overflow-hidden rounded-2xl ring-1 ring-line sm:size-20">
         <Portrait
           name={member.name}
@@ -40,6 +44,7 @@ export function FacultyProfileCard({ member, department }: FacultyProfileCardPro
           <FiAward aria-hidden className="mt-0.5 shrink-0 text-secondary" />
           {member.specialization}
         </p>
+        {detailsHref && <ViewDetailsButton href={detailsHref} name={member.name} className="mt-2.5" />}
       </div>
 
       <a

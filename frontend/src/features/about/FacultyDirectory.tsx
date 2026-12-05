@@ -80,6 +80,7 @@ export function FacultyDirectory({ faculty }: { faculty: FacultyWithDepartment[]
                   <FacultyProfileCard
                     member={member}
                     department={{ name: member.department.name, href: `/academics/departments/${member.department.slug}/faculty` }}
+                    detailsHref={`/faculty/${member.id}`}
                   />
                 </BlurFade>
               </motion.li>

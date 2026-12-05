@@ -347,6 +347,35 @@
     linear-gradient(165deg, var(--color-heading) 0%, #1d2f6e 55%, #2747c9 100%);
 }
 
+/* The band behind the top of a department page: white at the top, flowing down into a soft blue-to-violet gradient.
+   The department banner sits half over it. */
+@utility dept-band {
+  background:
+    linear-gradient(180deg, #fff 0%, rgb(255 255 255 / 0.55) 40%, rgb(255 255 255 / 0) 100%),
+    linear-gradient(
+      90deg,
+      color-mix(in oklab, var(--color-primary) 85%, white) 0%,
+      color-mix(in oklab, var(--color-secondary) 70%, var(--color-primary)) 55%,
+      color-mix(in oklab, var(--color-secondary) 90%, white) 100%
+    );
+}
+
+/* The colour laid over the department photo in its banner: a deep violet, nearly solid on the left behind the text,
+   thinning towards the right so the photo shows clearly there, with a soft violet glow behind the title and a blue
+   one rising from the bottom left. */
+@utility dept-banner-overlay {
+  background:
+    radial-gradient(ellipse 40% 70% at 30% 30%, color-mix(in oklab, var(--color-secondary) 28%, transparent), transparent 70%),
+    radial-gradient(ellipse 30% 55% at 0% 100%, color-mix(in oklab, var(--color-primary) 35%, transparent), transparent 70%),
+    linear-gradient(
+      90deg,
+      rgb(30 14 80 / 0.97) 0%,
+      rgb(40 20 104 / 0.92) 38%,
+      rgb(60 30 140 / 0.62) 66%,
+      rgb(88 44 178 / 0.22) 100%
+    );
+}
+
 /* Faint white dots that fade out away from the top right corner, laid over side-nav-surface. */
 @utility side-nav-dots {
   background-image: radial-gradient(rgb(255 255 255 / 0.16) 1px, transparent 1px);

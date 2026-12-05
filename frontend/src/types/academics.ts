@@ -49,7 +49,10 @@ export interface Course {
   eligibility: string
 }
 
-/** A member of staff (teaching or library), shown with FacultyCard. */
+/**
+ * A member of staff (a teacher, the library or the placement office), shown on a faculty card. The profile fields
+ * after `isHead` are optional: their profile page shows only what is given.
+ */
 export interface StaffMember {
   id: string
   name: string
@@ -62,6 +65,57 @@ export interface StaffMember {
   photoUrl?: string
   /** Marks the head of the department (or the librarian). */
   isHead?: boolean
+  /** About them, one entry per paragraph. */
+  about?: string[]
+  phone?: string
+  /** The year they joined the college. */
+  joinedYear?: number
+  education?: EducationEntry[]
+  /** Subjects they teach. */
+  subjects?: string[]
+  researchInterests?: string[]
+  publications?: Publication[]
+  /** Awards, honours and other achievements. */
+  achievements?: string[]
+}
+
+/** Where a member of staff works, as their profile page names it: a department, the library or the placement cell. */
+export interface StaffUnit {
+  /** Short name, e.g. "Commerce" or "Library". */
+  name: string
+  /** Full name, e.g. "PG & Research Department of Commerce". */
+  title: string
+  /** What it is, e.g. "Department"; the label of its line in the profile's key facts. */
+  kind: string
+  /** Its main page. */
+  href: string
+  /** The page listing its staff, and the text of the link back to it, e.g. "All faculty of Commerce". */
+  staffHref: string
+  staffLabel: string
+  /** Breadcrumb steps between "Home" and the person, e.g. ["Academics", "Commerce", "Faculty"]. */
+  trail: string[]
+  /** Photo for the top of the profile page. */
+  imageUrl?: string
+}
+
+/** A member of staff with where they work, for their profile page. */
+export interface StaffProfile extends StaffMember {
+  unit: StaffUnit
+}
+
+/** A degree in a teacher's education, e.g. Ph.D. from Bharathidasan University, 2008. */
+export interface EducationEntry {
+  degree: string
+  institution: string
+  year?: number
+}
+
+/** A paper, book or chapter, e.g. in a journal. */
+export interface Publication {
+  title: string
+  /** Where it appeared, e.g. "Indian Journal of Finance". */
+  venue: string
+  year: number
 }
 
 /** A teacher in a department. */

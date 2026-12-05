@@ -15,6 +15,28 @@ export const faculty: Faculty[] = withSamplePhoto([
     experienceYears: 22,
     email: 'senthil.kumar@masqcollege.example',
     isHead: true,
+    joinedYear: 2004,
+    about: [
+      'Dr. R. Senthil Kumar heads the PG & Research Department of Commerce. He has taught financial and corporate accounting to undergraduate and postgraduate students for over two decades, and guides Ph.D. scholars in accounting and finance.',
+      'He coordinates the department\'s tie-ups with local audit firms for student internships, and has served as a member of the Board of Studies in Commerce of the affiliating university.',
+    ],
+    education: [
+      { degree: 'Ph.D. in Commerce', institution: 'Bharathidasan University', year: 2010 },
+      { degree: 'M.Phil. in Commerce', institution: 'Bharathidasan University', year: 2002 },
+      { degree: 'M.Com.', institution: 'Jamal Mohamed College, Tiruchirappalli', year: 2000 },
+    ],
+    subjects: ['Financial Accounting', 'Corporate Accounting', 'Auditing', 'Accounting Standards'],
+    researchInterests: ['Corporate financial reporting', 'Accounting standards (Ind AS)', 'Financial inclusion'],
+    publications: [
+      { title: 'Adoption of Ind AS by mid-sized listed companies in Tamil Nadu', venue: 'Indian Journal of Accounting', year: 2023 },
+      { title: 'Financial literacy among women self-help group members', venue: 'Journal of Commerce and Management Thought', year: 2021 },
+      { title: 'Quality of disclosures in annual reports of cooperative banks', venue: 'Indian Journal of Finance', year: 2018 },
+    ],
+    achievements: [
+      'Guided 8 Ph.D. scholars to the award of their degrees',
+      'Best Teacher Award of the college, 2019',
+      'Resource person for 30+ seminars on GST and accounting standards',
+    ],
   },
   {
     id: 'fac-com-2',
@@ -69,6 +91,23 @@ export const faculty: Faculty[] = withSamplePhoto([
     experienceYears: 19,
     email: 'lakshmi.priya@masqcollege.example',
     isHead: true,
+    joinedYear: 2007,
+    about: [
+      'Dr. N. Lakshmi Priya heads the Department of Computer Science. Her teaching covers data structures, database systems and data mining, and she runs the department\'s project lab for final-year students.',
+      'She leads the college\'s coding club and has organised the inter-college coding contest every year since 2016.',
+    ],
+    education: [
+      { degree: 'Ph.D. in Computer Science', institution: 'Bharathidasan University', year: 2014 },
+      { degree: 'M.Phil. in Computer Science', institution: 'Bharathidasan University', year: 2006 },
+      { degree: 'M.C.A.', institution: 'Anna University', year: 2004 },
+    ],
+    subjects: ['Data Structures', 'Database Management Systems', 'Data Mining', 'Python Programming'],
+    researchInterests: ['Data mining', 'Educational data analytics', 'Recommender systems'],
+    publications: [
+      { title: 'Predicting first-year student dropout with ensemble classifiers', venue: 'International Journal of Computer Applications', year: 2022 },
+      { title: 'Association rule mining for course recommendation', venue: 'Journal of Emerging Technologies', year: 2019 },
+    ],
+    achievements: ['NPTEL Discipline Star, 2021', 'Coordinator, college coding club since 2016'],
   },
   {
     id: 'fac-cs-2',
@@ -135,6 +174,20 @@ export const faculty: Faculty[] = withSamplePhoto([
     experienceYears: 17,
     email: 'shahul.hameed@masqcollege.example',
     isHead: true,
+    joinedYear: 2009,
+    about: [
+      'Dr. H. Shahul Hameed heads the Department of Business Administration. He teaches human resource management and organisational behaviour, and leads the department\'s industry visits and management meet.',
+    ],
+    education: [
+      { degree: 'Ph.D. in Management', institution: 'Bharathidasan University', year: 2015 },
+      { degree: 'M.B.A. (Human Resources)', institution: 'Anna University', year: 2006 },
+    ],
+    subjects: ['Human Resource Management', 'Organisational Behaviour', 'Business Communication'],
+    researchInterests: ['Employee engagement', 'Work-life balance', 'Training and development'],
+    publications: [
+      { title: 'Work-life balance of women employees in private banks', venue: 'Journal of Management Research', year: 2020 },
+    ],
+    achievements: ['Organiser, annual Management Meet since 2012'],
   },
   {
     id: 'fac-bba-2',

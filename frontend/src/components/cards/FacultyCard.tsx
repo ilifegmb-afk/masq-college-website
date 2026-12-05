@@ -1,12 +1,16 @@
 import { FiAward, FiBriefcase, FiMail } from 'react-icons/fi'
-import { Avatar, CornerFrame, MetaList } from '@/components/ui'
+import { Avatar, CardFrame, MetaList } from '@/components/ui'
 import type { StaffMember } from '@/types/academics'
+import { ViewDetailsButton } from './ViewDetailsButton'
 
-/** A staff member: portrait (or initials), name, designation, qualification and contact. */
-export function FacultyCard({ member }: { member: StaffMember }) {
+/**
+ * A staff member: portrait (or initials), name, designation, qualification and contact. With `detailsHref`, hovering
+ * it shows a "View details" button that opens their profile page.
+ */
+export function FacultyCard({ member, detailsHref }: { member: StaffMember; detailsHref?: string }) {
   return (
     <article className="group relative isolate flex h-full gap-4 p-5">
-      <CornerFrame />
+      <CardFrame />
       <Avatar name={member.name} photoUrl={member.photoUrl} />
 
       <div className="min-w-0 flex-1">
@@ -28,6 +32,7 @@ export function FacultyCard({ member }: { member: StaffMember }) {
           <FiMail aria-hidden className="shrink-0 text-primary" />
           {member.email}
         </a>
+        {detailsHref && <ViewDetailsButton href={detailsHref} name={member.name} className="mt-3" />}
       </div>
     </article>
   )

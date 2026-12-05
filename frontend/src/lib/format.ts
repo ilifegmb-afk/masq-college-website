@@ -20,6 +20,13 @@ export function formatDateParts(isoDate: string, locale: string): { day: string;
   return { day: valueOf('day'), month: valueOf('month') }
 }
 
+/** The month and year of an ISO date or month, e.g. "2027-01-15" or "2027-01" -> "January 2027". */
+export function formatMonth(isoDate: string, locale: string): string {
+  return new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(
+    new Date(`${isoDate.slice(0, 7)}-01`),
+  )
+}
+
 /** Formats a byte count as KB or MB, e.g. 245760 -> "240 KB". */
 export function formatFileSize(bytes: number, locale: string): string {
   const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 })

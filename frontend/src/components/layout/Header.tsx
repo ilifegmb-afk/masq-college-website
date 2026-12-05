@@ -25,9 +25,14 @@ export function Header({ layout }: { layout: HeaderLayout }) {
     .map((line) => line.trim())
     .filter(Boolean)
 
+  // From the admin's institute template; without them the theme colours of the classes apply.
+  const nameStyle = { color: institute.colors?.primary }
+  const detailStyle = { color: institute.colors?.secondary }
+
   const alignLeft = layout === 'left'
-  // Exactly the links of the top bar. The "topbar" design has them in the top bar, so not here as well.
-  const shortcuts = layout === 'topbar' ? [] : navigation.topBarLinks
+  // The first four links of the top bar, in two rows of two. The "topbar" design has them in the top bar, so not here
+  // as well.
+  const shortcuts = layout === 'topbar' ? [] : navigation.topBarLinks.slice(0, 4)
 
   // The highlighted header button opens in a new tab only if it leads to another website.
   const actionIsExternal = navigation.headerAction.href.startsWith('http')
@@ -46,85 +51,91 @@ export function Header({ layout }: { layout: HeaderLayout }) {
         />
 
         {/* Wider than the page container, so the logo and the buttons sit closer to the screen edges.
-            Columns: logo | name | accreditation logos (large screens) | shortcut links (extra large screens) | buttons. */}
+            Columns: logo, name and accreditation logos (large screens) in one row | shortcut links (extra large
+            screens) | buttons. */}
         <div
           className={cn(
-            'mx-auto grid w-full max-w-[96rem] grid-cols-[auto_1fr_auto] items-center gap-3 px-4 py-1 sm:gap-6 sm:px-6 lg:grid-cols-[auto_1fr_auto_auto]',
-            shortcuts.length > 0 && 'xl:grid-cols-[auto_1fr_auto_auto_auto]',
+            'mx-auto grid w-full max-w-[96rem] grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-1 sm:gap-6 sm:px-6',
+            shortcuts.length > 0 && 'xl:grid-cols-[minmax(0,1fr)_auto_auto]',
           )}
         >
-          <AppLink
-            href="/"
-            aria-label={`${institute.name} home page`}
-            className="relative block justify-self-start transition-transform hover:scale-105"
-          >
-            <img src={institute.logoUrl} alt="" className="h-12 w-12 object-contain drop-shadow-md sm:h-16 sm:w-16 lg:h-20 lg:w-20" />
-            {/* A band of light sweeps across the logo every few seconds. The logo itself is the mask, so the light
-                only falls on the logo, never on its transparent corners. Off for visitors who prefer less motion. */}
-            <span
-              aria-hidden
-              className="pointer-events-none absolute inset-0 overflow-hidden mask-contain mask-center mask-no-repeat motion-reduce:hidden"
-              style={{ maskImage: `url(${institute.logoUrl})` }}
+          {/* The college logo, the name and the accreditation logos (NIRF, NAAC), with the same space between each. */}
+          <div className="flex min-w-0 items-center gap-4 sm:gap-8 lg:gap-14">
+            <AppLink
+              href="/"
+              aria-label={`${institute.name} home page`}
+              className="relative block shrink-0 transition-transform hover:scale-105"
             >
-              <span className="absolute inset-y-0 -left-1/3 w-1/3 -skew-x-12 animate-logo-shine bg-linear-to-r from-transparent via-white/70 to-transparent" />
-            </span>
-          </AppLink>
-
-          {/* e.g. MASQ COLLEGE / (Sponsored by ...) / Accredited with ... | Affiliated to ... / (Autonomous) City, State - PIN.
-              The accreditation comes from the admin and may hold several lines; each is shown on its own line. */}
-          <div
-            className={cn(
-              'min-w-0',
-              alignLeft ? 'text-left' : 'text-center',
-              // Nudged towards the true middle of the window when the links take up room on the right.
-              !alignLeft && shortcuts.length > 0 && 'xl:-translate-x-4',
-            )}
-          >
-            <p
-              className={cn(
-                'text-balance text-sm leading-tight font-extrabold uppercase tracking-wider text-[#389909] sm:text-xl',
-                // A size smaller when the links are there too, until the window is wide enough for everything.
-                shortcuts.length > 0 ? '2xl:text-2xl' : 'lg:text-2xl',
-              )}
-            >
-              {institute.name}
-            </p>
-            {accreditationLines.length > 0 && (
-              <div className="mt-0.5 hidden text-xs font-bold text-heading sm:block">
-                {accreditationLines.map((line, index) => (
-                  <p key={line} className={cn('flex items-center gap-1.5', !alignLeft && 'justify-center')}>
-                    {/* The award icon marks the last line (the grade), not the sponsor line above it. */}
-                    {index === accreditationLines.length - 1 && <FiAward aria-hidden className="shrink-0 text-secondary" />}
-                    {line}
-                  </p>
-                ))}
-              </div>
-            )}
-            {/* On phones it may wrap after the status or the city, but never inside "State - PIN". */}
-            <p className="mt-0.5 text-xs font-bold text-heading">
-              {institute.status && `(${institute.status}) `}
-              {institute.address.city}
-              {institute.address.state && ', '}
-              <span className="whitespace-nowrap">
-                {[institute.address.state, institute.address.postalCode].filter(Boolean).join(' - ')}
+              <img src={institute.logoUrl} alt="" className="h-12 w-12 object-contain drop-shadow-md sm:h-16 sm:w-16 lg:h-20 lg:w-20" />
+              {/* A band of light sweeps across the logo every few seconds. The logo itself is the mask, so the light
+                  only falls on the logo, never on its transparent corners. Off for visitors who prefer less motion. */}
+              <span
+                aria-hidden
+                className="pointer-events-none absolute inset-0 overflow-hidden mask-contain mask-center mask-no-repeat motion-reduce:hidden"
+                style={{ maskImage: `url(${institute.logoUrl})` }}
+              >
+                <span className="absolute inset-y-0 -left-1/3 w-1/3 -skew-x-12 animate-logo-shine bg-linear-to-r from-transparent via-white/70 to-transparent" />
               </span>
-            </p>
+            </AppLink>
+
+            {/* e.g. MASQ COLLEGE / (Sponsored by ...) / Accredited with ... | Affiliated to ... / (Autonomous) City, State - PIN.
+                The accreditation comes from the admin and may hold several lines; each is shown on its own line. */}
+            <div className={cn('min-w-0', alignLeft ? 'text-left' : 'text-center')}>
+              <p
+                style={nameStyle}
+                className={cn(
+                  'text-balance text-sm leading-tight font-extrabold uppercase tracking-wider text-primary sm:text-xl',
+                  // A size smaller when the links are there too, until the window is wide enough for everything.
+                  shortcuts.length > 0 ? '2xl:text-2xl' : 'lg:text-2xl',
+                )}
+              >
+                {institute.name}
+              </p>
+              {accreditationLines.length > 0 && (
+                <div style={detailStyle} className="mt-0.5 hidden text-xs font-bold text-secondary sm:block">
+                  {accreditationLines.map((line, index) => (
+                    <p key={line} className={cn('flex items-center gap-1.5', !alignLeft && 'justify-center')}>
+                      {/* The award icon marks the last line (the grade), not the sponsor line above it. */}
+                      {index === accreditationLines.length - 1 && <FiAward aria-hidden className="shrink-0" />}
+                      {line}
+                    </p>
+                  ))}
+                </div>
+              )}
+              {/* On phones it may wrap after the status or the city, but never inside "State - PIN". */}
+              <p style={detailStyle} className="mt-0.5 text-xs font-bold text-secondary">
+                {institute.status && `(${institute.status}) `}
+                {institute.address.city}
+                {institute.address.state && ', '}
+                <span className="whitespace-nowrap">
+                  {[institute.address.state, institute.address.postalCode].filter(Boolean).join(' - ')}
+                </span>
+              </p>
+            </div>
+
+            <HeaderLogos logos={navigation.headerLogos} />
           </div>
 
-          <HeaderLogos logos={navigation.headerLogos} />
-
-          {/* The same shortcuts as the top bar, in small type laid out like a borderless table: two columns, two
-              rows. Hidden below extra large screens to leave room for the name. */}
+          {/* The first shortcuts of the top bar as plain text links in two rows of two, each with a small
+              brand-gradient dot; on hover the text turns blue and a thin gradient line grows in beneath it. Hidden
+              below extra large screens to leave room for the name. */}
           {shortcuts.length > 0 && (
             <nav aria-label="Shortcuts" className="hidden xl:block">
-              <ul className="grid grid-cols-2 gap-x-6 gap-y-1.5">
+              <ul className="grid grid-cols-2 gap-x-7 gap-y-2.5">
                 {shortcuts.map((link) => (
                   <li key={link.label} className="leading-none">
                     <AppLink
                       href={link.href}
-                      className="text-[11px] font-semibold uppercase tracking-wide text-heading transition-colors hover:text-primary"
+                      className="group inline-flex items-center gap-2 text-[11px] font-semibold tracking-wide text-heading uppercase transition-colors hover:text-primary"
                     >
-                      {link.label}
+                      <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-linear-to-br from-primary to-secondary" />
+                      <span className="relative pb-0.5">
+                        {link.label}
+                        <span
+                          aria-hidden
+                          className="absolute inset-x-0 bottom-0 h-px origin-left scale-x-0 bg-linear-to-r from-primary to-secondary transition-transform duration-300 group-hover:scale-x-100"
+                        />
+                      </span>
                     </AppLink>
                   </li>
                 ))}

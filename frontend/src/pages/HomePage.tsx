@@ -1,13 +1,13 @@
 import { useSite } from '@/context/site-context'
 import {
-  AboutSection,
+  // AboutSection,
   CategoriesSection,
   EventsSection,
-  FoundersSection,
+  // FoundersSection,
   FlashNewsTicker,
   GallerySection,
   HeroSlider,
-  NewsSection,
+  // NewsSection,
   NoticesSection,
   PartnersSection,
   ProgramsSection,

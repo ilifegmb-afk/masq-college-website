@@ -46,7 +46,7 @@ export function DepartmentAbout({ department }: { department: DepartmentDetail }
         <div className="mt-10">
           <h3 className="mb-4 text-lg">Head of the Department</h3>
           <div className="max-w-xl">
-            <FacultyCard member={head} />
+            <FacultyCard member={head} detailsHref={`/faculty/${head.id}`} />
           </div>
         </div>
       )}

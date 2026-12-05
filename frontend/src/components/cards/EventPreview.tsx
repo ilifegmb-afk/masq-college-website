@@ -37,8 +37,8 @@ interface EventPreviewProps {
 /**
  * The details of an event in a card beside the hovered event card, with a small arrow pointing at it: the
  * poster, a status line ("Upcoming event · In 5 days", or "Recent event" once the date has passed), the title, the date, time and venue as labelled rows, a short
- * description, the tags, and a footer naming what clicking the card opens. EventCard shows it after the mouse has
- * rested on the card for a second. It is drawn over the page (a portal), and the pointer passes through it.
+ * description, the tags, and a footer naming what clicking the card opens. EventCard shows it half a second after the
+ * mouse reaches the card. It is drawn over the page (a portal), and the pointer passes through it.
  */
 export function EventPreview({ event, anchor, source, onClose }: EventPreviewProps) {
   const { date } = useFormatters()

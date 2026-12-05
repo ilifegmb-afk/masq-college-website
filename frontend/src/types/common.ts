@@ -46,6 +46,8 @@ export interface Notice {
   imageUrl?: string
   /** A sentence or two about the notice, shown in the preview card when the mouse rests on it. */
   description?: string
+  /** One word or two about what the notice is, e.g. "Exam" or "Fees", shown as a coloured chip under the title. */
+  tag?: string
   /** The notice's document. Its title opens the first one in a new tab; the notice shows one document only. */
   attachments?: Attachment[]
 }

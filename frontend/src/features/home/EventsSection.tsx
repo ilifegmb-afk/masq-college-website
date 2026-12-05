@@ -11,7 +11,7 @@ import type { EventItem } from '@/types/home'
 const cardSlot = 'w-[84vw] pr-5 sm:w-[56vw] md:w-[46vw] md:pr-7 lg:w-[36vw] xl:w-[29vw] 2xl:w-[24vw]'
 
 /**
- * Upcoming events as one full-width row of cards that drifts to the left without end (see
+ * The events (every one the backend returns: the admin decides how long each stays, with its expiry date) as one full-width row of cards that drifts to the left without end (see
  * ScrollMarquee), on a light pastel background. Resting the mouse on a card opens a preview with its details (see
  * EventCard).
  */

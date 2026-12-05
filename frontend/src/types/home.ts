@@ -165,13 +165,20 @@ export interface EventItem {
   description?: string
   /** Short labels shown as coloured chips, e.g. "Cultural", "Open to all". */
   tags?: string[]
+  /** The kind of event, e.g. "Workshop" or "Seminar": the Category filter on the Events page. */
+  category?: string
+  /** The department holding it, e.g. "Commerce"; left out for college-wide events. The Department filter. */
+  department?: string
 }
 
 /* Testimonials */
 export interface Testimonial {
   id: string
   name: string
+  /** Shown as a tag under the photo: "Alumnus" (a man) or "Alumna" (a woman). */
   role: string
+  /** The course and year, shown under the tag, e.g. "B.Com, Class of 2024". */
+  details?: string
   quote: string
   /** Optional: without a photo the person is shown by their initials. */
   avatarUrl?: string

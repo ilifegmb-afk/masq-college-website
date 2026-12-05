@@ -14,3 +14,10 @@ export function countdown(days: number): string | null {
   if (days === 1) return 'Tomorrow'
   return `In ${days} days`
 }
+
+/** The academic year an ISO date falls in, e.g. "2026-27" for any date from June 2026 to May 2027. */
+export function academicYearOf(isoDate: string): string {
+  const [year, month] = isoDate.split('-').map(Number)
+  const start = month >= 6 ? year : year - 1
+  return `${start}-${String((start + 1) % 100).padStart(2, '0')}`
+}

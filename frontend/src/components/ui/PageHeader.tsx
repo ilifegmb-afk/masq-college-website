@@ -17,12 +17,13 @@ interface PageHeaderProps {
   trail: string[]
   /** Last breadcrumb: the current page, e.g. "Commerce". */
   current: string
-  /** Background photo, shown dimmed. Defaults to a sample campus photo. */
+  /** Background photo, darkened on the left behind the text. Defaults to a sample campus photo. */
   imageUrl?: string
 }
 
 /**
- * Compact banner at the top of inner pages: breadcrumb and title over a dimmed photo.
+ * Compact banner at the top of inner pages: breadcrumb and title over a photo that is darkened on the left behind the
+ * text and clear on the right.
  * As the page opens, the photo settles from a slight zoom, the title's words rise into place and the breadcrumb fades in.
  */
 export function PageHeader({ title, trail, current, imageUrl = DEFAULT_IMAGE }: PageHeaderProps) {
@@ -38,9 +39,13 @@ export function PageHeader({ title, trail, current, imageUrl = DEFAULT_IMAGE }: 
         transition={{ duration: 1.6, ease: easeSmooth }}
         className="absolute inset-0 -z-20 h-full w-full object-cover"
       />
-      <div aria-hidden className="absolute inset-0 -z-10 bg-heading/25" />
+      {/* Dark on the left behind the text, fading out towards the right so the rest of the photo shows clearly. */}
+      <div
+        aria-hidden
+        className="absolute inset-0 -z-10 bg-linear-to-r from-heading/85 via-heading/45 via-40% to-transparent to-75%"
+      />
 
-      <Container className="py-8 lg:py-10">
+      <Container className="py-[42px] lg:py-[50px]">
         <BlurFade inView={false}>
           <nav aria-label="Breadcrumb">
             <ol className="flex flex-wrap items-center gap-1.5 text-xs font-medium text-white/75 sm:text-sm">
@@ -57,7 +62,7 @@ export function PageHeader({ title, trail, current, imageUrl = DEFAULT_IMAGE }: 
               ))}
               <li className="flex items-center gap-1.5">
                 <FiChevronRight aria-hidden />
-                <span aria-current="page" className="font-semibold text-amber-300">
+                <span aria-current="page" className="font-semibold text-[color-mix(in_oklab,var(--color-primary)_55%,white)]">
                   {current}
                 </span>
               </li>

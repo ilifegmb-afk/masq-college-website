@@ -1,18 +1,18 @@
-import { cn } from '@/lib'
-
-const stroke = 'absolute h-3/4 w-2/3 transition-[width,height] duration-500 ease-smooth group-hover:h-full group-hover:w-full motion-reduce:transition-none'
-
 /**
- * A border that is not a box: a blue line sweeps round the top-left corner and a violet one round the bottom-right,
- * each fading out towards its ends. On hover they stretch until they nearly close around the card.
- * Put it inside an element with the classes "group relative isolate".
+ * The frame of a faculty card: a white card with rounded corners, a thin grey border and a soft shadow, with a short
+ * brand-gradient bar on its left edge. On hover the border turns blue to violet, the shadow deepens and the bar
+ * grows to the full height of the card.
+ * Put it inside an element with the classes "group relative isolate"; it sits behind the content.
  */
-export function CornerFrame() {
+export function CardFrame() {
   return (
     <span aria-hidden className="pointer-events-none absolute inset-0 -z-10">
-      <span className="absolute inset-0 rounded-tl-4xl rounded-tr-lg rounded-br-4xl rounded-bl-lg bg-linear-to-br from-primary/6 via-transparent to-secondary/8" />
-      <span className={cn(stroke, 'top-0 left-0 rounded-tl-4xl border-t-2 border-l-2 border-primary/70 mask-[linear-gradient(to_bottom_right,black_20%,transparent_55%)]')} />
-      <span className={cn(stroke, 'right-0 bottom-0 rounded-br-4xl border-r-2 border-b-2 border-secondary/80 mask-[linear-gradient(to_top_left,black_20%,transparent_55%)]')} />
+      {/* The card, its grey border and shadow. */}
+      <span className="absolute inset-0 rounded-2xl bg-white shadow-[0_1px_2px_rgb(25_35_53/0.04),0_10px_28px_-16px_rgb(47_87_239/0.25)] ring-1 ring-line transition-shadow duration-500 ease-smooth group-hover:shadow-[0_1px_2px_rgb(25_35_53/0.04),0_20px_40px_-18px_rgb(47_87_239/0.45)]" />
+      {/* The gradient border shown on hover: a gradient layer with its middle cut away, leaving a 1.5px ring. */}
+      <span className="absolute inset-0 rounded-2xl bg-linear-to-br from-primary to-secondary p-[1.5px] opacity-0 transition-opacity duration-500 ease-smooth [mask:linear-gradient(#000_0_0)_content-box_exclude,linear-gradient(#000_0_0)] group-hover:opacity-100" />
+      {/* The accent bar on the left edge. */}
+      <span className="absolute top-1/2 left-0 h-10 w-[3px] -translate-y-1/2 rounded-r-full bg-linear-to-b from-primary to-secondary transition-[height] duration-500 ease-smooth group-hover:h-[calc(100%-2rem)] motion-reduce:transition-none" />
     </span>
   )
 }

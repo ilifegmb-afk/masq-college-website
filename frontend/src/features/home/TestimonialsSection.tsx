@@ -129,8 +129,8 @@ interface QuoteCardProps {
 /**
  * The chosen person's words on the top card of a small stack: two tilted cards in soft brand tints peek out behind
  * it and shift a little whenever the person changes. The top card has a thin brand-gradient border, a faint tint and
- * dots, and a large gradient quote mark; the person's photo sits in a gradient ring across its top edge. Below the
- * quote: the name, the role as a tag, and previous / next buttons. Choosing another person
+ * dots, and a large gradient quote mark; the person's photo sits in a gradient ring across its top edge, with their
+ * name, a tag saying "Alumnus" or "Alumna" and their course and year just below it, and the rating beside them. Below the quote: previous / next buttons. Choosing another person
  * fades the current quote away and brings theirs in.
  */
 function QuoteBody({ item }: { item: Testimonial }) {
@@ -145,9 +145,6 @@ function QuoteBody({ item }: { item: Testimonial }) {
           &rdquo;
         </span>
       </blockquote>
-
-      <p className="mt-7 font-semibold text-heading">{item.name}</p>
-      <p className="mt-1.5 inline-block rounded-full bg-primary/8 px-3 py-1 text-xs font-medium text-primary">{item.role}</p>
     </>
   )
 }
@@ -195,7 +192,22 @@ function QuoteCard({ item, all, index, panelId, labelledBy, onStep }: QuoteCardP
             &ldquo;
           </span>
 
-          <div className="flex justify-end">
+          {/* Under the photo: the person's name and role, with the rating on the right. */}
+          <div className="flex items-start justify-between gap-4">
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                key={item.id}
+                initial={swap}
+                animate={{ opacity: 1, transform: 'translateY(0px)' }}
+                exit={{ opacity: 0, transform: 'translateY(-10px)' }}
+                transition={{ duration: 0.3, ease: easeSmooth }}
+                className="min-w-0"
+              >
+                <p className="font-semibold text-heading">{item.name}</p>
+                <p className="mt-1.5 inline-block rounded-full bg-primary/8 px-3 py-1 text-xs font-medium text-primary">{item.role}</p>
+                {item.details && <p className="mt-1.5 text-xs text-body">{item.details}</p>}
+              </motion.div>
+            </AnimatePresence>
             <Rating value={item.rating} />
           </div>
 

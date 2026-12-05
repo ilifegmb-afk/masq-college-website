@@ -29,6 +29,12 @@ export interface Institute {
    * May hold several lines (e.g. the sponsoring society first); each is shown on its own line.
    */
   accreditation?: string
+  /** Brand colours (hex) from the admin's institute template: the header shows the college name in primary,
+   * and the accreditation and location in secondary. */
+  colors?: {
+    primary?: string
+    secondary?: string
+  }
   description: string
   logoUrl: string
   /** Icon in the browser tab. Also shown, with the logo, on the loading screen of the next visit (see showBrand). */

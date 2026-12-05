@@ -11,6 +11,8 @@ import { AdmissionsPage } from '@/pages/AdmissionsPage'
 import { AlumniPage } from '@/pages/AlumniPage'
 import { DepartmentPage } from '@/pages/DepartmentPage'
 import { ExaminationPage } from '@/pages/ExaminationPage'
+import { FacultyProfilePage } from '@/pages/FacultyProfilePage'
+import { EventsPage } from '@/pages/EventsPage'
 import { HomePage } from '@/pages/HomePage'
 import { IqacPage } from '@/pages/IqacPage'
 import { LibraryPage } from '@/pages/LibraryPage'
@@ -58,6 +60,8 @@ function App() {
               <Route path="placement/:section?" element={<PlacementPage />} />
               <Route path="iqac/:section?" element={<IqacPage />} />
               <Route path="alumni/:section?" element={<AlumniPage />} />
+              <Route path="events" element={<EventsPage />} />
+              <Route path="faculty/:id" element={<FacultyProfilePage />} />
               <Route path="*" element={<NotFoundPage />} />
             </Route>
           </Routes>

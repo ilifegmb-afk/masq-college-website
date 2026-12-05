@@ -9,7 +9,7 @@ import type { HeaderLogo } from '@/types/navigation'
 const SHOW_MS = 2000
 
 /**
- * Accreditation and ranking logos in the header, before the shortcut links, shown one at a time in the same spot (NIRF, then NAAC,
+ * Accreditation and ranking logos in the header, right after the college name, shown one at a time in the same spot (NIRF, then NAAC,
  * and round again), each linking to its page. It waits while the mouse or keyboard is on it. Visitors who prefer
  * less motion see them all side by side. Large screens only.
  */

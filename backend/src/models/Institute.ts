@@ -17,6 +17,7 @@ const instituteSchema = new Schema(
     postalCode: String,
     status: String,
     accreditation: String,
+    template: { type: Schema.Types.ObjectId, ref: "InstituteTemplate" },
     isActive: Boolean,
   },
   { timestamps: true },

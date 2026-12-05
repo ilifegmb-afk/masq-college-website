@@ -1,7 +1,7 @@
 import { useParams } from 'react-router'
-import { FullPageMessage, PageHeader, Section, SideNavLayout } from '@/components/ui'
+import { FullPageMessage } from '@/components/ui'
 import { useSite } from '@/context/site-context'
-import { departmentSections } from '@/features/departments'
+import { DepartmentLayout, departmentSections } from '@/features/departments'
 import { useDepartment, useDocumentTitle } from '@/hooks'
 import { NotFoundPage } from './NotFoundPage'
 
@@ -23,23 +23,8 @@ export function DepartmentPage() {
   const View = activeSection.view
 
   return (
-    <>
-      <PageHeader
-        title={department.name}
-        trail={['Academics', 'Departments']}
-        current={department.name}
-        imageUrl={department.imageUrl}
-      />
-      <Section>
-        <SideNavLayout
-          label="Department sections"
-          basePath={`/academics/departments/${department.slug}`}
-          items={departmentSections}
-          activeId={activeSection.id}
-        >
-          <View department={department} />
-        </SideNavLayout>
-      </Section>
-    </>
+    <DepartmentLayout department={department} activeId={activeSection.id}>
+      <View department={department} />
+    </DepartmentLayout>
   )
 }

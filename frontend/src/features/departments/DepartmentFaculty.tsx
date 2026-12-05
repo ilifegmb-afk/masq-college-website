@@ -18,7 +18,7 @@ export function DepartmentFaculty({ department }: { department: DepartmentDetail
           {members.map((member, index) => (
             <li key={member.id}>
               <BlurFade delay={(index % 2) * 0.06} className="h-full">
-                <FacultyProfileCard member={member} />
+                <FacultyProfileCard member={member} detailsHref={`/faculty/${member.id}`} />
               </BlurFade>
             </li>
           ))}
