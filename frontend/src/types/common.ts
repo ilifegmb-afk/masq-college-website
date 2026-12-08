@@ -48,6 +48,8 @@ export interface Notice {
   description?: string
   /** One word or two about what the notice is, e.g. "Exam" or "Fees", shown as a coloured chip under the title. */
   tag?: string
+  /** The department it is from, e.g. "Commerce"; left out for college-wide notices. The Department filter of the Announcements page. */
+  department?: string
   /** The notice's document. Its title opens the first one in a new tab; the notice shows one document only. */
   attachments?: Attachment[]
 }

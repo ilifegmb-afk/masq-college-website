@@ -9,9 +9,11 @@ import { easeSmooth, hideSplash, showBrand } from '@/lib'
 import { AboutPage } from '@/pages/AboutPage'
 import { AdmissionsPage } from '@/pages/AdmissionsPage'
 import { AlumniPage } from '@/pages/AlumniPage'
+import { AnnouncementsPage } from '@/pages/AnnouncementsPage'
 import { DepartmentPage } from '@/pages/DepartmentPage'
 import { ExaminationPage } from '@/pages/ExaminationPage'
 import { FacultyProfilePage } from '@/pages/FacultyProfilePage'
+import { EventPage } from '@/pages/EventPage'
 import { EventsPage } from '@/pages/EventsPage'
 import { HomePage } from '@/pages/HomePage'
 import { IqacPage } from '@/pages/IqacPage'
@@ -61,6 +63,8 @@ function App() {
               <Route path="iqac/:section?" element={<IqacPage />} />
               <Route path="alumni/:section?" element={<AlumniPage />} />
               <Route path="events" element={<EventsPage />} />
+              <Route path="announcements/:id?" element={<AnnouncementsPage />} />
+              <Route path="events/:id" element={<EventPage />} />
               <Route path="faculty/:id" element={<FacultyProfilePage />} />
               <Route path="*" element={<NotFoundPage />} />
             </Route>

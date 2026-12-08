@@ -229,7 +229,7 @@ interface SelectOptionProps {
 }
 
 /** A drop-down list for a one-choice filter, each entry with its number of events. */
-function SelectOption({ label, allLabel, value, options, onChange }: SelectOptionProps) {
+export function SelectOption({ label, allLabel, value, options, onChange }: SelectOptionProps) {
   const total = options.reduce((sum, option) => sum + option.count, 0)
   return (
     <div className="relative">
@@ -270,13 +270,8 @@ interface DepartmentPickerProps {
  */
 function DepartmentPicker({ groups, selected, onToggle, onClear }: DepartmentPickerProps) {
   const [open, setOpen] = useState(false)
-  const [find, setFind] = useState('')
   const listId = useId()
 
-  const term = find.trim().toLowerCase()
-  const shownGroups = groups
-    .map((group) => ({ ...group, options: group.options.filter((option) => option.label.toLowerCase().includes(term)) }))
-    .filter((group) => group.options.length > 0)
   const summary =
     selected.length === 0 ? 'All departments' : selected.length === 1 ? selected[0] : `${selected[0]} +${selected.length - 1}`
 
@@ -308,46 +303,7 @@ function DepartmentPicker({ groups, selected, onToggle, onClear }: DepartmentPic
             className="overflow-hidden"
           >
             <div className="mt-2 overflow-hidden rounded-md ring-1 ring-line">
-              <div className="relative border-b border-line">
-                <input
-                  type="search"
-                  value={find}
-                  onChange={(event) => setFind(event.target.value)}
-                  placeholder="Find a department"
-                  aria-label="Find a department"
-                  className="peer h-9 w-full bg-surface/60 pr-3 pl-9 text-xs text-heading placeholder:text-body/70 focus:bg-white focus:outline-none"
-                />
-                <FiSearch
-                  aria-hidden
-                  className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-sm text-body peer-focus:text-primary"
-                />
-              </div>
-
-              <div className="scrollbar-slim max-h-64 overflow-y-auto overscroll-contain px-3 py-2">
-                {shownGroups.length === 0 ? (
-                  <p className="py-3 text-center text-xs">No department by that name.</p>
-                ) : (
-                  shownGroups.map((group) => (
-                    <div key={group.id} className="py-1">
-                      {group.label && (
-                        <p className="px-0.5 pt-1 pb-1 text-[0.65rem] font-bold tracking-wider text-body/80 uppercase">{group.label}</p>
-                      )}
-                      <ul className="space-y-0.5">
-                        {group.options.map((option) => (
-                          <li key={option.value}>
-                            <CheckOption
-                              option={option}
-                              checked={selected.includes(option.value)}
-                              onChange={() => onToggle(option.value)}
-                              allowEmpty
-                            />
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  ))
-                )}
-              </div>
+              <DepartmentChecklist groups={groups} selected={selected} onToggle={onToggle} />
 
               <div className="flex items-center justify-between border-t border-line bg-surface/50 px-3 py-2">
                 <button
@@ -374,6 +330,69 @@ function DepartmentPicker({ groups, selected, onToggle, onClear }: DepartmentPic
   )
 }
 
+interface DepartmentChecklistProps {
+  groups: FacetGroup[]
+  selected: string[]
+  onToggle: (value: string) => void
+}
+
+/**
+ * The departments as check boxes grouped by stream, under a box to find a department by name. The inside of the
+ * department drop-downs on the Events and Announcements pages.
+ */
+export function DepartmentChecklist({ groups, selected, onToggle }: DepartmentChecklistProps) {
+  const [find, setFind] = useState('')
+  const term = find.trim().toLowerCase()
+  const shownGroups = groups
+    .map((group) => ({ ...group, options: group.options.filter((option) => option.label.toLowerCase().includes(term)) }))
+    .filter((group) => group.options.length > 0)
+
+  return (
+    <>
+      <div className="relative border-b border-line">
+        <input
+          type="search"
+          value={find}
+          onChange={(event) => setFind(event.target.value)}
+          placeholder="Find a department"
+          aria-label="Find a department"
+          className="peer h-9 w-full bg-surface/60 pr-3 pl-9 text-xs text-heading placeholder:text-body/70 focus:bg-white focus:outline-none"
+        />
+        <FiSearch
+          aria-hidden
+          className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-sm text-body peer-focus:text-primary"
+        />
+      </div>
+
+      <div className="scrollbar-slim max-h-64 overflow-y-auto overscroll-contain px-3 py-2">
+        {shownGroups.length === 0 ? (
+          <p className="py-3 text-center text-xs">No department by that name.</p>
+        ) : (
+          shownGroups.map((group) => (
+            <div key={group.id} className="py-1">
+              {group.label && (
+                <p className="px-0.5 pt-1 pb-1 text-[0.65rem] font-bold tracking-wider text-body/80 uppercase">{group.label}</p>
+              )}
+              <ul className="space-y-0.5">
+                {group.options.map((option) => (
+                  <li key={option.value}>
+                    <CheckOption
+                      option={option}
+                      checked={selected.includes(option.value)}
+                      onChange={() => onToggle(option.value)}
+                      allowEmpty
+                    />
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))
+        )}
+      </div>
+    </>
+  )
+}
+
 interface CheckOptionProps {
   option: FacetOption
   checked: boolean
@@ -383,7 +402,7 @@ interface CheckOptionProps {
 }
 
 /** A check box row: a rounded box that fills with the brand gradient, the name, and the number of events. */
-function CheckOption({ option, checked, onChange, allowEmpty = false }: CheckOptionProps) {
+export function CheckOption({ option, checked, onChange, allowEmpty = false }: CheckOptionProps) {
   const empty = option.count === 0 && !checked && !allowEmpty
   return (
     <label
@@ -418,7 +437,7 @@ interface DateFieldProps {
   onChange: (value: string) => void
 }
 
-function DateField({ label, value, min, max, onChange }: DateFieldProps) {
+export function DateField({ label, value, min, max, onChange }: DateFieldProps) {
   return (
     <label className="block min-w-0">
       <span className="mb-1 block text-[0.7rem] font-semibold tracking-wide text-body uppercase">{label}</span>

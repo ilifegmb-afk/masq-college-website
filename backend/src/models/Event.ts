@@ -14,6 +14,12 @@ const eventSchema = new Schema(
     // college-wide events). Optional: the admin's model needs these fields too before events can have them.
     category: String,
     department: String,
+    // Photos from the event, shown in the gallery on its page. Optional: the admin's model needs this field too
+    // before events can have photos.
+    gallery: [String],
+    // Who can take part, one point each, shown under Eligibility on the event's page. Optional: the admin's model
+    // needs this field too.
+    eligibility: [String],
     eventDate: { type: Date, required: true },
     expiryDate: Date,
     document: String,

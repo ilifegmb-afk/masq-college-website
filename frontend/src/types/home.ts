@@ -169,6 +169,12 @@ export interface EventItem {
   category?: string
   /** The department holding it, e.g. "Commerce"; left out for college-wide events. The Department filter. */
   department?: string
+  /** The event's document, e.g. its brochure PDF, offered as a button on the event's page. */
+  documentUrl?: string
+  /** Who can take part, one point each, e.g. "Open to all UG students", shown under Eligibility on its page. */
+  eligibility?: string[]
+  /** Photos from the event, shown in the gallery on its page (GET /api/events/:id). */
+  gallery?: string[]
 }
 
 /* Testimonials */

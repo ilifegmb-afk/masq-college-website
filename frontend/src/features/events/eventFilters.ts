@@ -76,11 +76,14 @@ export function matches(event: EventItem, filters: EventFilters, term: string, s
   )
 }
 
-/** How many events have each value; an event with several values (e.g. its categories) counts once for each. */
-export function countBy(events: EventItem[], valuesOf: (event: EventItem) => string | string[]) {
+/**
+ * How many items (events, announcements) have each value; an item with several values (e.g. its categories) counts
+ * once for each.
+ */
+export function countBy<T>(items: T[], valuesOf: (item: T) => string | string[]) {
   const counts = new Map<string, number>()
-  for (const event of events) {
-    for (const value of [valuesOf(event)].flat()) counts.set(value, (counts.get(value) ?? 0) + 1)
+  for (const item of items) {
+    for (const value of [valuesOf(item)].flat()) counts.set(value, (counts.get(value) ?? 0) + 1)
   }
   return counts
 }

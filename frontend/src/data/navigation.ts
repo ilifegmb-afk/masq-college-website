@@ -179,6 +179,7 @@ export const navigation: Navigation = {
       label: 'Campus Life',
       children: [
         { id: 'events', label: 'Events', href: '/events' },
+        { id: 'announcements', label: 'Announcements', href: '/announcements' },
         { id: 'gallery', label: 'Gallery', href: '/#gallery' },
         { id: 'facilities', label: 'Facilities', href: '/campus/facilities' },
       ],
