@@ -3,7 +3,7 @@ import type { IconType } from 'react-icons'
 import { FiArrowRight, FiAward, FiCalendar } from 'react-icons/fi'
 import { BlurFade, ButtonLink, Sprig, TextReveal } from '@/components/ui'
 import { useSite } from '@/context/site-context'
-import { useSplashGone } from '@/hooks'
+import { usePrefersReducedMotion, useSplashGone } from '@/hooks'
 import { easeSmooth } from '@/lib'
 import type { DepartmentDetail } from '@/types/academics'
 
@@ -18,6 +18,7 @@ import type { DepartmentDetail } from '@/types/academics'
 export function DepartmentBanner({ department }: { department: DepartmentDetail }) {
   const { departmentCategories } = useSite()
   const splashGone = useSplashGone()
+  const reducedMotion = usePrefersReducedMotion()
   const category = departmentCategories.find((item) => item.id === department.category)?.name
   // "PG & Research Department of Commerce" -> "PG & Research Department of" above a large "Commerce".
   const prefix = department.title.endsWith(department.name)
@@ -41,9 +42,11 @@ export function DepartmentBanner({ department }: { department: DepartmentDetail 
       <motion.img
         src={department.imageUrl}
         alt=""
-        initial={{ scale: 1.1 }}
-        animate={splashGone ? { scale: 1 } : undefined}
-        transition={{ duration: 1.6, ease: easeSmooth }}
+        // A whole `transform` string, so the browser runs the zoom on the graphics card while the page is still busy
+        // opening; MotionConfig's reduced-motion setting does not cover it, hence the check.
+        initial={{ transform: reducedMotion ? 'scale(1)' : 'scale(1.1)' }}
+        animate={splashGone ? { transform: 'scale(1)' } : undefined}
+        transition={{ duration: 1.2, ease: easeSmooth }}
         className="absolute inset-0 -z-20 h-full w-full object-cover"
       />
       <div aria-hidden className="dept-banner-overlay absolute inset-0 -z-10" />

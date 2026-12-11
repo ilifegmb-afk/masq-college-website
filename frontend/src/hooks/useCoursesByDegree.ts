@@ -6,5 +6,5 @@ import { useAsync } from './useAsync'
 /** Loads the departments that offer courses at one degree (UG, PG or Ph.D.). */
 export function useCoursesByDegree(degreeId: DegreeId) {
   const load = useCallback(() => getCoursesByDegree(degreeId), [degreeId])
-  return useAsync(load)
+  return useAsync(load, { cacheKey: `courses:${degreeId}` })
 }

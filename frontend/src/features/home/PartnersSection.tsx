@@ -11,20 +11,35 @@ const SPOTLIGHT_MS = 2200
 /** How many words at the end of the title are painted in the flowing brand gradient. */
 const GRADIENT_WORDS = 3
 
-/** A title word coming into focus as it rises. */
+/*
+ * The moving parts below animate `opacity` and whole `transform` strings only (no blur, no separate x / y), so the
+ * browser runs them on the graphics card instead of Motion moving each word or letter in JavaScript on every frame.
+ * MotionConfig's reduced-motion setting does not cover `transform` strings, so `still` is checked here instead.
+ */
+
+/** A title word fading in as it rises. */
 const titleWord: Variants = {
-  hidden: { opacity: 0, y: 18, filter: 'blur(10px)' },
-  shown: { opacity: 1, y: 0, filter: 'blur(0px)', transition: { duration: 0.7, ease: easeSmooth } },
+  hidden: { opacity: 0, transform: 'translateY(18px)' },
+  shown: { opacity: 1, transform: 'translateY(0px)', transition: { duration: 0.45, ease: easeSmooth } },
+}
+
+/** The same with reduced motion: a fade only. */
+const stillTitleWord: Variants = {
+  hidden: { opacity: 0 },
+  shown: { opacity: 1, transition: { duration: 0.45, ease: easeSmooth } },
 }
 
 /** A letter of the highlighted partner's name hopping once, one after another, so a wave runs along the name. */
 const letter: Variants = {
-  rest: { y: 0 },
-  wave: { y: [0, -5, 0], transition: { duration: 0.45, ease: 'easeInOut' } },
+  rest: { transform: 'translateY(0px)' },
+  wave: {
+    transform: ['translateY(0px)', 'translateY(-5px)', 'translateY(0px)'],
+    transition: { duration: 0.45, ease: 'easeInOut' },
+  },
 }
 
 /**
- * The affiliations and partners. The title's words come into focus one by one, ending in the brand gradient, which
+ * The affiliations and partners. The title's words rise into place one by one, ending in the brand gradient, which
  * keeps flowing. Below it a gradient highlight glides from partner to partner, sending a wave through each name; the
  * pointer or keyboard can take it over. With reduced motion everything holds still.
  */
@@ -54,7 +69,7 @@ export function PartnersSection({ content }: { content: PartnersContent }) {
   return (
     <Section>
       <div ref={ref} className="text-center">
-        <FocusTitle text={title} />
+        <FocusTitle text={title} still={still} flowing={onScreen} />
 
         <BlurFade delay={0.2}>
           {/* isolate: the highlight (layer 1) and the names (layer 2) stack only within this list. */}
@@ -71,8 +86,16 @@ export function PartnersSection({ content }: { content: PartnersContent }) {
   )
 }
 
-/** The section title, its words coming into focus when it scrolls into view. */
-function FocusTitle({ text }: { text: string }) {
+interface FocusTitleProps {
+  text: string
+  /** Reduced motion: the words fade in without rising. */
+  still: boolean
+  /** Whether the section is on screen. Off screen the gradient stops flowing, as it is repainted on every frame. */
+  flowing: boolean
+}
+
+/** The section title, its words rising into place when it scrolls into view. */
+function FocusTitle({ text, still, flowing }: FocusTitleProps) {
   const ref = useRef<HTMLHeadingElement>(null)
   const seen = useInView(ref, { once: true, margin: '-50px' })
   const splashGone = useSplashGone()
@@ -85,17 +108,18 @@ function FocusTitle({ text }: { text: string }) {
         aria-hidden
         initial="hidden"
         animate={splashGone && seen ? 'shown' : 'hidden'}
-        transition={{ delayChildren: stagger(0.09) }}
+        transition={{ delayChildren: stagger(0.05) }}
       >
         {words.map((word, index) => (
           <span key={index}>
             {index > 0 && ' '}
-            <motion.span variants={titleWord} className="inline-block">
+            <motion.span variants={still ? stillTitleWord : titleWord} className="inline-block">
               <span
                 className={cn(
                   'inline-block pb-1',
                   index >= words.length - GRADIENT_WORDS &&
                     'animate-gradient-flow bg-linear-to-r from-primary via-secondary to-primary bg-[length:200%_auto] bg-clip-text text-transparent motion-reduce:animate-none',
+                  index >= words.length - GRADIENT_WORDS && !flowing && '[animation-play-state:paused]',
                 )}
               >
                 {word}

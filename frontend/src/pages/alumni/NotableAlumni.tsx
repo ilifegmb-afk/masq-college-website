@@ -65,6 +65,8 @@ export function NotableAlumni({ people, description }: NotableAlumniProps) {
                       key={person.id}
                       src={person.photoUrl}
                       alt={person.name}
+                      loading="lazy"
+                      decoding="async"
                       initial={{ opacity: 0, scale: 1.06 }}
                       animate={{ opacity: 1, scale: 1 }}
                       exit={{ opacity: 0 }}

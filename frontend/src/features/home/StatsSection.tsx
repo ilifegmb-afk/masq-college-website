@@ -75,7 +75,7 @@ interface StatTileProps {
  */
 function StatTile({ item, counting, delay }: StatTileProps) {
   const { number } = useFormatters()
-  const shown = useCountUp(item.value, counting, 3000)
+  const countRef = useCountUp(item.value, counting, number)
   const Icon = statIcons[item.icon]
 
   return (
@@ -95,7 +95,8 @@ function StatTile({ item, counting, delay }: StatTileProps) {
               {item.suffix}
             </span>
             <span aria-hidden>
-              {number(shown)}
+              {/* The count is written into this span by useCountUp. */}
+              <span ref={countRef} />
               {item.suffix}
             </span>
           </p>

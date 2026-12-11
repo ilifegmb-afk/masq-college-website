@@ -14,7 +14,7 @@ const newTab = (href: string) => (/^https?:/.test(href) ? { target: '_blank', re
  * the Events page. Upcoming events come first, the soonest at the top, then past ones, the latest first.
  */
 export function OtherEvents({ currentId }: { currentId: string }) {
-  const { data, loading } = useAsync(getEvents)
+  const { data, loading } = useAsync(getEvents, { cacheKey: 'events' })
 
   const events = (data?.items ?? [])
     .filter((event) => event.id !== currentId)

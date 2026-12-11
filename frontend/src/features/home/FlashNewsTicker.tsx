@@ -17,7 +17,7 @@ export function FlashNewsTicker({ content, className }: FlashNewsTickerProps) {
   if (content.items.length === 0) return null
 
   return (
-    <div role="region" aria-label={content.label} className={cn('bg-heading/45 py-1 text-white backdrop-blur-sm', className)}>
+    <div role="region" aria-label={content.label} className={cn('bg-heading/65 py-1 text-white', className)}>
       <Marquee
         pauseOnHover
         reducedMotion="scroll"

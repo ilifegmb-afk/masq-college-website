@@ -4,7 +4,7 @@ import type { SectionIntro } from '@/types/common'
 import { ArrowLink } from './ArrowLink'
 import { BlurFade } from './BlurFade'
 import { Highlighter } from './Highlighter'
-import { TextReveal } from './TextReveal'
+import { TextReveal, WORD_RISE_S, WORD_STAGGER_S } from './TextReveal'
 
 interface SectionHeadingProps {
   intro: SectionIntro
@@ -100,18 +100,18 @@ function Title({ text, highlight }: { text: string; highlight?: string }) {
   const before = text.slice(0, at).trim()
   const after = text.slice(at + highlight.length).trim()
   const wordsBefore = before ? before.split(/\s+/).length : 0
-  // TextReveal starts each word 0.06 s after the one before; the marked part carries on from there.
-  const markDelay = wordsBefore * 0.06
+  // TextReveal starts each word a moment (WORD_STAGGER_S) after the one before; the marked part carries on from there.
+  const markDelay = wordsBefore * WORD_STAGGER_S
 
   return (
     <>
       {before && <TextReveal text={before} />}
       {before && ' '}
-      <Highlighter delay={Math.round((markDelay + 0.7) * 1000)}>
+      <Highlighter delay={Math.round((markDelay + WORD_RISE_S) * 1000)}>
         <TextReveal text={highlight} delay={markDelay} />
       </Highlighter>
       {after && ' '}
-      {after && <TextReveal text={after} delay={markDelay + highlight.split(/\s+/).length * 0.06} />}
+      {after && <TextReveal text={after} delay={markDelay + highlight.split(/\s+/).length * WORD_STAGGER_S} />}
     </>
   )
 }

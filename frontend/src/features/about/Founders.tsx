@@ -65,7 +65,7 @@ function Fact({ fact, counting, delay }: { fact: FoundingFact; counting: boolean
   const { number } = useFormatters()
   // Waits for the loading screen as well, so the count is seen rather than finishing behind it.
   const splashGone = useSplashGone()
-  const shown = useCountUp(fact.value, counting && splashGone, 1800)
+  const countRef = useCountUp(fact.value, counting && splashGone, number)
 
   return (
     <li className="border-line px-4 first:pl-0 odd:border-r lg:border-r lg:px-6 lg:last:border-r-0">
@@ -77,7 +77,8 @@ function Fact({ fact, counting, delay }: { fact: FoundingFact; counting: boolean
             {fact.suffix}
           </span>
           <span aria-hidden>
-            {number(shown)}
+            {/* The count is written into this span by useCountUp. */}
+            <span ref={countRef} />
             {fact.suffix}
           </span>
         </p>

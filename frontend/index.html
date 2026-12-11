@@ -8,6 +8,9 @@
     <link rel="icon" href="data:," />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>College</title>
+    <!-- Opens the connection to the backend (VITE_API_URL in .env) while the site's code is still downloading, so the
+         first request for the site's content does not also have to wait for the connection to be set up. -->
+    <link rel="preconnect" href="%VITE_API_URL%" crossorigin />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -37,8 +40,8 @@
         gap: 32px;
         background: radial-gradient(circle at 50% 45%, #ffffff 0%, #f6f7fb 60%, #eceffc 100%);
         transition:
-          opacity 0.5s ease,
-          visibility 0.5s ease;
+          opacity 0.3s ease,
+          visibility 0.3s ease;
       }
       #splash.splash-hidden {
         opacity: 0;

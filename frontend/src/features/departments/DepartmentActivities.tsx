@@ -19,7 +19,7 @@ const unique = (values: string[]) => [...new Set(values)].sort((a, b) => a.local
  * whose department is this one, with a search and Category / Academic year filters. Newest first.
  */
 export function DepartmentActivities({ department }: { department: DepartmentDetail }) {
-  const { data, loading } = useAsync(getEvents)
+  const { data, loading } = useAsync(getEvents, { cacheKey: 'events' })
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState(ALL)
   const [year, setYear] = useState(ALL)

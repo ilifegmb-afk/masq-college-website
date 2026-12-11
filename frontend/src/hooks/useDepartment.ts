@@ -5,5 +5,5 @@ import { useAsync } from './useAsync'
 /** Loads one department (with its faculty and programmes) by slug. */
 export function useDepartment(slug: string) {
   const load = useCallback(() => getDepartment(slug), [slug])
-  return useAsync(load)
+  return useAsync(load, { cacheKey: `department:${slug}` })
 }

@@ -18,7 +18,7 @@ export function DepartmentMark({ department, size = 'md' }: { department: Depart
       }
     >
       {department.iconUrl ? (
-        <img src={department.iconUrl} alt="" className={size === 'md' ? 'h-7 w-7 object-contain' : 'h-4 w-4 object-contain'} />
+        <img src={department.iconUrl} alt="" loading="lazy" decoding="async" className={size === 'md' ? 'h-7 w-7 object-contain' : 'h-4 w-4 object-contain'} />
       ) : (
         <span className="text-xs font-bold text-primary">{initialsOf(department.name)}</span>
       )}

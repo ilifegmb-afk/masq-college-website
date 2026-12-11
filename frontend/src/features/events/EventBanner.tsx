@@ -3,7 +3,7 @@ import type { IconType } from 'react-icons'
 import { FiArrowUpRight, FiCalendar, FiClock, FiFileText, FiMapPin } from 'react-icons/fi'
 import { BlurFade, ButtonLink, TextReveal } from '@/components/ui'
 import { useSite } from '@/context/site-context'
-import { useFormatters, useSplashGone } from '@/hooks'
+import { useFormatters, usePrefersReducedMotion, useSplashGone } from '@/hooks'
 import { countdown, daysUntil, easeSmooth } from '@/lib'
 import type { EventItem } from '@/types/home'
 
@@ -17,6 +17,7 @@ export function EventBanner({ event }: { event: EventItem }) {
   const { institute } = useSite()
   const { dateParts } = useFormatters()
   const splashGone = useSplashGone()
+  const reducedMotion = usePrefersReducedMotion()
   const { day, month } = dateParts(event.date)
   const days = daysUntil(event.date)
   const weekday = new Intl.DateTimeFormat(institute.locale, { weekday: 'long', timeZone: 'UTC' }).format(new Date(event.date))
@@ -38,9 +39,11 @@ export function EventBanner({ event }: { event: EventItem }) {
       <motion.img
         src={event.gallery?.[0] ?? event.imageUrl}
         alt=""
-        initial={{ scale: 1.1 }}
-        animate={splashGone ? { scale: 1 } : undefined}
-        transition={{ duration: 1.6, ease: easeSmooth }}
+        // A whole `transform` string, so the browser runs the zoom on the graphics card while the page is still busy
+        // opening; MotionConfig's reduced-motion setting does not cover it, hence the check.
+        initial={{ transform: reducedMotion ? 'scale(1)' : 'scale(1.1)' }}
+        animate={splashGone ? { transform: 'scale(1)' } : undefined}
+        transition={{ duration: 1.2, ease: easeSmooth }}
         className="absolute inset-0 -z-20 h-full w-full object-cover"
       />
       <div aria-hidden className="dept-banner-overlay absolute inset-0 -z-10" />

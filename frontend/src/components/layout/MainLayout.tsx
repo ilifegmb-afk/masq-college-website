@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { Suspense, useEffect, useRef } from 'react'
 import { Outlet, useLocation } from 'react-router'
 import { useSite } from '@/context/site-context'
 import { useHeaderLayout } from '@/hooks/useHeaderLayout'
@@ -27,7 +27,7 @@ export function MainLayout() {
   // Each new page fades in (the browser's own animate(), no library needed). Switching tabs inside a page is
   // animated by the page itself.
   useEffect(() => {
-    if (!switchingTab) mainRef.current?.animate({ opacity: [0, 1] }, { duration: 400, easing: 'ease-out' })
+    if (!switchingTab) mainRef.current?.animate({ opacity: [0, 1] }, { duration: 250, easing: 'ease-out' })
   }, [pathname, switchingTab])
 
   return (
@@ -43,7 +43,11 @@ export function MainLayout() {
       {headerLayout === 'topbar' && <TopBar />}
       <Header layout={headerLayout} />
       <main id="main" ref={mainRef}>
-        <Outlet />
+        {/* A page opened for the first time may still be downloading its code (see pages/pageLoaders.ts); the header
+            and footer stay in place meanwhile. */}
+        <Suspense fallback={null}>
+          <Outlet />
+        </Suspense>
       </main>
       <Footer />
       <BackToTop />

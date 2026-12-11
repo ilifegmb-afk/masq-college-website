@@ -71,6 +71,8 @@ export function CampusFacilities({ facilities, description }: CampusFacilitiesPr
                     key={active.id}
                     src={active.image.url}
                     alt={active.image.alt}
+                    loading="lazy"
+                    decoding="async"
                     initial={{ opacity: 0, scale: 1.08 }}
                     animate={{ opacity: 1, scale: 1 }}
                     exit={{ opacity: 0 }}

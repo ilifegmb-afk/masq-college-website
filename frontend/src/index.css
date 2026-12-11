@@ -275,6 +275,17 @@
 }
 
 /*
+ * For long pages: a part further down is only laid out and painted once it comes near the window, so the page opens
+ * (and scrolls) with far less work. Until it has been shown once it takes up an estimated 800px; after that the
+ * browser remembers its real height. Anything drawn outside the part's box is cut off, like overflow: clip, and it
+ * becomes the reference box for `position: fixed` inside it, so popups inside must use a portal (EventPreview does).
+ */
+@utility render-when-near {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 800px;
+}
+
+/*
  * Scroll-driven effects. The browser runs them itself from the scroll position (CSS scroll-driven animations),
  * off the main thread, with no JavaScript on each frame. Browsers without support show the element at rest.
  */

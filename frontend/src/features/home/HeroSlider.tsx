@@ -22,25 +22,29 @@ interface Move {
 /**
  * The new slide wipes in from the side it comes from, over the previous slide, which drifts a little the
  * other way as it is covered. The other slides are hidden.
+ *
+ * The drift (and the photo's slow zoom below) are whole `transform` strings rather than Motion's separate x / scale
+ * values, so the browser runs them on the graphics card; separate values would be recalculated in JavaScript on every
+ * frame for as long as the slider is on screen.
  */
 const slideVariants: Variants = {
   current: ({ direction, duration }: Move) => ({
     clipPath: [direction > 0 ? 'inset(0% 0% 0% 100%)' : 'inset(0% 100% 0% 0%)', 'inset(0% 0% 0% 0%)'],
-    x: '0%',
+    transform: 'translateX(0%)',
     visibility: 'visible',
     transition: { clipPath: { duration, ease: easeCurtain }, default: { duration: 0 } },
   }),
   // Shown in full straight away, in case it was still wiping in when the slide changed again.
   previous: ({ direction, duration }: Move) => ({
     clipPath: 'inset(0% 0% 0% 0%)',
-    x: direction > 0 ? '-8%' : '8%',
-    transition: { x: { duration, ease: easeCurtain }, default: { duration: 0 } },
+    transform: direction > 0 ? 'translateX(-8%)' : 'translateX(8%)',
+    transition: { transform: { duration, ease: easeCurtain }, default: { duration: 0 } },
   }),
-  idle: { x: '0%', visibility: 'hidden', transition: { duration: 0 } },
+  idle: { transform: 'translateX(0%)', visibility: 'hidden', transition: { duration: 0 } },
 }
 
 const arrowClass =
-  'absolute top-1/2 z-40 hidden h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-white/50 bg-black/15 text-xl text-white backdrop-blur-sm transition hover:bg-white hover:text-primary sm:flex'
+  'absolute top-1/2 z-40 hidden h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-white/50 bg-black/30 text-xl text-white transition hover:bg-white hover:text-primary sm:flex'
 
 /** Full-width photo slider at the top of the homepage. Swipe, the arrows or the dots change the photo. */
 export function HeroSlider({ content }: { content: HeroContent }) {
@@ -101,8 +105,9 @@ export function HeroSlider({ content }: { content: HeroContent }) {
     >
       {slides.map((slide, i) => {
         const role = i === index ? 'current' : i === previous ? 'previous' : 'idle'
-        // While its slide is on show the photo slowly zooms out. It is reset once the slide is hidden.
-        const zoomedIn = role === 'idle' || !splashGone
+        // While its slide is on show the photo slowly zooms out. It is reset once the slide is hidden. With reduced
+        // motion it holds still (MotionConfig does not cover `transform` strings, so it is checked here).
+        const zoomedIn = !reducedMotion && (role === 'idle' || !splashGone)
 
         return (
           <motion.div
@@ -127,7 +132,7 @@ export function HeroSlider({ content }: { content: HeroContent }) {
               fetchPriority={i === 0 ? 'high' : 'low'}
               decoding="async"
               initial={false}
-              animate={{ scale: zoomedIn ? 1.1 : 1 }}
+              animate={{ transform: zoomedIn ? 'scale(1.1)' : 'scale(1)' }}
               transition={zoomedIn ? { duration: 0 } : { duration: AUTOPLAY_MS / 1000 + WIPE_S + 1, ease: 'easeOut' }}
               // object-top: where the photo is cropped to fit, the bottom goes, not the top, which holds the college's name
               // on the signs and banners. The zoom also grows from the top, for the same reason.
@@ -163,13 +168,14 @@ export function HeroSlider({ content }: { content: HeroContent }) {
                     active ? cn('w-8', playing ? 'bg-white/40' : 'bg-white') : 'w-2.5 bg-white/50 hover:bg-white/80',
                   )}
                 >
-                  {/* The current dot fills up until the next slide (it restarts when autoplay resumes, like the timer). */}
+                  {/* The current dot fills up until the next slide (it restarts when autoplay resumes, like the timer).
+                      A `transform` string, so the browser runs it; with reduced motion it is full at once. */}
                   {active && playing && (
                     <motion.span
                       aria-hidden
-                      initial={{ scaleX: 0 }}
-                      animate={{ scaleX: 1 }}
-                      transition={{ duration: AUTOPLAY_MS / 1000, ease: 'linear' }}
+                      initial={{ transform: 'scaleX(0)' }}
+                      animate={{ transform: 'scaleX(1)' }}
+                      transition={{ duration: reducedMotion ? 0 : AUTOPLAY_MS / 1000, ease: 'linear' }}
                       className="absolute inset-0 origin-left rounded-full bg-white"
                     />
                   )}

@@ -150,8 +150,15 @@ export function SideNavLayout({ label, basePath, items, activeId, children }: Si
       </aside>
 
       <div ref={panelRef} className="min-w-0 scroll-mt-20">
-        {/* A new key for each section, so the content fades in again whenever the section changes. */}
-        <motion.div key={activeId} initial={{ opacity: 0, y: 16 }} animate={splashGone ? { opacity: 1, y: 0 } : undefined}>
+        {/* A new key for each section, so the content fades in again whenever the section changes. A whole `transform`
+            string, so the browser runs the rise; `none` once in place, so nothing fixed inside is positioned against
+            this box. With reduced motion it only fades (MotionConfig does not cover `transform` strings). */}
+        <motion.div
+          key={activeId}
+          initial={{ opacity: 0, transform: reducedMotion ? 'none' : 'translateY(12px)' }}
+          animate={splashGone ? { opacity: 1, transform: 'translateY(0px)', transitionEnd: { transform: 'none' } } : undefined}
+          transition={{ duration: 0.35, ease: easeSmooth }}
+        >
           {children}
         </motion.div>
       </div>

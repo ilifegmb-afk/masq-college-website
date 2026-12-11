@@ -1,6 +1,6 @@
 import { motion } from 'motion/react'
 import { FiChevronRight } from 'react-icons/fi'
-import { useSplashGone } from '@/hooks'
+import { usePrefersReducedMotion, useSplashGone } from '@/hooks'
 import { easeSmooth } from '@/lib'
 import { AppLink } from './AppLink'
 import { BlurFade } from './BlurFade'
@@ -28,15 +28,18 @@ interface PageHeaderProps {
  */
 export function PageHeader({ title, trail, current, imageUrl = DEFAULT_IMAGE }: PageHeaderProps) {
   const splashGone = useSplashGone()
+  const reducedMotion = usePrefersReducedMotion()
 
   return (
     <section className="relative isolate overflow-hidden bg-heading">
       <motion.img
         src={imageUrl}
         alt=""
-        initial={{ scale: 1.1 }}
-        animate={splashGone ? { scale: 1 } : undefined}
-        transition={{ duration: 1.6, ease: easeSmooth }}
+        // A whole `transform` string, so the browser runs the zoom on the graphics card while the page is still busy
+        // opening; MotionConfig's reduced-motion setting does not cover it, hence the check.
+        initial={{ transform: reducedMotion ? 'scale(1)' : 'scale(1.1)' }}
+        animate={splashGone ? { transform: 'scale(1)' } : undefined}
+        transition={{ duration: 1.2, ease: easeSmooth }}
         className="absolute inset-0 -z-20 h-full w-full object-cover"
       />
       {/* Dark on the left behind the text, fading out towards the right so the rest of the photo shows clearly. */}

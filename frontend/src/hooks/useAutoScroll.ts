@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { RefObject } from 'react'
 import { usePrefersReducedMotion } from './usePrefersReducedMotion'
 
@@ -22,6 +22,8 @@ export function useAutoScroll(
   const reducedMotion = usePrefersReducedMotion()
   const [overflowing, setOverflowing] = useState(false)
   const looping = overflowing && !reducedMotion
+  // Height of one copy of the list, measured when it changes size, so the loop never has to measure on a frame.
+  const loopHeightRef = useRef(0)
 
   // Does the list need to scroll at all?
   useEffect(() => {
@@ -29,7 +31,10 @@ export function useAutoScroll(
     const content = contentRef.current
     if (!viewport || !content) return
 
-    const measure = () => setOverflowing(content.offsetHeight > viewport.clientHeight)
+    const measure = () => {
+      loopHeightRef.current = content.offsetHeight
+      setOverflowing(content.offsetHeight > viewport.clientHeight)
+    }
     const observer = new ResizeObserver(measure)
     observer.observe(viewport)
     observer.observe(content)
@@ -48,23 +53,31 @@ export function useAutoScroll(
     // Kept as a float: browsers round scrollTop, which would swallow sub-pixel steps.
     let position = viewport.scrollTop
 
+    // The user scrolled by hand: carry on from where they left it. Checked when the browser reports a scroll rather
+    // than on every frame, because reading scrollTop (or a height) on a frame makes the browser lay out the page there
+    // and then.
+    const onScroll = () => {
+      if (Math.abs(viewport.scrollTop - position) > 1.5) position = viewport.scrollTop
+    }
+    viewport.addEventListener('scroll', onScroll, { passive: true })
+
     const tick = (now: number) => {
       const elapsed = lastTime ? Math.min(now - lastTime, 100) : 0
       lastTime = now
 
-      // The user scrolled by hand: carry on from where they left it.
-      if (Math.abs(viewport.scrollTop - position) > 1.5) position = viewport.scrollTop
-
       position += (pixelsPerSecond * elapsed) / 1000
-      const loopHeight = content.offsetHeight
-      if (position >= loopHeight) position -= loopHeight
+      const loopHeight = loopHeightRef.current
+      if (loopHeight > 0 && position >= loopHeight) position -= loopHeight
       viewport.scrollTop = position
 
       frame = requestAnimationFrame(tick)
     }
 
     frame = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(frame)
+    return () => {
+      cancelAnimationFrame(frame)
+      viewport.removeEventListener('scroll', onScroll)
+    }
   }, [viewportRef, contentRef, looping, enabled, pixelsPerSecond])
 
   return looping

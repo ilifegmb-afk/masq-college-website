@@ -20,6 +20,8 @@ export function EventVideo({ event }: { event: EventItem }) {
       <img
         src={event.gallery?.[1] ?? event.imageUrl}
         alt=""
+        loading="lazy"
+        decoding="async"
         className="absolute inset-0 -z-10 h-full w-full object-cover opacity-90 transition-transform duration-700 ease-smooth motion-safe:group-hover:scale-105"
       />
       <span className="absolute top-4 left-4 flex items-center gap-2 rounded-md bg-black/55 px-3 py-1 text-xs font-bold tracking-wider text-white uppercase backdrop-blur-sm">

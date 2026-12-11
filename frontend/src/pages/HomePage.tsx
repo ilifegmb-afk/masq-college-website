@@ -32,26 +32,45 @@ export function HomePage() {
         <HeroSlider content={home.hero} />
       </div>
       <NoticesSection content={home.notices} vision={home.vision} />
-      <EventsSection content={home.events} />
+
+      {/* Everything below the first screen is laid out and painted only as it comes near the window (render-when-near
+          in index.css), so the page opens and scrolls with much less work. */}
+      <div className="render-when-near">
+        <EventsSection content={home.events} />
+      </div>
 
       {/* <AboutSection content={home.about} /> */}
-      <StatsSection content={home.stats} />
+      <div className="render-when-near">
+        <StatsSection content={home.stats} />
+      </div>
       {/* <FoundersSection content={home.founders} /> */}
-      <ProgramsSection content={home.programs} />
+      <div className="render-when-near">
+        <ProgramsSection content={home.programs} />
+      </div>
 
-      {/* The categories' title over a scrolling ribbon of the discipline names. Comment out to remove. */}
-      <SectionDivider
-        title={home.categoriesIntro.title}
-        subtitle={home.categoriesIntro.description}
-        items={home.categories.map((category) => category.label)}
-      />
-      <CategoriesSection categories={home.categories} />
+      <div className="render-when-near">
+        {/* The categories' title over a scrolling ribbon of the discipline names. Comment out to remove. */}
+        <SectionDivider
+          title={home.categoriesIntro.title}
+          subtitle={home.categoriesIntro.description}
+          items={home.categories.map((category) => category.label)}
+        />
+        <CategoriesSection categories={home.categories} />
+      </div>
 
       {/* <NewsSection content={home.news} /> */}
-      <TestimonialsSection intro={home.testimonialsIntro} items={home.testimonials} allLink={home.testimonialsLink} />
-      <RecruitersSection content={home.recruiters} />
-      <GallerySection intro={home.galleryIntro} images={home.gallery} />
-      <PartnersSection content={home.partners} />
+      <div className="render-when-near">
+        <TestimonialsSection intro={home.testimonialsIntro} items={home.testimonials} allLink={home.testimonialsLink} />
+      </div>
+      <div className="render-when-near">
+        <RecruitersSection content={home.recruiters} />
+      </div>
+      <div className="render-when-near">
+        <GallerySection intro={home.galleryIntro} images={home.gallery} />
+      </div>
+      <div className="render-when-near">
+        <PartnersSection content={home.partners} />
+      </div>
     </>
   )
 }

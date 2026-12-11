@@ -6,6 +6,8 @@ import { defineConfig } from 'vite'
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  // A new value for every build, so content the browser remembered from an older build is never read (src/lib/dataCache.ts).
+  define: { __BUILD_ID__: JSON.stringify(Date.now().toString(36)) },
   resolve: {
     // "@/components/ui" -> "src/components/ui" (mirrored in tsconfig.app.json)
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },

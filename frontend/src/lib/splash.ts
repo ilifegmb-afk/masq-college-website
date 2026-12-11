@@ -1,11 +1,14 @@
-/** Shortest time the loading screen stays up, so it never just flashes on a fast connection. */
-const MIN_VISIBLE_MS = 1500
-/** Longest the loading screen waits for the site font. After that the page shows anyway. */
-const FONT_TIMEOUT_MS = 3000
+/**
+ * Shortest time the loading screen stays up (counted from the start of page load), so it never just flashes on a
+ * fast connection. Kept short: every entrance animation waits for the screen to go.
+ */
+const MIN_VISIBLE_MS = 400
+/** Longest the loading screen waits for the site font. After that the page shows anyway (in the fallback font). */
+const FONT_TIMEOUT_MS = 800
 /** Time for the browser to redraw the page in the font once it has arrived. */
 const REDRAW_MS = 150
 /** Same length as the fade-out transition on #splash in index.html. */
-const FADE_MS = 500
+const FADE_MS = 300
 
 const wait = (ms: number) => new Promise((resolve) => window.setTimeout(resolve, ms))
 

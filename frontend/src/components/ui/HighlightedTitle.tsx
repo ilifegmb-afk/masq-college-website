@@ -1,4 +1,4 @@
-import { TextReveal } from './TextReveal'
+import { TextReveal, WORD_STAGGER_S } from './TextReveal'
 
 interface HighlightedTitleProps {
   text: string
@@ -18,10 +18,11 @@ export function HighlightedTitle({ text, highlight, inView = true }: Highlighted
 
   const before = text.slice(0, at).trim()
   const after = text.slice(at + highlight.length).trim()
-  // TextReveal starts each word 0.06 s after the one before; each part carries on from where the last one stopped.
+  // TextReveal starts each word a moment (WORD_STAGGER_S) after the one before; each part carries on from where the
+  // last one stopped.
   const wordsIn = (part: string) => (part ? part.split(/\s+/).length : 0)
-  const highlightDelay = wordsIn(before) * 0.06
-  const afterDelay = highlightDelay + wordsIn(highlight) * 0.06
+  const highlightDelay = wordsIn(before) * WORD_STAGGER_S
+  const afterDelay = highlightDelay + wordsIn(highlight) * WORD_STAGGER_S
 
   return (
     <>

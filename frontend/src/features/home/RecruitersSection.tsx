@@ -33,7 +33,7 @@ export function RecruitersSection({ content }: { content: RecruitersContent }) {
 function RecruiterLogo({ recruiter }: { recruiter: Recruiter }) {
   return (
     <div className="flex w-40 flex-col items-center justify-center gap-3 rounded-2xl border border-line bg-white p-5 sm:w-44">
-      <img src={recruiter.logoUrl} alt="" className="h-12 w-full object-contain" />
+      <img src={recruiter.logoUrl} alt="" decoding="async" className="h-12 w-full object-contain" />
       <span className="text-sm font-medium text-heading">{recruiter.name}</span>
     </div>
   )

@@ -89,8 +89,8 @@ function Stats({ items }: { items: StatItem[] }) {
 }
 
 function Stat({ item, start }: { item: StatItem; start: boolean }) {
-  const value = useCountUp(item.value, start)
   const { number } = useFormatters()
+  const countRef = useCountUp(item.value, start, number)
 
   return (
     // The figure is shown above its label, but comes after it for screen readers (a term, then its value).
@@ -98,7 +98,8 @@ function Stat({ item, start }: { item: StatItem; start: boolean }) {
     <div className="flex flex-col-reverse justify-end gap-1">
       <dt className="text-sm">{item.label}</dt>
       <dd className="text-3xl font-bold tracking-tight text-heading tabular-nums">
-        {number(value)}
+        {/* The count is written into this span by useCountUp. */}
+        <span ref={countRef} />
         {item.suffix}
       </dd>
     </div>
@@ -131,10 +132,15 @@ function CampusSlideshow({ slides, deadline }: Pick<AdmissionLanding['hero'], 's
             key={slide.url}
             src={slide.url}
             alt={slide.alt}
-            initial={{ opacity: 0, scale: 1 }}
-            animate={{ opacity: 1, scale: 1.08 }}
+            // The slow zoom is a whole `transform` string, so the browser runs it on the graphics card for as long as the
+            // photo shows; with reduced motion it holds still (MotionConfig does not cover `transform` strings).
+            initial={{ opacity: 0, transform: 'scale(1)' }}
+            animate={{ opacity: 1, transform: reducedMotion ? 'scale(1)' : 'scale(1.08)' }}
             exit={{ opacity: 0 }}
-            transition={{ opacity: { duration: 1, ease: 'easeInOut' }, scale: { duration: (SLIDE_MS + 2000) / 1000, ease: 'linear' } }}
+            transition={{
+              opacity: { duration: 0.8, ease: 'easeInOut' },
+              transform: { duration: (SLIDE_MS + 2000) / 1000, ease: 'linear' },
+            }}
             className="absolute inset-0 h-full w-full object-cover"
           />
         </AnimatePresence>

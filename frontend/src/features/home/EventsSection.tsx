@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { EventCard } from '@/components/cards'
 import { BlurFade, Container, ScrollMarquee, SectionHeading, WatchLinks } from '@/components/ui'
+import { usePrefersReducedMotion } from '@/hooks'
 import { cn, daysUntil, easeSmooth } from '@/lib'
 import type { ListSection } from '@/types/common'
 import type { EventItem } from '@/types/home'
@@ -27,6 +28,7 @@ const filters = [
 export function EventsSection({ content }: { content: ListSection<EventItem> }) {
   const { intro, items } = content
   const [filterId, setFilterId] = useState('all')
+  const still = usePrefersReducedMotion()
   const filter = filters.find((item) => item.id === filterId) ?? filters[0]
   const shown = items.filter((event) => filter.matches(daysUntil(event.date)))
 
@@ -71,14 +73,16 @@ export function EventsSection({ content }: { content: ListSection<EventItem> }) 
       </Container>
 
       <BlurFade>
-        {/* On a change of filter the old cards fade out, then the new ones rise into place. */}
+        {/* On a change of filter the old cards fade out, then the new ones rise into place. Whole `transform` strings,
+            so the browser runs the move (not JavaScript on every frame, next to the moving row); `none` once in place,
+            so the card popups are positioned against the window, not this box. With reduced motion: fades only. */}
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
             key={filterId}
-            initial={{ opacity: 0, y: 32 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -12, transition: { duration: 0.2 } }}
-            transition={{ duration: 0.45, ease: easeSmooth }}
+            initial={{ opacity: 0, transform: still ? 'none' : 'translateY(24px)' }}
+            animate={{ opacity: 1, transform: 'translateY(0px)', transitionEnd: { transform: 'none' } }}
+            exit={{ opacity: 0, transform: still ? 'none' : 'translateY(-12px)', transition: { duration: 0.2 } }}
+            transition={{ duration: 0.35, ease: easeSmooth }}
           >
             {/* Padding above and below leaves room for the cards' hover shadow. */}
             {shown.length > 0 ? (

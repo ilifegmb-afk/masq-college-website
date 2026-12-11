@@ -121,7 +121,7 @@ export function EventCard({ event, skipFocus = false, tall = false, compact = fa
               </span>
             )}
             {event.videoUrl && (
-              <span className="absolute left-3 top-3 flex items-center gap-1.5 rounded-md bg-black/50 px-2.5 py-1 text-[0.7rem] font-semibold text-white backdrop-blur-sm">
+              <span className="absolute left-3 top-3 flex items-center gap-1.5 rounded-md bg-black/65 px-2.5 py-1 text-[0.7rem] font-semibold text-white">
                 <FiPlay aria-hidden className="text-xs" />
                 Video
               </span>

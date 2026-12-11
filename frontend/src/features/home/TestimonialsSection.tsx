@@ -341,7 +341,7 @@ function QuoteCard({ item, all, index, panelId, labelledBy, onStep }: QuoteCardP
             className="block h-16 w-16 overflow-hidden rounded-full border-[3px] border-white bg-white"
           >
             {item.avatarUrl ? (
-              <img src={item.avatarUrl} alt="" className="h-full w-full object-cover" />
+              <img src={item.avatarUrl} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />
             ) : (
               <span className="grid h-full w-full place-items-center bg-linear-to-br from-primary to-secondary text-lg font-semibold text-white">
                 {initialsOf(item.name)}
