@@ -12,6 +12,7 @@ export function StatsSection({ content }: { content: StatsContent }) {
     <section aria-labelledby="stats-title" className="relative isolate overflow-hidden bg-heading py-8 lg:py-10">
       {/* Soft brand-coloured glow at both ends of the band. */}
       <div aria-hidden className="absolute inset-0 -z-10 bg-linear-to-r from-primary/30 via-transparent to-secondary/30" />
+      <BeatRings />
 
       <Container>
         <div className="mx-auto max-w-3xl text-center">
@@ -28,6 +29,36 @@ export function StatsSection({ content }: { content: StatsContent }) {
         </ul>
       </Container>
     </section>
+  )
+}
+
+/** How many rings sit behind the figures, counted from the middle outwards. */
+const RING_COUNT = 6
+
+/**
+ * Thin rings centred behind the figures that beat softly, like a heartbeat. Each ring beats a moment after the one
+ * inside it, so the beat travels outwards, and each is fainter than the one inside it. Still for visitors who prefer
+ * less motion.
+ */
+function BeatRings() {
+  return (
+    <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
+      {Array.from({ length: RING_COUNT }, (_, index) => {
+        const size = 160 + index * 120
+        return (
+          <span
+            key={index}
+            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 animate-ring-beat rounded-full border motion-reduce:animate-none"
+            style={{
+              width: size,
+              height: size,
+              borderColor: `rgb(255 255 255 / ${0.16 - index * 0.022})`,
+              animationDelay: `${index * 0.12}s`,
+            }}
+          />
+        )
+      })}
+    </div>
   )
 }
 

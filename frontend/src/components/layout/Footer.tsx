@@ -91,13 +91,13 @@ function FooterLinks({ column }: { column: FooterColumn }) {
       <ColumnTitle>{column.title}</ColumnTitle>
       <ul className="mt-4 space-y-2.5 text-sm">
         {column.links.map((link) => {
-          const external = link.href.startsWith('http')
+          const newTab = link.newTab || link.href.startsWith('http')
           return (
             <li key={`${link.label}-${link.href}`}>
               <AppLink
                 href={link.href}
-                target={external ? '_blank' : undefined}
-                rel={external ? 'noopener noreferrer' : undefined}
+                target={newTab ? '_blank' : undefined}
+                rel={newTab ? 'noopener noreferrer' : undefined}
                 className="inline-block transition duration-200 hover:translate-x-1 hover:text-primary"
               >
                 {link.label}

@@ -1,6 +1,6 @@
 import type { Navigation, NavItem, PanelDepartment } from '@/types/navigation'
 import { courses, degrees, departmentCategories, departments, programmes, streams } from './academics'
-import { applicationUrl } from './admissions'
+import { applyOnline } from './admissions'
 
 // "/#..." links scroll to sections on the home page; the rest are pages.
 
@@ -57,6 +57,7 @@ export const navigation: Navigation = {
         { id: 'vision', label: 'Vision & Mission', href: '/about/vision-mission' },
         { id: 'leadership', label: 'Leadership', href: '/about/leadership' },
         { id: 'faculty', label: 'Faculty', href: '/about/faculty' },
+        { id: 'contact', label: 'Contact Us', href: '/contact' },
       ],
     },
     {
@@ -87,7 +88,7 @@ export const navigation: Navigation = {
         { id: 'eligibility', label: 'Eligibility Criteria', href: '/admissions/eligibility' },
         { id: 'fee-structure', label: 'Fee Structure', href: '/admissions/fees' },
         { id: 'general-instructions', label: 'General Instructions', href: '/admissions/instructions' },
-        { id: 'apply', label: 'Apply Online', href: applicationUrl, badge: 'New' },
+        { id: 'apply', ...applyOnline, badge: 'New' },
         { id: 'scholarships', label: 'Scholarships', href: '/admissions/scholarships' },
       ],
     },
@@ -167,11 +168,11 @@ export const navigation: Navigation = {
       id: 'alumni',
       label: 'Alumni',
       children: [
-        { id: 'alumni-about', label: 'About Alumni Association', href: '/alumni' },
-        { id: 'alumni-members', label: 'Members of Alumni Association', href: '/alumni/members' },
-        { id: 'alumni-notable', label: 'Notable Alumni', href: '/alumni/notable' },
-        { id: 'alumni-chapters', label: 'Alumni Chapters', href: '/alumni/chapters' },
-        { id: 'alumni-well-wishers', label: 'Well Wishers', href: '/alumni/well-wishers' },
+        { id: 'alumni-about', label: 'About Alumni Network', href: '/alumni' },
+        { id: 'alumni-events', label: 'Alumni Events', href: '/alumni#events' },
+        { id: 'alumni-chapters', label: 'Alumni Chapters', href: '/alumni#chapters' },
+        { id: 'alumni-notable', label: 'Notable Alumni', href: '/alumni#notable' },
+        { id: 'alumni-register', label: 'Register as Alumni', href: '/alumni#register' },
       ],
     },
     {
@@ -276,6 +277,7 @@ export const navigation: Navigation = {
     { label: 'Alumni', href: '/alumni' },
     { label: 'Grievance', href: '/grievance' },
     { label: 'RTI', href: '/rti' },
+    { label: 'Contact Us', href: '/contact' },
     { label: 'ERP Login', href: '/grievance' },
   ],
 }

@@ -118,7 +118,7 @@ export function LiveBadge({ content }: { content: LiveBadgeContent }) {
             type="button"
             onClick={() => toggle(true)}
             aria-label={`Close ${content.label}`}
-            className="absolute -top-2 -right-2 flex size-6 items-center justify-center rounded-full border border-line bg-white text-sm text-heading shadow-md transition duration-300 ease-smooth hover:rotate-90 hover:border-red-200 hover:bg-red-50 hover:text-red-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            className="absolute -top-2 -right-2 flex size-6 cursor-pointer items-center justify-center rounded-full border border-line bg-white text-sm text-heading shadow-md transition duration-300 ease-smooth hover:rotate-90 hover:border-red-200 hover:bg-red-50 hover:text-red-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
             <FiX aria-hidden />
           </button>
@@ -138,7 +138,7 @@ export function LiveBadge({ content }: { content: LiveBadgeContent }) {
           exit={{ opacity: 0, x: '100%', transition: slideOut }}
           // Docked to the screen's right edge, level with the card. Part of its right side sits off screen; on hover it
           // slides out a little further, inviting a click.
-          className="fixed right-0 bottom-24 z-30 flex translate-x-2 items-center rounded-l-xl bg-linear-to-br from-red-500 to-rose-600 py-3 pr-5 pl-3 text-white shadow-[0_12px_28px_-10px_rgb(220_38_38/0.6)] transition-[translate] duration-300 ease-smooth hover:translate-x-0 focus-visible:translate-x-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          className="fixed right-0 bottom-24 z-30 flex translate-x-2 cursor-pointer items-center rounded-l-xl bg-linear-to-br from-red-500 to-rose-600 py-3 pr-5 pl-3 text-white shadow-[0_12px_28px_-10px_rgb(220_38_38/0.6)] transition-[translate] duration-300 ease-smooth hover:translate-x-0 focus-visible:translate-x-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         >
           <SoundBars />
         </motion.button>

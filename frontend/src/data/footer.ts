@@ -8,7 +8,7 @@ import { navigation } from './navigation'
 // flattened into their section; long searchable lists (the departments) are left out.
 const linksOf = (items: NavItem[]): LinkItem[] =>
   items.flatMap((item) => {
-    if (item.href) return [{ label: item.label, href: item.href }]
+    if (item.href) return [{ label: item.label, href: item.href, newTab: item.newTab }]
     if (item.children && !item.searchable) return linksOf(item.children)
     return []
   })

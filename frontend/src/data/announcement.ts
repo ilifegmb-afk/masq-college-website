@@ -1,5 +1,5 @@
 import type { AnnouncementPopupContent } from '@/types/announcement'
-import { applicationUrl } from './admissions'
+import { applyOnline } from './admissions'
 
 // Placeholder announcements shown when the website opens - the backend (admin panel) will supply them.
 // The photos are already used elsewhere on the site (see src/data/home.ts for credits).
@@ -12,7 +12,7 @@ export const announcement: AnnouncementPopupContent = {
       title: 'Admissions Open for 2026-27',
       message: 'Applications for undergraduate and postgraduate courses are now open. Apply online before 31 December.',
       imageUrl: '/images/hero/admissions.webp',
-      action: { label: 'Apply Online', href: applicationUrl },
+      action: applyOnline,
     },
     {
       id: 'cultural-fest-2027',

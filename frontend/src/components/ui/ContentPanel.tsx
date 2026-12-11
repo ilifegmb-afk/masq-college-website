@@ -47,18 +47,18 @@ export function ContentPanel({ title, description, content, children }: ContentP
       {content.actions && content.actions.length > 0 && (
         <div className="mb-8 flex flex-wrap gap-3">
           {content.actions.map((action, index) => {
-            // Links to other websites (e.g. the student portal) open in a new tab.
-            const external = action.href.startsWith('http')
+            // Links to other websites (e.g. the student portal) open in a new tab, and so do links marked newTab.
+            const newTab = action.newTab || action.href.startsWith('http')
             return (
               <ButtonLink
                 key={action.href}
                 href={action.href}
                 variant={index === 0 ? 'primary' : 'outline'}
-                target={external ? '_blank' : undefined}
-                rel={external ? 'noopener noreferrer' : undefined}
+                target={newTab ? '_blank' : undefined}
+                rel={newTab ? 'noopener noreferrer' : undefined}
               >
                 {action.label}
-                {external && <FiExternalLink aria-hidden />}
+                {newTab && <FiExternalLink aria-hidden />}
               </ButtonLink>
             )
           })}

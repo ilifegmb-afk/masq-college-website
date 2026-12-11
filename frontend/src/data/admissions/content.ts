@@ -1,11 +1,11 @@
 import type { AdmissionsContent } from '@/types/admissions'
-import { applicationUrl } from './links'
+import { applyOnline } from './links'
 
 // Placeholder admission text and documents - the backend will supply the real ones.
 // Document urls are examples (like the home page notices); the backend will supply real file links.
 export const admissionsContent: AdmissionsContent = {
   guidance: {
-    actions: [{ label: 'Apply Online', href: applicationUrl }],
+    actions: [applyOnline],
     blocks: [
       {
         title: 'How to Apply',

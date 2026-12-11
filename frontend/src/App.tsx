@@ -7,8 +7,9 @@ import { SiteProvider } from '@/context/SiteProvider'
 import { useSiteContent } from '@/hooks'
 import { easeSmooth, hideSplash, showBrand } from '@/lib'
 import { AboutPage } from '@/pages/AboutPage'
+import { AdmissionPage } from '@/pages/admission'
 import { AdmissionsPage } from '@/pages/AdmissionsPage'
-import { AlumniPage } from '@/pages/AlumniPage'
+import { AlumniPage } from '@/pages/alumni'
 import { AnnouncementsPage } from '@/pages/AnnouncementsPage'
 import { ContactPage } from '@/pages/ContactPage'
 import { DepartmentPage } from '@/pages/DepartmentPage'
@@ -51,6 +52,10 @@ function App() {
       <MotionConfig reducedMotion="user" transition={{ duration: 0.5, ease: easeSmooth }}>
         <BrowserRouter>
           <Routes>
+            {/* The Alumni and Admission pages have their own header instead of the college one, so they sit outside
+                MainLayout. /admission is the single page "Apply Online" opens; /admissions/... are the detailed pages. */}
+            <Route path="alumni" element={<AlumniPage />} />
+            <Route path="admission" element={<AdmissionPage />} />
             <Route element={<MainLayout />}>
               <Route index element={<HomePage />} />
               <Route path="about/:section?" element={<AboutPage />} />
@@ -63,7 +68,6 @@ function App() {
               <Route path="student-corner/:section?" element={<StudentCornerPage />} />
               <Route path="placement/:section?" element={<PlacementPage />} />
               <Route path="iqac/:section?" element={<IqacPage />} />
-              <Route path="alumni/:section?" element={<AlumniPage />} />
               <Route path="events" element={<EventsPage />} />
               <Route path="announcements/:id?" element={<AnnouncementsPage />} />
               <Route path="events/:id" element={<EventPage />} />

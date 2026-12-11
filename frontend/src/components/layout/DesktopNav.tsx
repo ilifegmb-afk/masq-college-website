@@ -135,7 +135,7 @@ function DesktopNavItem({
           )}
         </button>
       ) : (
-        <AppLink href={item.href ?? '#'} className={linkClass}>
+        <AppLink href={item.href ?? '#'} {...(item.newTab && { target: '_blank', rel: 'noopener noreferrer' })} className={linkClass}>
           {hoverHighlight}
           <span>{item.label}</span>
           {item.badge && <NavBadge>{item.badge}</NavBadge>}

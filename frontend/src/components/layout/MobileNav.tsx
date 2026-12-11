@@ -138,7 +138,7 @@ function MobileNavItem({ item, onNavigate, index, menuOpen }: MobileNavItemProps
   if (children.length === 0) {
     return (
       <li className={itemClass} style={itemStyle}>
-        <AppLink href={item.href ?? '#'} onClick={onNavigate} className={rowClass}>
+        <AppLink href={item.href ?? '#'} {...(item.newTab && { target: '_blank', rel: 'noopener noreferrer' })} onClick={onNavigate} className={rowClass}>
           <span>{item.label}</span>
           {item.badge && <NavBadge>{item.badge}</NavBadge>}
         </AppLink>

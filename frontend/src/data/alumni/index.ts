@@ -1,3 +1,3 @@
-// Mock Alumni records: page text, office bearers, notable alumni, chapters and well wishers.
+// Mock Alumni records: page text, office bearers, notable alumni and chapters.
 export { alumniContent } from './content'
-export { alumniChapters, alumniMembers, notableAlumni, wellWishers } from './people'
+export { alumniChapters, alumniMembers, notableAlumni } from './people'

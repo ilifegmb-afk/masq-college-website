@@ -1,6 +1,8 @@
 export interface LinkItem {
   label: string
   href: string
+  /** Opens in a new tab even though it is a page of this site (links to other websites always do). */
+  newTab?: boolean
 }
 
 export interface SectionIntro {

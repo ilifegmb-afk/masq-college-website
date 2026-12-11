@@ -1,4 +1,5 @@
 export { useAbout } from './useAbout'
+export { useAdmissionLanding } from './useAdmissionLanding'
 export { useAdmissions } from './useAdmissions'
 export { useAlumni } from './useAlumni'
 export { useAsync } from './useAsync'

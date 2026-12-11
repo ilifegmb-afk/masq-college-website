@@ -1,6 +1,7 @@
 import { cn, initialsOf } from '@/lib'
 
 const sizes = {
+  sm: 'h-10 w-10 text-sm',
   md: 'h-16 w-16 text-lg',
   lg: 'h-20 w-20 text-2xl',
   xl: 'h-24 w-24 text-3xl lg:h-28 lg:w-28',

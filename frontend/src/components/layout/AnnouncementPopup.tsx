@@ -252,7 +252,7 @@ interface AnnouncementCardProps {
  * A card behind the front one is shaded and, when clicked, comes to the front.
  */
 function AnnouncementCard({ item, isFront, slideSeconds, paused, onTimeUp, onShow, onClose, onFollow }: AnnouncementCardProps) {
-  const external = item.action?.href.startsWith('http') ?? false
+  const newTab = item.action?.newTab === true || (item.action?.href.startsWith('http') ?? false)
 
   return (
     <article className="relative flex h-[30rem] flex-col overflow-hidden rounded-2xl bg-white shadow-2xl shadow-heading/40 select-none">
@@ -281,12 +281,12 @@ function AnnouncementCard({ item, isFront, slideSeconds, paused, onTimeUp, onSho
             href={item.action.href}
             onClick={onFollow}
             tabIndex={isFront ? undefined : -1}
-            target={external ? '_blank' : undefined}
-            rel={external ? 'noopener noreferrer' : undefined}
+            target={newTab ? '_blank' : undefined}
+            rel={newTab ? 'noopener noreferrer' : undefined}
             className="group mt-auto inline-flex items-center gap-2 self-start rounded-full bg-linear-to-r from-primary to-secondary px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-primary/25"
           >
             {item.action.label}
-            {external ? (
+            {newTab ? (
               <FiExternalLink aria-hidden />
             ) : (
               <FiArrowRight aria-hidden className="transition-transform duration-300 group-hover:translate-x-1" />

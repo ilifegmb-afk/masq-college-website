@@ -8,7 +8,7 @@ export interface Announcement {
   title: string
   message: string
   imageUrl?: string
-  /** Optional button, e.g. "Apply Online". Links to other websites open in a new tab. */
+  /** Optional button, e.g. "Apply Online". Links to other websites, and links marked newTab, open in a new tab. */
   action?: LinkItem
 }
 

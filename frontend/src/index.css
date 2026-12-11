@@ -25,6 +25,9 @@
   --animate-bell-ring: bell-ring 2.4s ease-in-out infinite;
   /* A soft ring that keeps spreading out from a round button and fading (the campus video's play button). */
   --animate-pulse-ring: pulse-ring 2.4s var(--ease-smooth) infinite;
+  /* The same soft ring around the pill-shaped Apply Now button: it spreads further up and down than sideways, so the
+     ring looks equally thick all round. */
+  --animate-apply-pulse: apply-pulse 2.4s var(--ease-smooth) infinite;
   /* The admissions owl (AdmissionBadge): a gentle bob with its shadow, a blink every few seconds, a swinging
      tassel, and a happy wiggle on hover. */
   --animate-mascot-bob: mascot-bob 3s ease-in-out infinite;
@@ -37,6 +40,9 @@
   --animate-logo-shine: logo-shine 5s ease-in-out infinite;
   /* The sound bars on the "Live now" pill (LiveBadge); each bar gets its own delay inline. */
   --animate-live-bar: live-bar 1.1s ease-in-out infinite;
+  /* The rings behind the "College in numbers" band: a soft double beat, like a heartbeat, then a rest. Each ring
+     gets its own delay inline, so the beat travels outwards. */
+  --animate-ring-beat: ring-beat 2.4s ease-in-out infinite;
 
   /* The brand gradient drifting through lettering (the partners title). */
   --animate-gradient-flow: gradient-flow 4s linear infinite;
@@ -184,6 +190,35 @@
     to {
       opacity: 0;
       transform: scale(1.7);
+    }
+  }
+
+  @keyframes apply-pulse {
+    from {
+      opacity: 0.55;
+      transform: scale(1);
+    }
+    to {
+      opacity: 0;
+      transform: scale(1.12, 1.45);
+    }
+  }
+
+  @keyframes ring-beat {
+    0%,
+    28%,
+    70%,
+    100% {
+      opacity: 0.7;
+      transform: scale(1);
+    }
+    14% {
+      opacity: 1;
+      transform: scale(1.05);
+    }
+    42% {
+      opacity: 0.9;
+      transform: scale(1.03);
     }
   }
 }

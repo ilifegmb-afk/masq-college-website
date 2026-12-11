@@ -5,6 +5,8 @@ export interface NavItem {
   id: string
   label: string
   href?: string
+  /** Opens in a new tab, e.g. "Apply Online", which opens the Admission page (/admission) beside the site. */
+  newTab?: boolean
   badge?: string
   children?: NavItem[]
   /** Shows a search box above the children, for long flat lists such as departments. */
