@@ -54,7 +54,7 @@ interface DesktopNavItemProps {
 
 /**
  * Renders one menu entry; entries with children open a dropdown (or a flyout when nested).
- * Dropdowns stay mounted so they can fade and slide both in and out; while closed they are
+ * Dropdowns stay mounted so they can animate both ways (a menu bar dropdown unfolds from the bar, a flyout slides); while closed they are
  * `invisible`, which also keeps their links out of the tab order and away from screen readers.
  */
 function DesktopNavItem({
@@ -80,7 +80,7 @@ function DesktopNavItem({
 
   const linkClass = isRoot
     ? 'relative isolate flex items-center gap-1 whitespace-nowrap rounded-md px-1.5 py-1.5 text-[13px] font-medium text-heading transition-colors hover:text-primary 2xl:px-2 2xl:text-sm'
-    : 'flex w-full items-center justify-between gap-3 rounded-md px-3 py-2 text-left text-sm text-body transition-colors hover:bg-primary/5 hover:text-primary'
+    : 'group/link flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm text-body transition-colors hover:bg-primary/5 hover:text-primary'
 
   // Top-level entries share one soft highlight (layoutId), which glides along the bar to the entry under the mouse.
   const hoverHighlight = isRoot && open && (
@@ -103,6 +103,10 @@ function DesktopNavItem({
         'relative',
         isRoot && 'flex h-full items-center',
         // Items inside a dropdown fade and slide in one after another.
+        // A thin line under each item of a dropdown, except the last: it spans the dropdown's full width (out over
+        // its padding), solid in the middle and fading out only in the last 15% towards each corner.
+        !isRoot &&
+          'after:absolute after:-inset-x-2 after:bottom-0 after:h-px after:bg-[linear-gradient(to_right,transparent,var(--color-line)_15%,var(--color-line)_85%,transparent)] last:after:hidden',
         !isRoot && 'transition-[opacity,translate] duration-300 ease-smooth motion-reduce:transition-none',
         !isRoot && (parentOpen ? 'translate-x-0 opacity-100' : '-translate-x-1 opacity-0'),
       )}
@@ -120,7 +124,7 @@ function DesktopNavItem({
           className={cn(linkClass, isRoot && open && 'text-primary')}
         >
           {hoverHighlight}
-          <span>{item.label}</span>
+          <span className={cn(!isRoot && 'flex-1')}>{item.label}</span>
           {isRoot ? (
             <FiChevronDown
               aria-hidden
@@ -142,13 +146,14 @@ function DesktopNavItem({
         <ul
           className={cn(
             'absolute z-50 min-w-56 rounded-xl border border-line bg-white p-2 shadow-xl',
-            'transition-[opacity,translate,visibility] duration-250 ease-smooth motion-reduce:transition-none',
-            isRoot ? 'top-full' : 'top-0 -mt-2',
+            'transition-[opacity,translate,scale,visibility] duration-300 ease-smooth motion-reduce:transition-none',
+            // Under the menu bar it hangs from the bar: square top corners, no top line, tucked up a little.
+            isRoot ? 'top-full -mt-1 origin-top rounded-t-none border-t-0' : 'top-0 -mt-2',
             isRoot && (alignRight ? 'right-0' : 'left-0'),
             !isRoot && (alignRight ? 'right-full' : 'left-full'),
             open
-              ? 'visible translate-x-0 translate-y-0 opacity-100'
-              : cn('invisible opacity-0', isRoot ? 'translate-y-2' : alignRight ? 'translate-x-2' : '-translate-x-2'),
+              ? 'visible translate-x-0 scale-y-100 opacity-100'
+              : cn('invisible opacity-0', isRoot ? 'scale-y-0' : alignRight ? 'translate-x-2' : '-translate-x-2'),
           )}
         >
           {item.searchable && (

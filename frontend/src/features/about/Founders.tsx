@@ -146,16 +146,19 @@ function LeadFounder({ founder }: { founder: Founder }) {
   return (
     <article className="relative isolate overflow-hidden rounded-3xl bg-heading p-6 text-white shadow-2xl sm:p-10 lg:p-14">
       {/* Decoration: two soft glows and a faint dot texture. */}
-      <div aria-hidden className="absolute -right-24 -top-24 -z-10 h-80 w-80 rounded-full bg-primary/40 blur-3xl" />
-      <div aria-hidden className="absolute -bottom-32 -left-20 -z-10 h-80 w-80 rounded-full bg-secondary/30 blur-3xl" />
+      <div aria-hidden className="absolute -right-32 -top-32 -z-10 h-[34rem] w-[34rem] rounded-full bg-primary/70 blur-3xl" />
+      <div aria-hidden className="absolute -bottom-40 -left-32 -z-10 h-[34rem] w-[34rem] rounded-full bg-secondary/55 blur-3xl" />
+      <div aria-hidden className="absolute -left-32 -top-32 -z-10 h-[30rem] w-[30rem] rounded-full bg-primary/45 blur-3xl" />
+      <div aria-hidden className="absolute -bottom-40 -right-32 -z-10 h-[30rem] w-[30rem] rounded-full bg-secondary/40 blur-3xl" />
       <div aria-hidden className="absolute inset-0 -z-10 opacity-[0.07] dot-pattern" />
 
-      <div className="grid gap-10 lg:grid-cols-5 lg:gap-14">
-        <BlurFade direction="right" offset={32} className="w-56 sm:w-64 lg:col-span-2 lg:w-auto">
+      {/* Photo with only the name, years and role beside it. */}
+      <div className="flex flex-col items-start gap-8 sm:flex-row sm:items-center sm:gap-12">
+        <BlurFade direction="right" offset={32} className="w-48 shrink-0 sm:w-56">
           <Portrait founder={founder} onDark />
         </BlurFade>
 
-        <div className="lg:col-span-3">
+        <div>
           <BlurFade delay={0.1}>
             <p className="inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-widest text-white">
               <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-secondary" />
@@ -167,25 +170,28 @@ function LeadFounder({ founder }: { founder: Founder }) {
           </h3>
           {years && (
             <BlurFade delay={0.25}>
-              <p className="mt-2 text-sm font-medium tracking-wide text-white/60">{years}</p>
+              <p className="mt-2 text-base font-medium tracking-wide text-white/70">{years}</p>
             </BlurFade>
           )}
-
-          <blockquote className="relative mt-8">
-            <FaQuoteLeft aria-hidden className="text-3xl text-secondary" />
-            <p className="mt-3 text-2xl font-medium leading-snug text-white sm:text-3xl">
-              <TextReveal text={quote} delay={0.3} />
-            </p>
-          </blockquote>
-
-          <BlurFade delay={0.2}>
-            <div className="mt-8 space-y-3 text-white/75">
-              {biography.map((paragraph) => (
-                <p key={paragraph}>{paragraph}</p>
-              ))}
-            </div>
-          </BlurFade>
         </div>
+      </div>
+
+      {/* Everything else sits below the photo, full width. */}
+      <div className="mt-10">
+        <blockquote className="relative">
+          <FaQuoteLeft aria-hidden className="text-3xl text-secondary" />
+          <p className="mt-3 text-2xl font-medium leading-snug text-white sm:text-3xl">
+            <TextReveal text={quote} delay={0.3} />
+          </p>
+        </blockquote>
+
+        <BlurFade delay={0.2}>
+          <div className="mt-8 space-y-3 text-white/80">
+            {biography.map((paragraph) => (
+              <p key={paragraph}>{paragraph}</p>
+            ))}
+          </div>
+        </BlurFade>
       </div>
 
       {contributions && contributions.length > 0 && (

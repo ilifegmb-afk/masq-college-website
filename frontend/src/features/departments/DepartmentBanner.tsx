@@ -1,7 +1,7 @@
 import { motion } from 'motion/react'
 import type { IconType } from 'react-icons'
 import { FiArrowRight, FiAward, FiCalendar } from 'react-icons/fi'
-import { Avatar, BlurFade, ButtonLink, Sprig, TextReveal } from '@/components/ui'
+import { BlurFade, ButtonLink, Sprig, TextReveal } from '@/components/ui'
 import { useSite } from '@/context/site-context'
 import { useSplashGone } from '@/hooks'
 import { easeSmooth } from '@/lib'
@@ -11,14 +11,13 @@ import type { DepartmentDetail } from '@/types/academics'
  * The banner at the top of a department page: the department's photo under a deep violet wash (dept-banner-overlay
  * in index.css) that thins out to the right so the photo shows clearly there, with faint dashed sprigs in the corners.
  * On it: the title in two parts ("PG & Research Department of" small, "COMMERCE" large) and the founding year and
- * category as glassy chips; along the bottom, the head of the department with their photo in a white ring,
- * and an admission button. On desktop the title lines up with the head's name.
+ * category as glassy chips; along the bottom, the department's totals (programmes, courses, faculty and seats) on a
+ * see-through dark panel, and an admission button.
  * As the page opens, the photo settles from a slight zoom and the text rises into place.
  */
 export function DepartmentBanner({ department }: { department: DepartmentDetail }) {
   const { departmentCategories } = useSite()
   const splashGone = useSplashGone()
-  const head = department.faculty.find((member) => member.isHead)
   const category = departmentCategories.find((item) => item.id === department.category)?.name
   // "PG & Research Department of Commerce" -> "PG & Research Department of" above a large "Commerce".
   const prefix = department.title.endsWith(department.name)
@@ -29,6 +28,13 @@ export function DepartmentBanner({ department }: { department: DepartmentDetail 
     { icon: FiCalendar, text: `Since ${department.established}` },
     ...(category ? [{ icon: FiAward, text: category }] : []),
   ]
+
+  const totals = [
+    { label: 'Programmes', value: new Set(department.courses.map((course) => course.programme.id)).size },
+    { label: 'Courses', value: department.courses.length },
+    { label: 'Faculty', value: department.faculty.length },
+    { label: 'Seats', value: department.courses.reduce((sum, course) => sum + course.intake, 0) },
+  ].filter((total) => total.value > 0)
 
   return (
     <section className="relative isolate overflow-hidden rounded-2xl bg-[rgb(30_14_80)] shadow-[0_30px_60px_-28px_rgb(30_14_80/0.7)]">
@@ -44,14 +50,13 @@ export function DepartmentBanner({ department }: { department: DepartmentDetail 
       <Sprig className="absolute top-3 -left-2 hidden h-44 text-white/20 sm:block" />
       <Sprig className="absolute top-3 right-3 hidden h-44 -scale-x-100 text-white/20 md:block" />
 
-      <div className="flex min-h-80 flex-col justify-between gap-9 px-6 py-9 sm:px-10 lg:min-h-96 lg:px-14 lg:py-11">
-        {/* lg:pl: the width of the head's photo and the gap after it, so the title starts above their name. */}
-        <div className={head ? 'lg:pl-[8.5rem]' : undefined}>
+      <div className="flex min-h-72 flex-col justify-between gap-8 px-6 py-8 sm:px-10 lg:min-h-80 lg:px-14 lg:py-11">
+        <div>
           <h1 className="text-white">
             <BlurFade inView={false}>
-              <span className="block text-sm font-semibold tracking-wider text-violet-200 uppercase sm:text-base">{prefix}</span>
+              <span className="block text-xs font-semibold tracking-wider text-violet-200 uppercase sm:text-sm">{prefix}</span>
             </BlurFade>
-            <span className="mt-1.5 block text-4xl leading-none font-extrabold tracking-tight uppercase drop-shadow-sm sm:text-5xl lg:text-6xl">
+            <span className="mt-1.5 block text-2xl leading-tight font-extrabold tracking-tight uppercase drop-shadow-sm sm:text-3xl lg:text-4xl">
               <TextReveal text={department.name} inView={false} delay={0.1} />
             </span>
           </h1>
@@ -73,16 +78,15 @@ export function DepartmentBanner({ department }: { department: DepartmentDetail 
 
         <BlurFade inView={false} delay={0.35}>
           <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-5">
-            {head ? (
-              <div className="flex items-center gap-5">
-                <span className="rounded-full shadow-xl ring-4 ring-white">
-                  <Avatar name={head.name} photoUrl={head.photoUrl} size="xl" />
-                </span>
-                <div>
-                  <p className="text-lg font-bold text-white sm:text-xl">{head.name}</p>
-                  <p className="mt-0.5 text-sm text-white/75">Head of the Department</p>
-                </div>
-              </div>
+            {totals.length > 0 ? (
+              <dl className="flex flex-wrap gap-x-8 gap-y-3 rounded-xl bg-black/30 px-6 py-3.5 backdrop-blur-sm">
+                {totals.map(({ label, value }) => (
+                  <div key={label} className="flex flex-col-reverse">
+                    <dt className="text-xs text-white/75">{label}</dt>
+                    <dd className="text-xl font-bold text-white sm:text-2xl">{value}</dd>
+                  </div>
+                ))}
+              </dl>
             ) : (
               <span />
             )}

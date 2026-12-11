@@ -1,5 +1,5 @@
-import { FiArrowDown, FiClock, FiUsers } from 'react-icons/fi'
-import { ArrowLink } from '@/components/ui'
+import { Link } from 'react-router'
+import { FiArrowDown, FiArrowUpRight, FiClock, FiUsers } from 'react-icons/fi'
 import { formatYears, initialsOf } from '@/lib'
 import type { Department, DepartmentWithCourses } from '@/types/academics'
 
@@ -32,63 +32,85 @@ interface DepartmentProgrammesProps extends DepartmentWithCourses {
 }
 
 /**
- * One department on the Programmes page, laid out openly (no card): its mark, name and full title with a link to
- * the department, then each course it runs at the chosen level as a row: programme code, course name and
- * eligibility on the left, duration and seats on the right.
+ * One department on the Programmes page as a compact table: a tinted header band with the department's mark, name
+ * and a link to it, then one line per course (code, name and programme, duration, seats). Each line is a link.
  */
 export function DepartmentProgrammes({ department, courses, categoryName }: DepartmentProgrammesProps) {
   const headingId = `${departmentAnchor(department)}-title`
+  const href = `/academics/departments/${department.slug}/programmes`
 
   return (
-    <section id={departmentAnchor(department)} aria-labelledby={headingId} className="scroll-mt-28">
-      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-        <div className="flex min-w-0 items-center gap-4">
-          <DepartmentMark department={department} />
-          <div className="min-w-0">
-            {categoryName && (
-              <p className="text-[0.7rem] font-semibold tracking-[0.16em] text-primary uppercase">{categoryName}</p>
-            )}
-            <h2 id={headingId} className="text-2xl leading-tight">
-              {department.name}
-            </h2>
-            <p className="text-sm">{department.title}</p>
-          </div>
+    <section
+      id={departmentAnchor(department)}
+      aria-labelledby={headingId}
+      className="scroll-mt-28 overflow-hidden rounded-2xl border border-line bg-white"
+    >
+      <header className="relative isolate flex flex-wrap items-center justify-between gap-x-6 gap-y-2 overflow-hidden bg-linear-to-r from-primary to-secondary px-4 py-4 text-white sm:px-5">
+        {/* Decoration: soft circles and a faint dot texture. */}
+        <span aria-hidden className="absolute -right-10 -top-16 -z-10 h-40 w-40 rounded-full bg-secondary/40 blur-2xl" />
+        <span aria-hidden className="absolute right-24 -bottom-12 -z-10 h-24 w-24 rounded-full border-[14px] border-white/10" />
+        <span aria-hidden className="absolute inset-0 -z-10 opacity-[0.08] dot-pattern" />
+
+        <div className="flex min-w-0 items-center gap-3">
+          <DepartmentMark department={department} size="sm" />
+          <h2 id={headingId} className="text-base leading-tight text-white sm:text-lg">
+            {department.name}
+          </h2>
+          {categoryName && (
+            <span className="rounded-full bg-white/15 px-2 py-0.5 text-[0.65rem] font-semibold tracking-wider text-white uppercase">
+              {categoryName}
+            </span>
+          )}
         </div>
-        <ArrowLink href={`/academics/departments/${department.slug}/programmes`}>View department</ArrowLink>
+        <Link
+          to={href}
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-white/90 transition-colors hover:text-white"
+        >
+          View department <FiArrowUpRight aria-hidden />
+        </Link>
+      </header>
+
+      {/* Column titles, on larger screens only. */}
+      <div
+        aria-hidden
+        className="hidden grid-cols-[4.5rem_minmax(0,1fr)_6rem_6rem_1.5rem] gap-4 border-b border-line px-5 py-2 text-[0.7rem] font-semibold tracking-wider text-body/70 uppercase md:grid"
+      >
+        <span>Code</span>
+        <span>Course</span>
+        <span>Duration</span>
+        <span>Seats</span>
+        <span />
       </div>
 
-      <ul className="mt-6 border-t border-line">
+      <ul className="divide-y divide-line">
         {courses.map((course) => (
-          <li key={course.id} className="border-b border-line">
-            <div className="group grid gap-x-6 gap-y-3 rounded-xl px-2 py-5 transition-colors duration-300 hover:bg-surface sm:px-4 md:grid-cols-[minmax(0,1fr)_auto] md:items-center">
-              <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                  <span className="rounded-md bg-primary/8 px-2 py-0.5 text-xs font-semibold text-primary">
-                    {course.programme.code}
-                  </span>
-                  <h3 className="text-lg leading-snug transition-colors duration-300 group-hover:text-primary">
-                    {course.name}
-                  </h3>
-                </div>
-                <p className="mt-1.5 text-sm">
-                  <span className="font-medium text-heading">Eligibility: </span>
-                  {course.eligibility}
-                </p>
-              </div>
-
-              <dl className="flex shrink-0 items-center gap-6 text-sm">
-                <div className="flex items-center gap-2">
-                  <FiClock aria-hidden className="text-primary" />
-                  <dt className="sr-only">Duration</dt>
-                  <dd className="font-medium text-heading">{formatYears(course.durationYears)}</dd>
-                </div>
-                <div className="flex items-center gap-2">
-                  <FiUsers aria-hidden className="text-primary" />
-                  <dt className="sr-only">Seats</dt>
-                  <dd className="font-medium text-heading">{course.intake} seats</dd>
-                </div>
-              </dl>
-            </div>
+          <li key={course.id}>
+            <Link
+              to={href}
+              className="group grid items-center gap-x-4 gap-y-1 px-4 py-3 text-sm transition-colors duration-200 hover:bg-surface focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary sm:px-5 md:grid-cols-[4.5rem_minmax(0,1fr)_6rem_6rem_1.5rem]"
+            >
+              <span className="w-fit rounded bg-primary/10 px-1.5 py-0.5 text-xs font-semibold text-primary">
+                {course.programme.code}
+              </span>
+              <span className="min-w-0">
+                <span className="block font-medium text-heading transition-colors group-hover:text-primary">
+                  {course.name}
+                </span>
+                <span className="block text-xs text-heading/60">{course.programme.name}</span>
+              </span>
+              <span className="flex items-center gap-1.5 text-heading/80">
+                <FiClock aria-hidden className="text-primary" />
+                {formatYears(course.durationYears)}
+              </span>
+              <span className="flex items-center gap-1.5 text-heading/80">
+                <FiUsers aria-hidden className="text-primary" />
+                {course.intake} seats
+              </span>
+              <FiArrowUpRight
+                aria-hidden
+                className="hidden text-body/40 transition-colors group-hover:text-primary md:block"
+              />
+            </Link>
           </li>
         ))}
       </ul>

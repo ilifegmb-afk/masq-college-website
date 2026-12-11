@@ -8,7 +8,7 @@
   --font-sans: "Poppins", ui-sans-serif, system-ui, sans-serif;
   --color-primary: #2f57ef;
   --color-secondary: #b966e7;
-  --color-heading: #192335;
+  --color-heading: #14286b;
   --color-body: #6b7385;
   --color-line: #e6e3f1;
   --color-surface: #f6f7fb;
@@ -35,6 +35,8 @@
   --animate-mascot-wiggle: mascot-wiggle 0.7s ease-in-out;
   /* A band of light that sweeps across the college logo, then rests for a few seconds before the next sweep. */
   --animate-logo-shine: logo-shine 5s ease-in-out infinite;
+  /* The sound bars on the "Live now" pill (LiveBadge); each bar gets its own delay inline. */
+  --animate-live-bar: live-bar 1.1s ease-in-out infinite;
 
   /* The brand gradient drifting through lettering (the partners title). */
   --animate-gradient-flow: gradient-flow 4s linear infinite;
@@ -161,6 +163,16 @@
     30%,
     100% {
       translate: 400% 0;
+    }
+  }
+
+  @keyframes live-bar {
+    0%,
+    100% {
+      transform: scaleY(0.3);
+    }
+    50% {
+      transform: scaleY(1);
     }
   }
 
@@ -360,20 +372,21 @@
     );
 }
 
-/* The colour laid over the department photo in its banner: a deep violet, nearly solid on the left behind the text,
-   thinning towards the right so the photo shows clearly there, with a soft violet glow behind the title and a blue
-   one rising from the bottom left. */
+/* The colour laid over the department photo in its banner: a see-through violet on the left behind the text, fading out by
+   about three quarters of the way so the photo shows clearly on the right. Phones keep it across the whole banner,
+   since the text spans the full width there. */
 @utility dept-banner-overlay {
-  background:
-    radial-gradient(ellipse 40% 70% at 30% 30%, color-mix(in oklab, var(--color-secondary) 28%, transparent), transparent 70%),
-    radial-gradient(ellipse 30% 55% at 0% 100%, color-mix(in oklab, var(--color-primary) 35%, transparent), transparent 70%),
-    linear-gradient(
+  background: linear-gradient(90deg, rgb(30 14 80 / 0.75), rgb(40 20 104 / 0.5));
+
+  @media (width >= 48rem) {
+    background: linear-gradient(
       90deg,
-      rgb(30 14 80 / 0.97) 0%,
-      rgb(40 20 104 / 0.92) 38%,
-      rgb(60 30 140 / 0.62) 66%,
-      rgb(88 44 178 / 0.22) 100%
+      rgb(30 14 80 / 0.7) 0%,
+      rgb(40 20 104 / 0.5) 30%,
+      rgb(60 30 140 / 0.15) 52%,
+      transparent 70%
     );
+  }
 }
 
 /* Faint white dots that fade out away from the top right corner, laid over side-nav-surface. */

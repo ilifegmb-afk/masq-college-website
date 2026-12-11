@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react'
 import { FaGraduationCap } from 'react-icons/fa6'
-import { FiAward, FiMenu } from 'react-icons/fi'
+import { FiAward, FiChevronRight, FiMenu } from 'react-icons/fi'
 import { AppLink, ButtonLink, ScrollProgress } from '@/components/ui'
 import { useSite } from '@/context/site-context'
 import { cn } from '@/lib'
@@ -117,7 +117,7 @@ export function Header({ layout }: { layout: HeaderLayout }) {
           </div>
 
           {/* The first shortcuts of the top bar as plain text links in two rows of two, each with a small
-              brand-gradient dot; on hover the text turns blue and a thin gradient line grows in beneath it. Hidden
+              light grey arrow; on hover the text turns blue and a thin gradient line grows in beneath it. Hidden
               below extra large screens to leave room for the name. */}
           {shortcuts.length > 0 && (
             <nav aria-label="Shortcuts" className="hidden xl:block">
@@ -128,7 +128,10 @@ export function Header({ layout }: { layout: HeaderLayout }) {
                       href={link.href}
                       className="group inline-flex items-center gap-2 text-[11px] font-semibold tracking-wide text-heading uppercase transition-colors hover:text-primary"
                     >
-                      <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-linear-to-br from-primary to-secondary" />
+                      <FiChevronRight
+                        aria-hidden
+                        className="shrink-0 text-xs text-body/35 transition duration-200 group-hover:translate-x-0.5 group-hover:text-primary"
+                      />
                       <span className="relative pb-0.5">
                         {link.label}
                         <span

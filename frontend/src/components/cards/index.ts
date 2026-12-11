@@ -1,9 +1,9 @@
 // One component per kind of item (event card, faculty card, ...).
-export { CategoryCard } from './CategoryCard'
 export { CourseCard } from './CourseCard'
 export { DepartmentCoursesCard } from './DepartmentCoursesCard'
 export { EventCard } from './EventCard'
 export { FacultyCard } from './FacultyCard'
+export { FeaturedLeaderCard } from './FeaturedLeaderCard'
 export { FacultyProfileCard } from './FacultyProfileCard'
 export { LeaderCard } from './LeaderCard'
 export { LeaderMessage } from './LeaderMessage'

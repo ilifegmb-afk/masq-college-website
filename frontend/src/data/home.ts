@@ -6,15 +6,12 @@ import { founders } from './about/founders'
 // brand SVGs from Simple Icons in public/images/recruiters/.
 export const home: HomeContent = {
   hero: {
-    // Slide photos are stock images from Unsplash (free under the Unsplash License), stored in
-    // public/images/hero/ as WebP (1920 x 900). Replace with the college's own photos once the backend provides them.
-    //   admissions: Indian college students, New Delhi - Sanket Mishra
-    //   excellence: Maharaja Sayajirao University of Baroda, Gujarat - Vardhan Halwai
-    //   campus:     campus building and lawn (location not labelled on Unsplash) - Shashank Raghuvanshi
+    // AI-generated (Gemini) photos of the college, cropped to 1920 x 900 WebP in public/images/hero/. The original PNGs
+    // are in the same folder and are not used by the site. Replace with real photos of the college when available.
     slides: [
-      { id: 'admissions', imageUrl: '/images/hero/admissions.webp', alt: 'Students walking together on campus' },
-      { id: 'excellence', imageUrl: '/images/hero/excellence.webp', alt: 'A heritage college building' },
-      { id: 'campus', imageUrl: '/images/hero/campus.webp', alt: 'The campus building and its lawn' },
+      { id: 'campus', imageUrl: '/images/hero/gemini-1.webp', alt: 'Students walking in front of the MASQ College of Arts and Science building' },
+      { id: 'sports', imageUrl: '/images/hero/gemini-2.webp', alt: 'A volleyball match in the college indoor stadium' },
+      { id: 'graduation', imageUrl: '/images/hero/gemini-3.webp', alt: 'Graduates tossing their caps on Graduation Day' },
     ],
   },
 
@@ -36,14 +33,26 @@ export const home: HomeContent = {
     emptyLabel: 'No notices right now.',
     searchLabel: 'Search notices',
     noMatchLabel: 'No notices match your search.',
-    allLabel: 'All',
+    allLabel: 'View All',
+    seeMoreLabel: 'View All',
+    // Placeholder calendar - the backend will supply the real dates.
+    today: {
+      // Placeholder: the backend will supply the real start of the day order.
+      dayOrder: { label: 'day', startDate: '2026-06-01', cycle: 6 },
+      emptyLabel: 'No exams today',
+      schedules: [
+        { id: 'autonomous-nov-2026', title: 'Autonomous Exam', startDate: '2026-11-23', endDate: '2026-12-12' },
+        { id: 'cia-1-jan-2027', title: 'CIA I', startDate: '2027-01-25', endDate: '2027-01-30' },
+        { id: 'cia-2-mar-2027', title: 'CIA II', startDate: '2027-03-08', endDate: '2027-03-13' },
+      ],
+    },
     announcements: {
       title: 'Announcements',
       action: { label: 'All announcements', href: '/announcements' },
       items: [
         {
           id: 'admissions-2026-27',
-          title: 'Admissions open for 2026-27 undergraduate programs',
+          title: 'Admissions Open for 2026-27 Undergraduate Programs',
           tag: 'Admissions',
           description: 'Online applications for all undergraduate programmes are open until 31 December. Download the prospectus for courses, eligibility and fees.',
           date: '2026-11-12',
@@ -56,7 +65,7 @@ export const home: HomeContent = {
         },
         {
           id: 'cultural-fest-dates',
-          title: 'Annual Cultural Fest dates announced',
+          title: 'Annual Cultural Fest Dates Announced',
           tag: 'Cultural',
           description: 'The three-day Annual Cultural Fest begins on 15 January 2027, with music, dance, drama and art competitions. Department-wise registrations close on 20 December.',
           date: '2026-11-10',
@@ -69,7 +78,7 @@ export const home: HomeContent = {
         },
         {
           id: 'merit-scholarships',
-          title: 'Merit scholarship applications are now open',
+          title: 'Merit Scholarship Applications are Now Open',
           tag: 'Scholarship',
           description: 'Students who scored 85% or above in the last semester can apply for the merit scholarship. Read the guidelines for the documents to submit.',
           date: '2026-11-06',
@@ -80,7 +89,7 @@ export const home: HomeContent = {
         },
         {
           id: 'library-timings',
-          title: 'Library timings extended during the examination period',
+          title: 'Library Timings Extended During the Examination Period',
           tag: 'Library',
           description: 'The library will stay open from 8:00 am to 8:00 pm on all working days until the semester end examinations are over.',
           imageUrl: '/images/library/reading.jpg',
@@ -88,7 +97,7 @@ export const home: HomeContent = {
         },
         {
           id: 'computer-lab',
-          title: 'New computer lab inaugurated in the Science Block',
+          title: 'New Computer Lab Inaugurated in the Science Block',
           tag: 'Campus',
           department: 'Computer Science',
           description: 'A 60-system computer lab with high-speed internet has been opened on the first floor of the Science Block for all departments.',
@@ -100,7 +109,7 @@ export const home: HomeContent = {
         },
         {
           id: 'sports-day-registration',
-          title: 'Annual Sports Day: student registrations open',
+          title: 'Annual Sports Day: Student Registrations Open',
           tag: 'Sports',
           description: 'Register with your class representative for track, field and team events by 5 November. The full event list is attached.',
           date: '2026-10-20',
@@ -110,7 +119,7 @@ export const home: HomeContent = {
         },
         {
           id: 'commerce-guest-lecture',
-          title: 'Guest lecture on GST and e-invoicing for final-year B.Com students',
+          title: 'Guest Lecture on GST and E-Invoicing for Final-Year B.Com Students',
           tag: 'Lecture',
           department: 'Commerce',
           description: 'A practising chartered accountant will speak on GST returns and e-invoicing in the Seminar Hall. Attendance is compulsory for final-year B.Com students.',
@@ -119,7 +128,7 @@ export const home: HomeContent = {
         },
         {
           id: 'tamil-literary-competition',
-          title: 'Inter-college Tamil literary competitions: entries invited',
+          title: 'Inter-College Tamil Literary Competitions: Entries Invited',
           tag: 'Competition',
           department: 'Tamil',
           description: 'Entries are invited for poetry, short story and elocution in Tamil. Submit your entries to the Department of Tamil by 25 October.',
@@ -130,7 +139,7 @@ export const home: HomeContent = {
         },
         {
           id: 'placement-registration',
-          title: 'Placement cell registration for the 2027 batch',
+          title: 'Placement Cell Registration for the 2027 Batch',
           tag: 'Placement',
           description: 'Final-year students who wish to take part in campus drives must register with the placement cell and upload their resume by 30 September.',
           date: '2026-09-18',
@@ -141,7 +150,7 @@ export const home: HomeContent = {
         },
         {
           id: 'physics-lab-safety',
-          title: 'Laboratory safety orientation for first-year Physics students',
+          title: 'Laboratory Safety Orientation for First-Year Physics Students',
           tag: 'Academic',
           department: 'Physics',
           description: 'All first-year B.Sc Physics students must attend the safety orientation in the Physics Laboratory before their first practical class.',
@@ -150,7 +159,7 @@ export const home: HomeContent = {
         },
         {
           id: 'orientation-2026',
-          title: 'Orientation programme for first-year students on 1 July',
+          title: 'Orientation Programme for First-Year Students on 1 July',
           tag: 'Academic',
           description: 'The orientation programme for the 2026-27 first-year batch begins at 9:30 am in the Main Auditorium. Parents are welcome to attend.',
           date: '2026-06-24',
@@ -161,7 +170,7 @@ export const home: HomeContent = {
         },
         {
           id: 'english-results-2026',
-          title: 'Department of English: semester results and toppers',
+          title: 'Department of English: Semester Results and Toppers',
           tag: 'Results',
           department: 'English',
           description: 'The Department of English congratulates the students who topped the April 2026 semester examinations. The full list is attached.',
@@ -172,14 +181,14 @@ export const home: HomeContent = {
         },
         {
           id: 'summer-vacation-2026',
-          title: 'Summer vacation from 2 May; college reopens on 15 June',
+          title: 'Summer Vacation from 2 May; College Reopens on 15 June',
           tag: 'Holiday',
           description: 'The college will remain closed for summer vacation from 2 May 2026. Classes for all years resume on 15 June 2026.',
           date: '2026-04-25',
         },
         {
           id: 'computer-science-hackathon',
-          title: '24-hour hackathon for Computer Science students',
+          title: '24-Hour Hackathon for Computer Science Students',
           tag: 'Competition',
           department: 'Computer Science',
           description: 'Teams of three can build a solution to a campus problem in 24 hours. Prizes for the top three teams, and certificates for every participant.',
@@ -188,14 +197,14 @@ export const home: HomeContent = {
         },
         {
           id: 'convocation-2025',
-          title: 'Convocation 2025: graduates to collect their degree certificates',
+          title: 'Convocation 2025: Graduates to Collect Their Degree Certificates',
           tag: 'Convocation',
           description: 'Graduates of the 2025 batch can collect their degree certificates from the examination office on working days, with their hall ticket and an ID proof.',
           date: '2025-12-15',
         },
         {
           id: 'commerce-industrial-visit-2025',
-          title: 'Industrial visit to a textile mill for second-year B.Com students',
+          title: 'Industrial Visit to a Textile Mill for Second-Year B.Com Students',
           tag: 'Visit',
           department: 'Commerce',
           description: 'Second-year B.Com students will visit a textile mill to learn about production, costing and exports. Submit the signed consent form to your class tutor.',
@@ -216,7 +225,7 @@ export const home: HomeContent = {
           items: [
             {
               id: 'student-exam-timetable',
-              title: 'Semester end examination timetable',
+              title: 'Semester End Examination Timetable',
               tag: 'Exam',
               description: 'The semester end examinations begin on 1 December. Check the timetable for your programme and report to the hall 30 minutes early.',
               date: '2026-11-11',
@@ -228,7 +237,7 @@ export const home: HomeContent = {
             },
             {
               id: 'student-fee-date',
-              title: 'Last date for fee payment extended to 30 November',
+              title: 'Last Date for Fee Payment Extended to 30 November',
               tag: 'Fees',
               description: 'The last date to pay the semester fee without a late fine is now 30 November. Fees can be paid online or at the college office.',
               date: '2026-11-09',
@@ -239,7 +248,7 @@ export const home: HomeContent = {
             },
             {
               id: 'student-internal-marks',
-              title: 'Internal assessment marks published',
+              title: 'Internal Assessment Marks Published',
               tag: 'Results',
               description: 'Internal assessment marks for all programmes are published. Report any mistakes to your class teacher within three working days.',
               date: '2026-11-05',
@@ -249,14 +258,14 @@ export const home: HomeContent = {
             },
             {
               id: 'student-hall-ticket',
-              title: 'How to download your hall ticket',
+              title: 'How to Download Your Hall Ticket',
               tag: 'Exam',
               description: 'Log in to the student portal, open Examinations and choose Hall Ticket. Print it and bring it to every examination.',
               date: '2026-11-02',
             },
             {
               id: 'student-industrial-visit',
-              title: 'Industrial visit: parent consent form to be submitted',
+              title: 'Industrial Visit: Parent Consent Form to Be Submitted',
               tag: 'Industrial Visit',
               description: 'Final-year students going on the industrial visit must submit the signed parent consent form to their department by 25 November.',
               imageUrl: '/images/student-corner/college-bus.jpg',
@@ -267,7 +276,7 @@ export const home: HomeContent = {
             },
             {
               id: 'student-scholarship-list',
-              title: 'Scholarship disbursement list for the previous semester',
+              title: 'Scholarship Disbursement List for the Previous Semester',
               tag: 'Scholarship',
               description: 'The list of students who received the scholarship for the previous semester is published. Contact the office for any queries.',
               date: '2026-10-22',
@@ -283,7 +292,7 @@ export const home: HomeContent = {
           items: [
             {
               id: 'staff-curriculum-meeting',
-              title: 'Faculty meeting on curriculum revision',
+              title: 'Faculty Meeting on Curriculum Revision',
               tag: 'Meeting',
               description: 'All heads of department and faculty members are requested to attend the curriculum revision meeting in the seminar hall. The agenda is attached.',
               date: '2026-11-10',
@@ -294,7 +303,7 @@ export const home: HomeContent = {
             },
             {
               id: 'staff-question-papers',
-              title: 'Deadline for question paper submission',
+              title: 'Deadline for Question Paper Submission',
               tag: 'Exam',
               description: 'Question papers for the semester end examinations must be submitted to the examination cell in the attached template.',
               date: '2026-11-07',
@@ -304,7 +313,7 @@ export const home: HomeContent = {
             },
             {
               id: 'staff-invigilation',
-              title: 'Invigilation duty roster for semester end exams',
+              title: 'Invigilation Duty Roster for Semester End Exams',
               tag: 'Exam',
               description: 'The invigilation duty roster for the semester end examinations is published. Please report to the examination cell 30 minutes before each session.',
               date: '2026-11-04',
@@ -314,7 +323,7 @@ export const home: HomeContent = {
             },
             {
               id: 'staff-leave-format',
-              title: 'New format for staff leave applications',
+              title: 'New Format for Staff Leave Applications',
               tag: 'Circular',
               description: 'From 1 December, all leave applications must be submitted in the new format. The form is attached.',
               date: '2026-10-30',
@@ -324,7 +333,7 @@ export const home: HomeContent = {
             },
             {
               id: 'staff-workshop',
-              title: 'Professional development workshop for faculty',
+              title: 'Professional Development Workshop for Faculty',
               tag: 'Workshop',
               description: 'A two-day workshop on outcome-based education and digital teaching tools for faculty members. See the brochure for the schedule.',
               imageUrl: '/images/events/career-workshop.jpg',
@@ -341,14 +350,14 @@ export const home: HomeContent = {
           items: [
             {
               id: 'general-water-supply',
-              title: 'Water supply interrupted on Saturday for maintenance work',
+              title: 'Water Supply Interrupted on Saturday for Maintenance Work',
               tag: 'Maintenance',
               date: '2026-11-12',
               isNew: true,
             },
             {
               id: 'general-parking',
-              title: 'Updated visitor and parking guidelines',
+              title: 'Updated Visitor and Parking Guidelines',
               tag: 'Campus',
               date: '2026-11-08',
               attachments: [
@@ -357,7 +366,7 @@ export const home: HomeContent = {
             },
             {
               id: 'general-lost-found',
-              title: 'Lost and found: collected items are at the front office',
+              title: 'Lost and Found: Collected Items are at the Front Office',
               tag: 'Campus',
               date: '2026-11-03',
               attachments: [
@@ -366,7 +375,7 @@ export const home: HomeContent = {
             },
             {
               id: 'general-anti-ragging',
-              title: 'Anti-ragging committee: contact details',
+              title: 'Anti-Ragging Committee: Contact Details',
               tag: 'Committee',
               date: '2026-10-29',
               attachments: [
@@ -375,7 +384,7 @@ export const home: HomeContent = {
             },
             {
               id: 'general-library-renewal',
-              title: 'Library membership renewal for the new academic year',
+              title: 'Library Membership Renewal for the New Academic Year',
               tag: 'Library',
               date: '2026-10-18',
             },
@@ -386,7 +395,7 @@ export const home: HomeContent = {
   },
 
   about: {
-    title: 'Build your career life.',
+    title: 'Build Your Career Life.',
     description:
       'A supportive community of teachers and students working together. We focus on strong fundamentals, practical skills and character building.',
     imageUrl: '/images/about/about.jpg',
@@ -401,7 +410,7 @@ export const home: HomeContent = {
   // Placeholder figures - the college (later the admin panel) sets the real numbers each year.
   stats: {
     intro: {
-      title: 'Our college at a glance',
+      title: 'Our College at a Glance',
       description: 'A growing community of learners and teachers across arts, science, commerce and management.',
     },
     items: [
@@ -415,7 +424,7 @@ export const home: HomeContent = {
   // The same founders as the About page (src/data/about/founders.ts), so they are edited in one place.
   founders: {
     intro: {
-      title: 'The people who built our college',
+      title: 'The People Who Built Our College',
       description: 'A few families gave their land, savings and time in 1982 so that every child of the region could study.',
       action: { label: 'Read their story', href: '/about/founders' },
     },
@@ -424,7 +433,7 @@ export const home: HomeContent = {
 
   // The facilities shown near the foot of the home page. sports.jpg is a free Unsplash photo by Bandan Mohammed.
   categoriesIntro: {
-    title: 'Explore our facilities',
+    title: 'Explore Our Facilities',
     description: 'Library, transport, hostel, sports, prayer hall and more, all to support life on campus.',
   },
   categories: [
@@ -497,8 +506,8 @@ export const home: HomeContent = {
   // The stacking cards. Media Coverage and Achievements link to pages that do not exist yet.
   programs: {
     intro: {
-      title: 'Campus highlights',
-      highlight: 'highlights',
+      title: 'Campus Highlights',
+      highlight: 'Highlights',
       description: 'A word from our Principal, the college in the news, and what our students and staff have achieved.',
     },
     ctaLabel: 'Read more',
@@ -506,7 +515,7 @@ export const home: HomeContent = {
       {
         id: 'principals-desk',
         label: "Principal's Desk",
-        title: 'Education that builds confident, responsible citizens',
+        title: 'Education That Builds Confident, Responsible Citizens',
         description: 'For over four decades we have helped young people from every background discover their abilities. Read the message from our Principal, Dr. S. Mohamed Rafi.',
         imageUrl: '/images/highlights/principals-desk.jpg',
         href: '/about/leadership',
@@ -515,8 +524,9 @@ export const home: HomeContent = {
       {
         id: 'media-coverage',
         label: 'Media Coverage',
-        title: 'Our college in the news',
-        description: 'Press reports on our events, student achievements, community outreach and the guests who visited the campus.',
+        title: 'Our College in the News',
+        // Placeholder wording: replace it with the real reports once the college has them.
+        description: 'Newspapers have reported on our Annual Cultural Fest, the Science Exhibition, university ranks won by our students and our community outreach in the district.',
         imageUrl: '/images/highlights/media-coverage.jpg',
         href: '/media-coverage',
         ctaLabel: 'View coverage',
@@ -524,8 +534,9 @@ export const home: HomeContent = {
       {
         id: 'achievements',
         label: 'Achievements',
-        title: 'University ranks, awards and placements',
-        description: 'University rank holders, prizes in sports and cultural meets, research awards, and students placed with leading companies.',
+        title: 'Awards, University Ranks and Placements',
+        // Placeholder wording: confirm the award and its year with the college before the site goes live.
+        description: 'The District Collector presented our college an award for its work under the Swachh Bharat (Clean India) Mission, along with university rank holders, sports and cultural prizes, and students placed with leading companies.',
         imageUrl: '/images/highlights/achievements.jpg',
         href: '/achievements',
         ctaLabel: 'See achievements',
@@ -535,28 +546,28 @@ export const home: HomeContent = {
 
   news: {
     intro: {
-      title: 'News & updates',
+      title: 'News & Updates',
       action: { label: 'Browse all posts', href: '/news' },
     },
     ctaLabel: 'Read more',
     items: [
       {
         id: 'post-1',
-        title: 'Admissions for the new academic year are now open',
+        title: 'Admissions for the New Academic Year are Now Open',
         excerpt: 'Applications are being accepted across all undergraduate programs.',
         imageUrl: '/images/news/post-1.jpg',
         href: '/news/admissions-open',
       },
       {
         id: 'post-2',
-        title: 'Students shine at the inter-college science exhibition',
+        title: 'Students Shine at the Inter-College Science Exhibition',
         excerpt: 'Our teams took home several awards for innovative projects.',
         imageUrl: '/images/news/post-2.jpg',
         href: '/news/science-exhibition',
       },
       {
         id: 'post-3',
-        title: 'New computer lab inaugurated on campus',
+        title: 'New Computer Lab Inaugurated on Campus',
         excerpt: 'The lab adds modern workstations for practical sessions.',
         imageUrl: '/images/news/post-3.jpg',
         href: '/news/new-computer-lab',
@@ -566,192 +577,22 @@ export const home: HomeContent = {
 
   events: {
     intro: {
-      title: 'Our events',
-      action: { label: 'All events', href: '/events' },
+      title: 'Our Events',
+      action: { label: 'All Events', href: '/events' },
     },
-    items: [
-      {
-        id: 'cultural-fest',
-        title: 'Annual Cultural Fest',
-        href: '/events/cultural-fest',
-        imageUrl: '/images/events/cultural-fest.jpg',
-        date: '2027-01-15',
-        time: '9:00 am - 5:00 pm',
-        location: 'Main Auditorium',
-        description: 'Three days of music, dance, drama and art, with inter-college competitions and a grand finale on the last evening.',
-        tags: ['Cultural', 'Competitions', 'Open to all'],
-        category: 'Cultural',
-      },
-      {
-        id: 'career-workshop',
-        title: 'Career Guidance Workshop',
-        href: '/events/career-workshop',
-        imageUrl: '/images/events/career-workshop.jpg',
-        date: '2026-12-05',
-        time: '10:00 am - 1:00 pm',
-        location: 'Seminar Hall',
-        description: 'Industry experts on careers after graduation, resume writing and interview skills, followed by a question-and-answer session.',
-        tags: ['Career', 'Workshop', 'Final year'],
-        category: 'Workshop',
-      },
-      {
-        id: 'science-expo',
-        title: 'Science Exhibition 2027',
-        href: '/events/science-expo',
-        imageUrl: '/images/events/science-expo.jpg',
-        date: '2027-02-10',
-        location: 'Science Block',
-        description: 'Student projects and working models from physics, chemistry, biology and computer science, judged by guest scientists.',
-        tags: ['Science', 'Exhibition', 'Prizes'],
-        category: 'Exhibition',
-        department: 'Computer Science',
-      },
-      {
-        id: 'alumni-meet',
-        title: 'Alumni Meet',
-        href: '/events/alumni-meet',
-        imageUrl: '/images/events/alumni-meet.jpg',
-        date: '2027-01-26',
-        time: '4:00 pm - 8:00 pm',
-        location: 'College Grounds',
-        description: 'Former students return to campus to reconnect with friends and teachers, share their journeys and mentor current students.',
-        tags: ['Alumni', 'Networking', 'Dinner'],
-        category: 'Alumni',
-      },
-      {
-        id: 'placement-drive',
-        title: 'Campus Placement Drive',
-        href: '/placement/drives',
-        imageUrl: '/images/placement/interview.jpg',
-        date: '2026-12-12',
-        time: '9:30 am onwards',
-        location: 'Placement Cell',
-        description: 'Leading IT, banking and manufacturing companies interview final-year students for full-time roles and internships.',
-        tags: ['Placement', 'Final year', 'Careers'],
-        category: 'Placement',
-      },
-      {
-        id: 'research-seminar',
-        title: 'National Research Seminar',
-        href: '/research',
-        imageUrl: '/images/research/chemistry-lab.jpg',
-        date: '2027-02-24',
-        time: '10:00 am - 4:00 pm',
-        location: 'Conference Hall',
-        description: 'Researchers from across the country present papers on sustainable science, with sessions for Ph.D. scholars and students.',
-        tags: ['Research', 'Seminar', 'Certificates'],
-        category: 'Seminar',
-        department: 'Physics',
-      },
-      // Past events, to try the Events page filters with (academic year, date).
-      {
-        id: 'sports-day-2026',
-        title: 'Annual Sports Day',
-        href: '/events/sports-day-2026',
-        imageUrl: '/images/facilities/sports.jpg',
-        date: '2026-11-20',
-        time: '8:00 am - 4:00 pm',
-        location: 'College Grounds',
-        description: 'Track, field and team events between the departments, with the overall championship trophy presented at the close.',
-        tags: ['Sports', 'Inter-department'],
-        category: 'Sports',
-      },
-      {
-        id: 'coding-contest-2026',
-        title: 'Inter-college Coding Contest',
-        href: '/events/coding-contest-2026',
-        imageUrl: '/images/categories/computing.jpg',
-        date: '2026-10-08',
-        time: '10:00 am - 3:00 pm',
-        location: 'Programming Lab',
-        description: 'Teams from twelve colleges solved programming problems against the clock, with prizes for the top three teams.',
-        tags: ['Coding', 'Prizes'],
-        category: 'Competition',
-        department: 'Computer Science',
-      },
-      {
-        id: 'tally-workshop-2026',
-        title: 'Tally Prime Hands-on Workshop',
-        href: '/events/tally-workshop-2026',
-        imageUrl: '/images/categories/commerce.jpg',
-        date: '2026-09-14',
-        time: '10:00 am - 1:00 pm',
-        location: 'Computer & Tally Lab',
-        description: 'A practical session on GST billing, inventory and payroll in Tally Prime for second and final-year commerce students.',
-        tags: ['Accounting', 'Certificates'],
-        category: 'Workshop',
-        department: 'Commerce',
-      },
-      {
-        id: 'freshers-day-2026',
-        title: "Freshers' Day",
-        href: '/events/freshers-day-2026',
-        imageUrl: '/images/placement/celebration.jpg',
-        date: '2026-07-20',
-        time: '10:00 am - 1:00 pm',
-        location: 'Main Auditorium',
-        description: 'A warm welcome for the new first-year students, with performances by the seniors and an introduction to college life.',
-        tags: ['Welcome', 'First year'],
-        category: 'Cultural',
-      },
-      {
-        id: 'graduation-day-2026',
-        title: 'Graduation Day 2026',
-        href: '/events/graduation-day-2026',
-        imageUrl: '/images/placement/placed-students.jpg',
-        date: '2026-03-28',
-        time: '10:00 am - 1:00 pm',
-        location: 'Main Auditorium',
-        description: 'Degrees were presented to the graduating students of all programmes, with an address by the chief guest.',
-        tags: ['Ceremony', 'Final year'],
-        category: 'Ceremony',
-      },
-      {
-        id: 'maths-symposium-2026',
-        title: 'Mathematics Symposium',
-        href: '/events/maths-symposium-2026',
-        imageUrl: '/images/categories/science.jpg',
-        date: '2026-02-18',
-        time: '10:00 am - 4:00 pm',
-        location: 'Seminar Hall',
-        description: 'Talks on applied mathematics and data science by visiting professors, with a paper presentation contest for students.',
-        tags: ['Talks', 'Paper presentation'],
-        category: 'Seminar',
-        department: 'Mathematics',
-      },
-      {
-        id: 'literary-fest-2025',
-        title: 'English Literary Fest',
-        href: '/events/literary-fest-2025',
-        imageUrl: '/images/categories/languages.jpg',
-        date: '2025-12-10',
-        time: '9:30 am - 3:30 pm',
-        location: 'Conference Hall',
-        description: 'Poetry readings, debate, creative writing and a quiz for students of English from colleges across the district.',
-        tags: ['Literature', 'Competitions'],
-        category: 'Cultural',
-        department: 'English',
-      },
-      {
-        id: 'management-meet-2025',
-        title: 'Management Meet 2025',
-        href: '/events/management-meet-2025',
-        imageUrl: '/images/categories/management.jpg',
-        date: '2025-09-25',
-        time: '9:30 am - 4:00 pm',
-        location: 'Seminar Hall',
-        description: 'Business quiz, best manager and marketing games for BBA and MBA students, judged by visiting industry leaders.',
-        tags: ['Business', 'Prizes'],
-        category: 'Competition',
-        department: 'Business Administration',
-      },
-    ],
+    // The events come from data/events.ts (see services/homeService).
+    items: [],
   },
 
+  testimonialsIntro: {
+    title: 'What Our Alumni Says',
+    highlight: 'Alumni',
+    description: 'Our graduates share how their years on campus shaped their careers and lives.',
+  },
   testimonials: [
     {
       id: 't1',
-      name: 'Alumni Name',
+      name: 'Arun Kumar',
       role: 'Alumnus',
       details: 'B.Sc Computer Science, Class of 2025',
       quote: 'The faculty pushed me to think independently, and the labs gave me real project experience before I graduated.',
@@ -760,7 +601,7 @@ export const home: HomeContent = {
     },
     {
       id: 't2',
-      name: 'Alumni Name',
+      name: 'Divya Ramesh',
       role: 'Alumna',
       details: 'B.Com, Class of 2024',
       quote: 'Supportive teachers and a friendly campus made the three years fly by. I felt prepared for my first job.',
@@ -769,7 +610,7 @@ export const home: HomeContent = {
     },
     {
       id: 't3',
-      name: 'Alumni Name',
+      name: 'Syed Imran',
       role: 'Alumnus',
       details: 'BBA, Class of 2025',
       quote: 'Group projects and guest sessions taught me skills no textbook could. Highly recommended.',
@@ -778,7 +619,7 @@ export const home: HomeContent = {
     },
     {
       id: 't4',
-      name: 'Alumni Name',
+      name: 'Vignesh Balaji',
       role: 'Alumnus',
       details: 'B.Com, Class of 2018',
       quote: 'The guidance and mock interviews from my teachers helped me clear my bank exams and start my career in banking.',
@@ -787,7 +628,7 @@ export const home: HomeContent = {
     },
     {
       id: 't5',
-      name: 'Alumni Name',
+      name: 'Nisha Parveen',
       role: 'Alumna',
       details: 'Class of 2022',
       quote: 'The alumni network and placement support opened doors I did not know existed.',
@@ -796,7 +637,7 @@ export const home: HomeContent = {
     },
     {
       id: 't6',
-      name: 'Alumni Name',
+      name: 'Sneha Mohan',
       role: 'Alumna',
       details: 'B.A English, Class of 2026',
       quote: 'Clubs, fests and workshops balanced my studies perfectly. I grew in confidence every semester.',
@@ -843,7 +684,7 @@ export const home: HomeContent = {
   // Placeholder recruiters (tech companies). Replace with the companies that actually hire from the college.
   recruiters: {
     intro: {
-      title: 'Our recruiters',
+      title: 'Our Recruiters',
       description: 'Leading technology companies visit our campus and hire our graduates every year.',
     },
     items: [
@@ -862,17 +703,19 @@ export const home: HomeContent = {
     ],
   },
 
+  // Heading above the gallery strip: a title only.
+  galleryIntro: { title: 'Our Achievements', highlight: 'Achievements' },
   gallery: [
-    { id: 'g1', imageUrl: '/images/gallery/g1.jpg', alt: 'Campus building and lawn' },
-    { id: 'g2', imageUrl: '/images/gallery/g2.jpg', alt: 'Classroom session' },
-    { id: 'g3', imageUrl: '/images/gallery/g3.jpg', alt: 'Library' },
-    { id: 'g4', imageUrl: '/images/gallery/g4.jpg', alt: 'Computer lab' },
-    { id: 'g5', imageUrl: '/images/gallery/g5.jpg', alt: 'Playing cricket' },
-    { id: 'g6', imageUrl: '/images/gallery/g6.jpg', alt: 'Cultural event' },
+    { id: 'a1', imageUrl: '/images/achievements/a1.webp', alt: 'A student receiving a trophy on stage' },
+    { id: 'a2', imageUrl: '/images/achievements/a2.webp', alt: 'Sports team celebrating with the winners trophy' },
+    { id: 'a3', imageUrl: '/images/achievements/a3.webp', alt: 'Athletes celebrating a gold medal on the track' },
+    { id: 'a4', imageUrl: '/images/achievements/a4.webp', alt: 'Dance team holding the cultural festival shield' },
+    { id: 'a5', imageUrl: '/images/achievements/a5.webp', alt: 'University rank holders in graduation gowns with certificates' },
+    { id: 'a6', imageUrl: '/images/achievements/a6.webp', alt: 'A student receiving the Best Project Award at an exhibition' },
   ],
 
   partners: {
-    title: 'Trusted by our affiliations and partners',
+    title: 'Trusted by Our Affiliations and Partners',
     items: [
       { id: 'p1', name: 'Affiliated University' },
       { id: 'p2', name: 'Industry Partner' },

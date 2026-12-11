@@ -1,6 +1,6 @@
 import axios from 'axios'
 
-// The website backend. Set VITE_API_URL in frontend/.env to change it.
+// The website backend, set by VITE_API_URL in frontend/.env.
 export const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL ?? 'http://localhost:5000/api',
+  baseURL: import.meta.env.VITE_API_URL,
 })

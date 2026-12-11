@@ -74,7 +74,7 @@ export const researchContent: ResearchContent = {
     certificates: [
       { id: 'recognition-commerce', title: 'Recognition as Research Centre - Commerce', issuedBy: 'Your University', year: '2010', url: '/files/research/certificates/recognition-commerce.pdf' },
       { id: 'recognition-mathematics', title: 'Recognition as Research Centre - Mathematics', issuedBy: 'Your University', year: '2012', url: '/files/research/certificates/recognition-mathematics.pdf' },
-      { id: 'ethics-committee', title: 'Institutional Ethics Committee registration', issuedBy: 'Your University', year: '2021', url: '/files/research/certificates/ethics-committee.pdf' },
+      { id: 'ethics-committee', title: 'Institutional Ethics Committee Registration', issuedBy: 'Your University', year: '2021', url: '/files/research/certificates/ethics-committee.pdf' },
     ],
   },
 }

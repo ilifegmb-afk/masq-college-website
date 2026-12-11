@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
+import type { PointerEvent } from 'react'
 import { createPortal } from 'react-dom'
 import { AnimatePresence, motion } from 'motion/react'
 import type { Transition } from 'motion/react'
@@ -25,7 +26,11 @@ const easeMenu = [0.625, 0.05, 0, 1] as const
 const MAX_WIDTH = 1400
 const EDGE = 32
 /** Space between the menu bar and the panel. */
-const PANEL_GAP = 8
+const PANEL_GAP = 0
+/** How long the mouse rests on the button before the panel opens, so just passing over it does nothing. */
+const OPEN_DELAY = 120
+/** How long the mouse may be off both the button and the panel before it closes: time to cross the gap. */
+const CLOSE_DELAY = 250
 
 interface Geometry {
   top: number
@@ -63,11 +68,16 @@ interface AcademicsMenuProps {
   className: string
 }
 
-/** The "Academics" entry of the menu bar: a button that opens the Academics panel. */
+/**
+ * The "Academics" entry of the menu bar: hovering it opens the Academics panel, and moving the mouse away closes it.
+ * Keyboard and touch open it with a press. Only a press moves focus into the panel.
+ */
 export function AcademicsMenu({ label, content, className }: AcademicsMenuProps) {
   const [geometry, setGeometry] = useState<Geometry | null>(null)
   const buttonRef = useRef<HTMLButtonElement>(null)
   const panelId = useId()
+  const [byHover, setByHover] = useState(false)
+  const timer = useRef<number | undefined>(undefined)
   const open = geometry !== null
 
   // Load and decode the panel's images ahead of time (once), so opening it does not stall on them.
@@ -87,11 +97,36 @@ export function AcademicsMenu({ label, content, className }: AcademicsMenuProps)
     }
   }
 
-  const close = useCallback(() => setGeometry(null), [])
-  const closeAndRefocus = useCallback(() => {
+  const cancelTimer = useCallback(() => window.clearTimeout(timer.current), [])
+  useEffect(() => cancelTimer, [cancelTimer])
+
+  const close = useCallback(() => {
+    cancelTimer()
     setGeometry(null)
+  }, [cancelTimer])
+  const closeAndRefocus = useCallback(() => {
+    close()
     buttonRef.current?.focus()
-  }, [])
+  }, [close])
+
+  const openPanel = (hover: boolean) => {
+    cancelTimer()
+    if (!buttonRef.current) return
+    setByHover(hover)
+    setGeometry(measure(buttonRef.current))
+  }
+
+  // Mouse only: a touch also fires pointer enter / leave, and there the press does the opening and closing.
+  const handlePointerEnter = (event: PointerEvent) => {
+    if (event.pointerType !== 'mouse') return
+    cancelTimer()
+    if (!open) timer.current = window.setTimeout(() => openPanel(true), OPEN_DELAY)
+  }
+  const handlePointerLeave = (event: PointerEvent) => {
+    if (event.pointerType !== 'mouse') return
+    cancelTimer()
+    if (open) timer.current = window.setTimeout(close, CLOSE_DELAY)
+  }
 
   // While open: Esc closes it, and the page behind does not scroll at all (wheel, trackpad, keys, scrollbar drag).
   // The page is locked with overflow: hidden on <html>; `scrollbar-gutter: stable` (index.css) keeps the
@@ -121,9 +156,14 @@ export function AcademicsMenu({ label, content, className }: AcademicsMenuProps)
         type="button"
         aria-expanded={open}
         aria-controls={panelId}
-        onPointerEnter={preload}
+        onPointerEnter={(event) => {
+          preload()
+          handlePointerEnter(event)
+        }}
+        onPointerLeave={handlePointerLeave}
         onFocus={preload}
-        onClick={() => (open ? close() : buttonRef.current && setGeometry(measure(buttonRef.current)))}
+        // A press on a hover-opened panel keeps it open (and moves focus into it) rather than shutting it.
+        onClick={() => (open && !byHover ? close() : openPanel(false))}
         className={cn(className, open && 'text-primary')}
       >
         {open && (
@@ -143,7 +183,18 @@ export function AcademicsMenu({ label, content, className }: AcademicsMenuProps)
 
       {createPortal(
         <AnimatePresence>
-          {geometry && <Panel key="panel" id={panelId} content={content} geometry={geometry} onClose={closeAndRefocus} />}
+          {geometry && (
+            <Panel
+              key="panel"
+              id={panelId}
+              content={content}
+              geometry={geometry}
+              takeFocus={!byHover}
+              onClose={closeAndRefocus}
+              onPointerEnter={handlePointerEnter}
+              onPointerLeave={handlePointerLeave}
+            />
+          )}
         </AnimatePresence>,
         document.body,
       )}
@@ -155,20 +206,24 @@ interface PanelProps {
   id: string
   content: AcademicsPanelContent
   geometry: Geometry
+  takeFocus: boolean
   onClose: () => void
+  onPointerEnter: (event: PointerEvent) => void
+  onPointerLeave: (event: PointerEvent) => void
 }
 
-function Panel({ id, content, geometry, onClose }: PanelProps) {
+function Panel({ id, content, geometry, takeFocus, onClose, onPointerEnter, onPointerLeave }: PanelProps) {
   const reducedMotion = usePrefersReducedMotion()
   const panelRef = useRef<HTMLDivElement>(null)
   const { top, left, width, maxHeight, fromLeft, fromRight } = geometry
 
-  // Focus moves into the panel when it opens, so the keyboard carries on from there. It waits a frame, so the
+  // Focus moves into the panel when it is opened by a press, so the keyboard carries on from there. It waits a frame, so the
   // panel's first frame is drawn before the browser works out where focus lands.
   useEffect(() => {
+    if (!takeFocus) return
     const frame = requestAnimationFrame(() => panelRef.current?.focus({ preventScroll: true }))
     return () => cancelAnimationFrame(frame)
-  }, [])
+  }, [takeFocus])
 
   // The background starts as a thin strip as wide as the button, just under it, stretches to the full width, then
   // drops to the full height. Closing runs the same steps backwards, a little quicker.
@@ -218,6 +273,8 @@ function Panel({ id, content, geometry, onClose }: PanelProps) {
         role="dialog"
         aria-label={content.title}
         tabIndex={-1}
+        onPointerEnter={onPointerEnter}
+        onPointerLeave={onPointerLeave}
         style={{ top, left, width, maxHeight }}
         initial={reducedMotion ? { opacity: 0 } : false}
         animate={reducedMotion ? { opacity: 1 } : undefined}
@@ -234,7 +291,7 @@ function Panel({ id, content, geometry, onClose }: PanelProps) {
           initial={reducedMotion ? false : { transform: shut }}
           animate={reducedMotion ? undefined : { transform: [shut, strip, full], transition: grow }}
           exit={reducedMotion ? undefined : { transform: [full, strip, shut], transition: shrink }}
-          className="absolute inset-0 overflow-hidden rounded-[14px] bg-white shadow-2xl shadow-heading/25 will-change-transform"
+          className="absolute inset-0 overflow-hidden rounded-b-[14px] bg-white shadow-2xl shadow-heading/25 will-change-transform"
         >
           <span className="absolute inset-0 bg-linear-to-br from-[#fafbff] via-white to-[#fdfbff]" />
           <span className="absolute inset-0 bg-radial-[at_0%_0%] from-primary/6 via-primary/2 via-35% to-transparent to-60%" />
@@ -256,7 +313,7 @@ function Panel({ id, content, geometry, onClose }: PanelProps) {
         </motion.div>
 
         {/* Only this part scrolls when the panel is taller than the window; the quick links below stay in place. */}
-        <div className="relative min-h-0 overflow-y-auto overscroll-contain rounded-t-[14px] p-5 pr-14 scrollbar-slim sm:p-6 sm:pr-16 lg:p-8 lg:pr-16">
+        <div className="relative min-h-0 overflow-y-auto overscroll-contain p-5 pr-14 scrollbar-slim sm:p-6 sm:pr-16 lg:p-8 lg:pr-16">
           <div className="grid gap-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-10">
             <motion.section {...block(1)} aria-label={content.departmentsLabel}>
               <Departments content={content} onNavigate={onClose} />

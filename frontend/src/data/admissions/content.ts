@@ -8,7 +8,7 @@ export const admissionsContent: AdmissionsContent = {
     actions: [{ label: 'Apply Online', href: applicationUrl }],
     blocks: [
       {
-        title: 'How to apply',
+        title: 'How to Apply',
         steps: [
           'Read the prospectus and choose the course you want to join.',
           'Fill in the online application form and upload your photo and mark sheets.',
@@ -19,7 +19,7 @@ export const admissionsContent: AdmissionsContent = {
         ],
       },
       {
-        title: 'Admission timeline',
+        title: 'Admission Timeline',
         points: [
           'Applications open: first week of May',
           'Last date for UG applications: 31 May',
@@ -29,7 +29,7 @@ export const admissionsContent: AdmissionsContent = {
         ],
       },
       {
-        title: 'Need help?',
+        title: 'Need Help?',
         paragraphs: [
           'The admission help desk in the Administrative Block is open from 9:30 am to 4:30 pm on all working days. You can also call or email the admission office; the contact details are at the bottom of this page.',
         ],
@@ -66,7 +66,7 @@ export const admissionsContent: AdmissionsContent = {
         ],
       },
       {
-        title: 'Doctoral (Ph.D.)',
+        title: 'Research',
         points: [
           "A master's degree with at least 55% marks (50% for reserved categories).",
           'A pass in the university entrance test, or UGC NET / CSIR NET / SET.',
@@ -85,7 +85,7 @@ export const admissionsContent: AdmissionsContent = {
         paragraphs: ['Fees are different for Aided and Self-Finance courses. All amounts are per year.'],
       },
       {
-        title: 'Please note',
+        title: 'Please Note',
         points: [
           'Fees can be paid online or at the college office, in two instalments.',
           'Hostel and transport fees are separate.',
@@ -99,7 +99,7 @@ export const admissionsContent: AdmissionsContent = {
   instructions: {
     blocks: [
       {
-        title: 'Documents to bring for admission',
+        title: 'Documents to Bring for Admission',
         points: [
           'Transfer Certificate (original)',
           'SSLC (10th) and Higher Secondary (10+2) mark sheets',
@@ -110,7 +110,7 @@ export const admissionsContent: AdmissionsContent = {
         ],
       },
       {
-        title: 'General rules',
+        title: 'General Rules',
         points: [
           'Applicants must attend counselling in person with a parent or guardian.',
           'Incomplete applications will not be considered.',

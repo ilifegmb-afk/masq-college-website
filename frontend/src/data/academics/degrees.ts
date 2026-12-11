@@ -4,5 +4,5 @@ import type { Degree } from '@/types/academics'
 export const degrees: Degree[] = [
   { id: 'ug', code: 'UG', name: 'Undergraduate' },
   { id: 'pg', code: 'PG', name: 'Postgraduate' },
-  { id: 'phd', code: 'Ph.D.', name: 'Doctoral' },
+  { id: 'phd', code: 'Research', name: 'Doctoral' },
 ]

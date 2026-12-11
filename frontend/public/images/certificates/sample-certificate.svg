@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <!-- A generic sample certificate preview (placeholder until the real scans are uploaded). No real names or seals. -->
+  <rect width="800" height="600" fill="#fffdf7"/>
+  <rect x="18" y="18" width="764" height="564" fill="none" stroke="#2b429c" stroke-width="10"/>
+  <rect x="38" y="38" width="724" height="524" fill="none" stroke="#c8a24a" stroke-width="2"/>
+  <rect x="46" y="46" width="708" height="508" fill="none" stroke="#c8a24a" stroke-width="1"/>
+
+  <!-- Corner ornaments -->
+  <g fill="#c8a24a">
+    <path d="M46 46h46l-46 46z"/>
+    <path d="M754 46h-46l46 46z"/>
+    <path d="M46 554h46l-46-46z"/>
+    <path d="M754 554h-46l46-46z"/>
+  </g>
+
+  <text x="400" y="150" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="54" letter-spacing="10" fill="#14286b">CERTIFICATE</text>
+  <text x="400" y="190" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="20" letter-spacing="6" fill="#c8a24a">OF ACCREDITATION</text>
+  <line x1="300" y1="212" x2="500" y2="212" stroke="#c8a24a" stroke-width="2"/>
+
+  <!-- Placeholder lines standing in for the certificate's wording -->
+  <g fill="#d9dce6">
+    <rect x="190" y="250" width="420" height="10" rx="5"/>
+    <rect x="240" y="276" width="320" height="10" rx="5"/>
+    <rect x="150" y="318" width="500" height="18" rx="9" fill="#b9c0d8"/>
+    <rect x="220" y="356" width="360" height="10" rx="5"/>
+    <rect x="270" y="382" width="260" height="10" rx="5"/>
+  </g>
+
+  <!-- Signature lines -->
+  <g stroke="#14286b" stroke-width="1.5">
+    <line x1="120" y1="490" x2="280" y2="490"/>
+    <line x1="520" y1="490" x2="680" y2="490"/>
+  </g>
+  <g fill="#d9dce6">
+    <rect x="150" y="504" width="100" height="8" rx="4"/>
+    <rect x="550" y="504" width="100" height="8" rx="4"/>
+  </g>
+
+  <!-- A plain gold rosette with ribbons -->
+  <g transform="translate(400 478)">
+    <path d="M-22 18l-14 52 18-10 10 18 12-52z" fill="#2b429c"/>
+    <path d="M22 18l14 52-18-10-10 18-12-52z" fill="#2b429c"/>
+    <circle r="44" fill="#c8a24a"/>
+    <circle r="36" fill="none" stroke="#fffdf7" stroke-width="2" stroke-dasharray="3 4"/>
+    <path d="M0-18l5.3 10.8 11.9 1.7-8.6 8.4 2 11.8L0 9.1l-10.6 5.6 2-11.8-8.6-8.4 11.9-1.7z" fill="#fffdf7"/>
+  </g>
+</svg>

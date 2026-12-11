@@ -40,6 +40,17 @@ export interface NoticeCategory {
   items: Notice[]
 }
 
+/** Something on the college calendar for one day or a run of days, e.g. a CIA test. */
+export interface DaySchedule {
+  id: string
+  /** Kept short, e.g. "Autonomous Exam" */
+  title: string
+  /** ISO date, e.g. 2026-11-23 */
+  startDate: string
+  /** ISO date; the same as startDate for a single day */
+  endDate: string
+}
+
 export interface NoticesContent {
   /** Text of the badge on new notices. */
   newLabel: string
@@ -51,6 +62,23 @@ export interface NoticesContent {
   noMatchLabel: string
   /** Name of the tab that lists the matches from every category while searching, e.g. "All". */
   allLabel: string
+  /** Text of the link at the bottom left of the noticeboard, e.g. "See more". */
+  seeMoreLabel: string
+  /** Shown at the bottom right: today's date, weekday, day order and what is on today. */
+  today: {
+    /** Counts the working days (Monday to Saturday) from a first day, so each can be shown as its day order. */
+    dayOrder: {
+      /** Word after the ordinal, e.g. "day" for "1st day". */
+      label: string
+      /** ISO date of day order 1 */
+      startDate: string
+      /** Days in one round, e.g. 6: after the 6th day comes the 1st again. */
+      cycle: number
+    }
+    /** Shown when nothing is on today. */
+    emptyLabel: string
+    schedules: DaySchedule[]
+  }
   announcements: {
     title: string
     /** Optional "view all" link shown under the list. */
@@ -173,8 +201,14 @@ export interface EventItem {
   documentUrl?: string
   /** Who can take part, one point each, e.g. "Open to all UG students", shown under Eligibility on its page. */
   eligibility?: string[]
+  /** What the event offers, one bullet each, shown under Highlights on its page. */
+  highlights?: string[]
   /** Photos from the event, shown in the gallery on its page (GET /api/events/:id). */
   gallery?: string[]
+  /** Being streamed right now: listed under the Live filter on the home page. */
+  isLive?: boolean
+  /** A recording or stream of the event: listed under the Video filter on the home page. */
+  videoUrl?: string
 }
 
 /* Testimonials */
@@ -237,10 +271,14 @@ export interface HomeContent {
   programs: ListSection<Program>
   news: ListSection<Post>
   events: ListSection<EventItem>
+  /** Heading above the testimonials. */
+  testimonialsIntro: SectionIntro
   testimonials: Testimonial[]
   /** Where the "+N more" faces under the testimonials lead, e.g. the alumni page. */
   testimonialsLink: LinkItem
   recruiters: RecruitersContent
+  /** Heading above the gallery. */
+  galleryIntro: SectionIntro
   gallery: GalleryImage[]
   partners: PartnersContent
 }

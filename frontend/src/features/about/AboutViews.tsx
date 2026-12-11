@@ -1,4 +1,4 @@
-import { LeaderCard, LeaderMessage } from '@/components/cards'
+import { FeaturedLeaderCard, LeaderCard } from '@/components/cards'
 import { ContentPanel } from '@/components/ui'
 import type { AboutDetail } from '@/types/about'
 import { FacultyDirectory } from './FacultyDirectory'
@@ -18,16 +18,18 @@ export function VisionMissionView({ about }: ViewProps) {
 }
 
 export function LeadershipView({ about }: ViewProps) {
-  // Leaders with a message (e.g. the Principal) are shown first, in full; the rest as cards.
-  const withMessage = about.leaders.filter((leader) => leader.message)
-  const others = about.leaders.filter((leader) => !leader.message)
+  // The top leaders on large special cards, in list order; the other officers as normal cards.
+  const featured = about.leaders.filter((leader) => leader.featured)
+  const others = about.leaders.filter((leader) => !leader.featured)
 
   return (
     <ContentPanel title="Leadership" description="The management and officers of the college." content={about.content.leadership}>
       <div className="space-y-8">
-        {withMessage.map((leader) => (
-          <LeaderMessage key={leader.id} leader={leader} />
-        ))}
+        <div className="space-y-5">
+          {featured.map((leader) => (
+            <FeaturedLeaderCard key={leader.id} leader={leader} />
+          ))}
+        </div>
         <ul className="grid gap-5 md:grid-cols-2">
           {others.map((leader) => (
             <li key={leader.id}>

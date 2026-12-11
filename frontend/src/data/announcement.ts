@@ -9,7 +9,7 @@ export const announcement: AnnouncementPopupContent = {
     {
       id: 'admissions-2026-27',
       tag: 'Admissions',
-      title: 'Admissions open for 2026-27',
+      title: 'Admissions Open for 2026-27',
       message: 'Applications for undergraduate and postgraduate courses are now open. Apply online before 31 December.',
       imageUrl: '/images/hero/admissions.webp',
       action: { label: 'Apply Online', href: applicationUrl },
@@ -25,7 +25,7 @@ export const announcement: AnnouncementPopupContent = {
     {
       id: 'semester-exams',
       tag: 'Examination',
-      title: 'Semester exam timetable published',
+      title: 'Semester Exam Timetable Published',
       message: 'The semester end examinations begin on 1 December. Download your hall ticket from the student portal.',
       imageUrl: '/images/examination/exam-hall.jpg',
       action: { label: 'View timetable', href: '/examination' },
@@ -33,7 +33,7 @@ export const announcement: AnnouncementPopupContent = {
     {
       id: 'placement-drive',
       tag: 'Placement',
-      title: 'Campus placement drive on 12 December',
+      title: 'Campus Placement Drive on 12 December',
       message: 'Leading IT, banking and manufacturing companies are hiring final-year students. Register with the placement cell.',
       imageUrl: '/images/placement/interview.jpg',
       action: { label: 'Placement details', href: '/placement/drives' },

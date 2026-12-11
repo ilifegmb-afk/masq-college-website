@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { PointerEvent } from 'react'
+import { FiPlay } from 'react-icons/fi'
 import { AnimatePresence } from 'motion/react'
 import { AppLink } from '@/components/ui'
 import { useFormatters } from '@/hooks'
@@ -14,13 +15,15 @@ interface EventCardProps {
   event: EventItem
   /** Leaves the card out of the keyboard's Tab order, e.g. for the repeated copies in the events marquee. */
   skipFocus?: boolean
-  /** A taller card (e.g. on the Events page): a deeper photo and room for three lines of description. */
+  /** A roomier card (e.g. on the Events page): a bigger title and a little more space around the text. */
   tall?: boolean
+  /** A small card (e.g. in a department's Activities tab): a wide, short photo, a smaller title and no description. */
+  compact?: boolean
   className?: string
 }
 
 /**
- * An upcoming event as a wide card: the photo filling a framed window, with a countdown at its top right and a
+ * An upcoming event as a card: the photo filling a framed window, with a countdown at its top right and a
  * small tear-off calendar with the date at its bottom right; then, from the card's left edge, the title, description
  * and tags as coloured chips.
  * Pointing at it with the mouse opens a preview beside it with the details half a second later (see EventPreview).
@@ -28,7 +31,7 @@ interface EventCardProps {
  * The card itself does not move: lifting it would move it out from under a pointer near its edge, which would close
  * and reopen the preview over and over.
  */
-export function EventCard({ event, skipFocus = false, tall = false, className }: EventCardProps) {
+export function EventCard({ event, skipFocus = false, tall = false, compact = false, className }: EventCardProps) {
   const { dateParts } = useFormatters()
   const { day, month } = dateParts(event.date)
   const soon = countdown(daysUntil(event.date))
@@ -81,7 +84,7 @@ export function EventCard({ event, skipFocus = false, tall = false, className }:
         />
 
         <div className="flex flex-1 flex-col rounded-[10.5px] bg-white p-2">
-          <div className={cn('relative overflow-hidden rounded-lg bg-surface', tall ? 'aspect-4/3' : 'aspect-video')}>
+          <div className={cn('relative overflow-hidden rounded-lg bg-surface', compact ? 'aspect-video' : 'aspect-4/3')}>
             <img
               src={event.imageUrl}
               alt=""
@@ -95,7 +98,15 @@ export function EventCard({ event, skipFocus = false, tall = false, className }:
               className="absolute inset-y-0 -left-1/2 w-1/3 -skew-x-12 bg-linear-to-r from-transparent via-white/35 to-transparent group-hover:left-[130%] group-hover:transition-[left] group-hover:duration-1000 motion-reduce:hidden"
             />
             {opensDocument && <span className="sr-only">View brochure (PDF)</span>}
-            {soon ? (
+            {event.isLive ? (
+              <span className="absolute right-3 top-3 flex items-center gap-1.5 rounded-md bg-red-600 px-2.5 py-1 text-[0.7rem] font-bold tracking-wider text-white uppercase shadow-md">
+                <span aria-hidden className="relative flex h-2 w-2">
+                  <span className="absolute inset-0 animate-ping rounded-full bg-white/80 motion-reduce:animate-none" />
+                  <span className="relative h-2 w-2 rounded-full bg-white" />
+                </span>
+                Live
+              </span>
+            ) : soon ? (
               <span className="absolute right-3 top-3 flex items-center gap-1.5 rounded-md bg-white px-2.5 py-1 text-[0.7rem] font-semibold text-heading shadow-md">
                 <span aria-hidden className="relative flex h-2 w-2">
                   <span className="absolute inset-0 animate-ping rounded-full bg-primary/60 motion-reduce:animate-none" />
@@ -107,6 +118,12 @@ export function EventCard({ event, skipFocus = false, tall = false, className }:
               // A past event (the Events page lists those too).
               <span className="absolute right-3 top-3 rounded-md bg-white/90 px-2.5 py-1 text-[0.7rem] font-semibold text-body shadow-md">
                 Completed
+              </span>
+            )}
+            {event.videoUrl && (
+              <span className="absolute left-3 top-3 flex items-center gap-1.5 rounded-md bg-black/50 px-2.5 py-1 text-[0.7rem] font-semibold text-white backdrop-blur-sm">
+                <FiPlay aria-hidden className="text-xs" />
+                Video
               </span>
             )}
             {/* The tear-off calendar on the photo's lower right: the month on a gradient strip with two binder rings, the day below. */}
@@ -123,25 +140,26 @@ export function EventCard({ event, skipFocus = false, tall = false, className }:
             </time>
           </div>
 
-          <div className={cn('flex flex-1 flex-col px-2 pb-2', tall ? 'pt-4' : 'pt-3')}>
+          <div className={cn('flex flex-1 flex-col px-2 pb-2', tall ? 'pt-4' : compact ? 'pt-2.5' : 'pt-3')}>
             <div className="min-w-0">
               <h3
                 className={cn(
                   'font-semibold leading-snug wrap-break-word transition-colors group-hover:text-primary',
-                  tall ? 'text-base' : 'text-[0.8rem] sm:text-sm',
+                  tall ? 'text-xl' : compact ? 'line-clamp-2 text-sm' : 'text-base sm:text-lg',
                 )}
               >
                 {event.title}
               </h3>
-              {event.description && (
-                <p className={cn('text-xs leading-relaxed text-body', tall ? 'mt-1.5 line-clamp-3' : 'mt-1 line-clamp-2')}>
-                  {event.description}
-                </p>
+              {event.description && !compact && (
+                <div className={cn('border-t border-line', tall ? 'mt-3 pt-3' : 'mt-2.5 pt-2.5')}>
+                  {/* The clamp is on its own element: with the padding above, a cut-off fourth line would show through. */}
+                  <p className="line-clamp-3 text-sm leading-relaxed text-body">{event.description}</p>
+                </div>
               )}
               {/* The tags as chips in different colours. The place and time are in the hover preview. */}
               {!!event.tags?.length && (
-                <ul className={cn('flex flex-wrap gap-1.5 text-[0.68rem] font-semibold', tall ? 'mt-3' : 'mt-2')}>
-                  {event.tags.slice(0, 3).map((tag) => (
+                <ul className={cn('flex flex-wrap gap-1.5 border-t border-line text-[0.68rem] font-semibold', tall ? 'mt-3 pt-3' : 'mt-2.5 pt-2.5')}>
+                  {event.tags.slice(0, compact ? 2 : 3).map((tag) => (
                     <li key={tag} className={cn('max-w-full truncate rounded-sm px-2.5 py-0.5 ring-1 ring-inset', chipColour(tag))}>
                       {tag}
                     </li>

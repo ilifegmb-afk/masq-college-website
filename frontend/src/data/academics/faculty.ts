@@ -28,9 +28,9 @@ export const faculty: Faculty[] = withSamplePhoto([
     subjects: ['Financial Accounting', 'Corporate Accounting', 'Auditing', 'Accounting Standards'],
     researchInterests: ['Corporate financial reporting', 'Accounting standards (Ind AS)', 'Financial inclusion'],
     publications: [
-      { title: 'Adoption of Ind AS by mid-sized listed companies in Tamil Nadu', venue: 'Indian Journal of Accounting', year: 2023 },
-      { title: 'Financial literacy among women self-help group members', venue: 'Journal of Commerce and Management Thought', year: 2021 },
-      { title: 'Quality of disclosures in annual reports of cooperative banks', venue: 'Indian Journal of Finance', year: 2018 },
+      { title: 'Adoption of Ind AS by Mid-Sized Listed Companies in Tamil Nadu', venue: 'Indian Journal of Accounting', year: 2023 },
+      { title: 'Financial Literacy Among Women Self-Help Group Members', venue: 'Journal of Commerce and Management Thought', year: 2021 },
+      { title: 'Quality of Disclosures in Annual Reports of Cooperative Banks', venue: 'Indian Journal of Finance', year: 2018 },
     ],
     achievements: [
       'Guided 8 Ph.D. scholars to the award of their degrees',
@@ -104,8 +104,8 @@ export const faculty: Faculty[] = withSamplePhoto([
     subjects: ['Data Structures', 'Database Management Systems', 'Data Mining', 'Python Programming'],
     researchInterests: ['Data mining', 'Educational data analytics', 'Recommender systems'],
     publications: [
-      { title: 'Predicting first-year student dropout with ensemble classifiers', venue: 'International Journal of Computer Applications', year: 2022 },
-      { title: 'Association rule mining for course recommendation', venue: 'Journal of Emerging Technologies', year: 2019 },
+      { title: 'Predicting First-Year Student Dropout with Ensemble Classifiers', venue: 'International Journal of Computer Applications', year: 2022 },
+      { title: 'Association Rule Mining for Course Recommendation', venue: 'Journal of Emerging Technologies', year: 2019 },
     ],
     achievements: ['NPTEL Discipline Star, 2021', 'Coordinator, college coding club since 2016'],
   },
@@ -185,7 +185,7 @@ export const faculty: Faculty[] = withSamplePhoto([
     subjects: ['Human Resource Management', 'Organisational Behaviour', 'Business Communication'],
     researchInterests: ['Employee engagement', 'Work-life balance', 'Training and development'],
     publications: [
-      { title: 'Work-life balance of women employees in private banks', venue: 'Journal of Management Research', year: 2020 },
+      { title: 'Work-Life Balance of Women Employees in Private Banks', venue: 'Journal of Management Research', year: 2020 },
     ],
     achievements: ['Organiser, annual Management Meet since 2012'],
   },

@@ -1,7 +1,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { motion, useInView, useMotionValue, useScroll, useTransform } from 'motion/react'
 import type { MotionValue } from 'motion/react'
-import { FiArrowRight, FiMaximize2 } from 'react-icons/fi'
+import { FiArrowRight, FiArrowUp, FiMaximize2 } from 'react-icons/fi'
 import { BlurFade, Container, Lightbox } from '@/components/ui'
 import { usePrefersReducedMotion } from '@/hooks'
 import { cn, easeSmooth } from '@/lib'
@@ -108,7 +108,17 @@ export function EventGallery({ photos }: { photos: Photo[] }) {
                   Event Gallery
                 </h2>
               </div>
-              <div className="flex w-full max-w-xs items-center gap-4 text-sm font-medium sm:w-auto">
+              <div className="flex w-full max-w-xs flex-col items-start gap-3 text-sm font-medium sm:w-auto sm:items-end">
+                {/* Above the scroll hint: jumps straight back to the top of the page. */}
+                <button
+                  type="button"
+                  onClick={() => window.scrollTo({ top: 0 })}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-3.5 py-1.5 text-xs font-semibold text-heading transition-colors hover:border-primary hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                >
+                  <FiArrowUp aria-hidden />
+                  Skip to top
+                </button>
+                <div className="flex items-center gap-4">
                 <span className="flex shrink-0 items-center gap-1.5">
                   {photos.length} photos
                   <span aria-hidden className="text-body/40">
@@ -125,6 +135,7 @@ export function EventGallery({ photos }: { photos: Photo[] }) {
                     />
                   </span>
                 )}
+                </div>
               </div>
             </div>
           </BlurFade>

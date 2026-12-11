@@ -36,7 +36,7 @@ export function VisionPanel({ content }: { content: VisionContent }) {
               aria-controls={`${baseId}-panel`}
               onClick={() => setActiveId(tab.id)}
               className={cn(
-                'relative -mb-px pb-4 text-3xl font-bold tracking-tight transition-colors sm:text-4xl',
+                'relative -mb-px pb-4 text-2xl font-bold tracking-tight transition-colors sm:text-3xl',
                 selected ? 'text-heading' : 'text-body/40 hover:text-body',
               )}
             >
@@ -68,7 +68,7 @@ export function VisionPanel({ content }: { content: VisionContent }) {
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4, ease: easeSmooth }}
-          className="border-l-4 border-primary pl-5 text-xl leading-relaxed font-medium text-heading"
+          className="border-l-4 border-primary pl-5 text-lg leading-relaxed font-medium text-heading"
         >
           {active.summary}
         </motion.p>

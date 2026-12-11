@@ -23,7 +23,7 @@ export const examinationContent: ExaminationContent = {
     notices: [
       {
         id: 'hall-ticket-nov-2026',
-        title: 'Hall tickets for the November 2026 semester examinations are now available',
+        title: 'Hall Tickets for the November 2026 Semester Examinations are Now Available',
         date: '2026-11-14',
         href: `${portalUrl}/hall-ticket`,
         isNew: true,
@@ -32,7 +32,7 @@ export const examinationContent: ExaminationContent = {
     actions: [{ label: 'Download Hall Ticket', href: `${portalUrl}/hall-ticket` }],
     blocks: [
       {
-        title: 'How to get your hall ticket',
+        title: 'How to Get Your Hall Ticket',
         steps: [
           'Log in to the Student Portal with your register number and date of birth.',
           'Open "Hall Ticket" and check your name, photo and list of papers.',
@@ -41,7 +41,7 @@ export const examinationContent: ExaminationContent = {
         ],
       },
       {
-        title: 'You will not get a hall ticket if',
+        title: 'You Will Not Get a Hall Ticket If',
         points: [
           'your attendance is below 75% (unless condoned as per the rules)',
           'you have not paid the examination fee',
@@ -49,7 +49,7 @@ export const examinationContent: ExaminationContent = {
         ],
       },
       {
-        title: 'Rules in the examination hall',
+        title: 'Rules in the Examination Hall',
         points: [
           'Reach the hall 15 minutes before the exam begins.',
           'Bring your hall ticket and college ID card to every exam.',
@@ -69,7 +69,7 @@ export const examinationContent: ExaminationContent = {
         ],
       },
       {
-        title: 'Grading system',
+        title: 'Grading System',
         points: [
           'O (Outstanding): 90 to 100 marks',
           'A+ (Excellent): 80 to 89',
@@ -87,7 +87,7 @@ export const examinationContent: ExaminationContent = {
     notices: [
       {
         id: 'revaluation-nov-2026',
-        title: 'Revaluation for the November 2026 examinations: apply within 10 days of the results',
+        title: 'Revaluation for the November 2026 Examinations: Apply Within 10 Days of the Results',
         date: '2026-11-10',
         href: `${portalUrl}/revaluation`,
         isNew: true,
@@ -97,7 +97,7 @@ export const examinationContent: ExaminationContent = {
       },
       {
         id: 'revaluation-results-apr-2026',
-        title: 'Revaluation results for the April 2026 examinations are published',
+        title: 'Revaluation Results for the April 2026 Examinations are Published',
         date: '2026-06-25',
         href: '/files/examination/results/revaluation-apr-2026.pdf',
       },
@@ -110,7 +110,7 @@ export const examinationContent: ExaminationContent = {
         ],
       },
       {
-        title: 'How to apply',
+        title: 'How to Apply',
         steps: [
           'Apply on the Student Portal, or collect the application form from the examination office.',
           'Pay the fee online or at the college office.',
@@ -119,11 +119,11 @@ export const examinationContent: ExaminationContent = {
         ],
       },
       {
-        title: 'Fees (per paper)',
+        title: 'Fees (per Paper)',
         points: ['Photocopy of answer script: ₹300', 'Retotalling: ₹100', 'Revaluation: ₹500'],
       },
       {
-        title: 'Please note',
+        title: 'Please Note',
         points: [
           'Marks may go up or down after revaluation; the revised marks are final.',
           'Practical, project and internal assessment marks cannot be revalued.',

@@ -36,6 +36,13 @@ export function matchesNotice(notice: Notice, filters: EventFilters, term: strin
   )
 }
 
+/** An announcement's link to another page (e.g. a news story). Its own page is this one (/announcements/:id), so that does not count. */
+export const linkOfNotice = (notice: Notice) =>
+  notice.href && !notice.href.startsWith('/announcements') ? notice.href : undefined
+
+/** Whether a link leaves the site, and so opens in a new tab. */
+export const isExternalLink = (href: string) => /^https?:/.test(href)
+
 export function sortNotices(notices: Notice[], order: AnnouncementSortOrder) {
   const newestFirst = [...notices].sort((a, b) => b.date.localeCompare(a.date))
   return order === 'newest' ? newestFirst : newestFirst.reverse()

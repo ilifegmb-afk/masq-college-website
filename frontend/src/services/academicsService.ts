@@ -18,9 +18,18 @@ export async function getDepartment(slug: string): Promise<DepartmentDetail | nu
   const department = departments.find((item) => item.slug === slug)
   if (!department) return null
 
+  const teachers = faculty.filter((member) => member.departmentId === department.id)
+
   return {
     ...department,
-    faculty: faculty.filter((member) => member.departmentId === department.id),
+    // Mock only: a sample subject and author for e-content that has none; the
+    // backend will send the real ones.
+    eLearning: department.eLearning.map((resource, index) => ({
+      ...resource,
+      subject: resource.subject ?? department.name,
+      author: resource.author ?? teachers[index % teachers.length]?.name ?? `${department.name} faculty`,
+    })),
+    faculty: teachers,
     courses: coursesOf(department.id),
   }
 }

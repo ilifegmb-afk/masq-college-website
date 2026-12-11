@@ -1,4 +1,6 @@
+import { useState } from 'react'
 import { useParams, useSearchParams } from 'react-router'
+import { FiSearch, FiX } from 'react-icons/fi'
 import { AnimatePresence, motion } from 'motion/react'
 import { BlurFade, PageHeader, Section } from '@/components/ui'
 import { useSite } from '@/context/site-context'
@@ -25,12 +27,24 @@ export function ProgrammesPage() {
   const degree = degreeId ? degrees.find((item) => item.id === degreeId) : degrees[0]
   const category = departmentCategories.find((item) => item.id === searchParams.get('category'))
 
+  const [query, setQuery] = useState('')
   const { data, error, loading } = useCoursesByDegree(degree?.id ?? 'ug')
   useDocumentTitle(degree ? `${degree.name} Programmes | ${institute.name}` : undefined)
 
   if (!degree) return <NotFoundPage />
 
-  const departments = (data ?? []).filter((item) => !category || item.department.category === category.id)
+  // The search matches a course's name, programme or code, or its department's name; empty departments are dropped.
+  const needle = query.trim().toLowerCase()
+  const departments = (data ?? [])
+    .filter((item) => !category || item.department.category === category.id)
+    .map((item) => {
+      if (!needle || item.department.name.toLowerCase().includes(needle)) return item
+      const courses = item.courses.filter((course) =>
+        [course.name, course.programme.name, course.programme.code].some((text) => text.toLowerCase().includes(needle)),
+      )
+      return { ...item, courses }
+    })
+    .filter((item) => item.courses.length > 0)
   const courseCount = departments.reduce((total, item) => total + item.courses.length, 0)
   const categoryName = (id: string) => departmentCategories.find((item) => item.id === id)?.name
 
@@ -71,6 +85,28 @@ export function ProgrammesPage() {
             </p>
             <CategorySwitch options={categoryOptions} />
           </div>
+
+          <div className="relative mt-5">
+            <FiSearch aria-hidden className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-body" />
+            <input
+              type="search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Search a course or department, e.g. Commerce, B.Sc."
+              aria-label="Search courses"
+              className="w-full rounded-full border border-line bg-white py-3 pl-11 pr-11 text-sm text-heading outline-none transition-shadow placeholder:text-body/60 focus:border-primary focus:shadow-[0_0_0_4px_rgb(47_87_239/0.12)] [&::-webkit-search-cancel-button]:hidden"
+            />
+            {query && (
+              <button
+                type="button"
+                onClick={() => setQuery('')}
+                aria-label="Clear search"
+                className="absolute right-3 top-1/2 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-full text-body hover:bg-surface hover:text-heading"
+              >
+                <FiX aria-hidden />
+              </button>
+            )}
+          </div>
         </BlurFade>
 
         <div className="mt-12">
@@ -81,13 +117,13 @@ export function ProgrammesPage() {
           <AnimatePresence mode="wait" initial={false}>
             {data && (
               <motion.div
-                key={`${degree.id}-${category?.id ?? 'all'}`}
+                key={`${degree.id}-${category?.id ?? 'all'}-${needle ? 'search' : 'all'}`}
                 initial={{ opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0, transition: { duration: 0.45, ease: easeSmooth } }}
                 exit={{ opacity: 0, y: -8, transition: { duration: 0.2 } }}
               >
                 {departments.length === 0 ? (
-                  <p className="border-y border-line py-12 text-center">No departments match this selection.</p>
+                  <p className="border-y border-line py-12 text-center">{query ? `No courses match “${query}”.` : 'No departments match this selection.'}</p>
                 ) : (
                   <div className="grid gap-10 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-14">
                     <aside className="hidden lg:block">
@@ -96,7 +132,7 @@ export function ProgrammesPage() {
                       </div>
                     </aside>
 
-                    <div className="space-y-16">
+                    <div className="space-y-8">
                       {departments.map((item, index) => (
                         <BlurFade key={item.department.id} delay={index < 2 ? index * 0.08 : 0}>
                           <DepartmentProgrammes

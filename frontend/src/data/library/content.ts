@@ -17,7 +17,7 @@ export const libraryContent: LibraryContent = {
         ],
       },
       {
-        title: 'Library timings',
+        title: 'Library Timings',
         points: [
           'Monday to Friday: 8:30 am to 6:00 pm',
           'Saturday: 9:00 am to 1:00 pm',
@@ -26,7 +26,7 @@ export const libraryContent: LibraryContent = {
         ],
       },
       {
-        title: 'Membership and borrowing',
+        title: 'Membership and Borrowing',
         points: [
           'All students and staff are members; show your ID card to borrow books.',
           'UG students may borrow 2 books for 14 days.',
@@ -46,7 +46,7 @@ export const libraryContent: LibraryContent = {
         ],
       },
       {
-        title: 'Library rules',
+        title: 'Library Rules',
         points: [
           'Keep silence inside the library.',
           'Leave bags and personal books at the counter.',
@@ -87,7 +87,7 @@ export const libraryContent: LibraryContent = {
         ],
       },
       {
-        title: 'Access from home',
+        title: 'Access from Home',
         points: [
           'Collect your N-LIST user ID and password from the library counter.',
           'The login works from anywhere for the whole academic year.',

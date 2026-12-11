@@ -10,6 +10,7 @@ import { AboutPage } from '@/pages/AboutPage'
 import { AdmissionsPage } from '@/pages/AdmissionsPage'
 import { AlumniPage } from '@/pages/AlumniPage'
 import { AnnouncementsPage } from '@/pages/AnnouncementsPage'
+import { ContactPage } from '@/pages/ContactPage'
 import { DepartmentPage } from '@/pages/DepartmentPage'
 import { ExaminationPage } from '@/pages/ExaminationPage'
 import { FacultyProfilePage } from '@/pages/FacultyProfilePage'
@@ -23,6 +24,7 @@ import { PlacementPage } from '@/pages/PlacementPage'
 import { ProgrammesPage } from '@/pages/ProgrammesPage'
 import { ResearchPage } from '@/pages/ResearchPage'
 import { StudentCornerPage } from '@/pages/StudentCornerPage'
+import { VideosPage } from '@/pages/VideosPage'
 
 function App() {
   const { site, error } = useSiteContent()
@@ -65,7 +67,9 @@ function App() {
               <Route path="events" element={<EventsPage />} />
               <Route path="announcements/:id?" element={<AnnouncementsPage />} />
               <Route path="events/:id" element={<EventPage />} />
+              <Route path="videos/:id?" element={<VideosPage />} />
               <Route path="faculty/:id" element={<FacultyProfilePage />} />
+              <Route path="contact" element={<ContactPage />} />
               <Route path="*" element={<NotFoundPage />} />
             </Route>
           </Routes>

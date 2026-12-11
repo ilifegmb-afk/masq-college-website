@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { FiChevronDown, FiX } from 'react-icons/fi'
-import { BlurFade } from '@/components/ui'
+import { BlurFade, Pagination } from '@/components/ui'
 import { useSite } from '@/context/site-context'
 import { useFormatters, usePrefersReducedMotion } from '@/hooks'
 import { academicYearOf, easeSmooth } from '@/lib'
@@ -10,13 +10,14 @@ import type { FacetGroup, FacetOption } from '../events/EventFilterPanel'
 import { COLLEGE_WIDE, activeCount, countBy, noFilters, recentAcademicYears } from '../events/eventFilters'
 import type { EventFilters, FilterGroupKey } from '../events/eventFilters'
 import { AnnouncementFilterBar } from './AnnouncementFilterBar'
-import { AnnouncementRow } from './AnnouncementRow'
+import { AnnouncementCard } from './AnnouncementCard'
+import { AnnouncementModal } from './AnnouncementModal'
 import { announcementSortOrders, categoryOfNotice, departmentOfNotice, matchesNotice, sortNotices } from './announcementFilters'
 import type { AnnouncementSortOrder } from './announcementFilters'
 
 interface AnnouncementDirectoryProps {
   announcements: Notice[]
-  /** Text of the badge on new announcements. */
+  /** Text of the badge on new announcements, in the popup. */
   newLabel: string
   /** The announcement the address names (/announcements/:id): scrolled to and shaded for a moment. */
   focusId?: string
@@ -24,12 +25,15 @@ interface AnnouncementDirectoryProps {
 
 /** How long an announcement opened by its address stays shaded. */
 const HIGHLIGHT_MS = 3000
+/** Cards on one page: three rows of four. */
+const PAGE_SIZE = 12
 
 /**
  * Every announcement, newest first, under a filter bar across the page with the Events page's filters (see
  * AnnouncementFilterBar): search, academic year, department, category and date, each choice with its number of
  * announcements. Under the bar: the number shown, the sort order, and the choices in force as chips that remove
- * themselves when clicked. Then the announcements in full, one row each.
+ * themselves when clicked. Then the announcements as small cards, four to a row on wide screens, twelve to a page. A
+ * click on a card opens a popup with all its details (AnnouncementModal).
  */
 export function AnnouncementDirectory({ announcements, newLabel, focusId }: AnnouncementDirectoryProps) {
   const { date: formatDate } = useFormatters()
@@ -39,6 +43,8 @@ export function AnnouncementDirectory({ announcements, newLabel, focusId }: Anno
   const [filters, setFilters] = useState<EventFilters>(noFilters)
   const [order, setOrder] = useState<AnnouncementSortOrder>('newest')
   const [highlightDone, setHighlightDone] = useState<string>()
+  // The announcement in the popup. It stays here while the popup closes, so its closing animation has content.
+  const [preview, setPreview] = useState<{ notice: Notice; open: boolean }>()
   const highlightId = focusId !== highlightDone ? focusId : undefined
 
   // An announcement named in the address: scroll to it once the page is in place (after the page's own scroll to the
@@ -60,6 +66,20 @@ export function AnnouncementDirectory({ announcements, newLabel, focusId }: Anno
     announcements.filter((notice) => matchesNotice(notice, filters, term)),
     order,
   )
+
+  // The page of cards on show. A new search, filter or order goes back to the first page, or to the page with the
+  // announcement the address names.
+  const listKey = JSON.stringify([term, filters, order, focusId])
+  const [paging, setPaging] = useState({ key: '', page: 1 })
+  const listTop = useRef<HTMLDivElement>(null)
+  const focusIndex = focusId ? shown.findIndex((notice) => notice.id === focusId) : -1
+  const pageCount = Math.max(1, Math.ceil(shown.length / PAGE_SIZE))
+  const page = Math.min(paging.key === listKey ? paging.page : focusIndex >= 0 ? Math.floor(focusIndex / PAGE_SIZE) + 1 : 1, pageCount)
+  const onPage = shown.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
+  const goToPage = (next: number) => {
+    setPaging({ key: listKey, page: next })
+    listTop.current?.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' })
+  }
 
   // Each group's choices, counted against the other groups' choices.
   const others = (skip: FilterGroupKey) => announcements.filter((notice) => matchesNotice(notice, filters, term, skip))
@@ -139,7 +159,8 @@ export function AnnouncementDirectory({ announcements, newLabel, focusId }: Anno
         departments={departments}
       />
 
-      <div className="mt-6 flex flex-wrap items-center gap-3">
+      {/* scroll-mt-28: a new page scrolls back to here, clear of the sticky menu bar. */}
+      <div ref={listTop} className="mt-6 flex scroll-mt-28 flex-wrap items-center gap-3">
         <p aria-live="polite" className="text-sm">
           {filtered ? (
             <>
@@ -201,23 +222,40 @@ export function AnnouncementDirectory({ announcements, newLabel, focusId }: Anno
           </button>
         </div>
       ) : (
-        // relative: popLayout takes leaving rows out of the list and places them against it.
-        <ul className="relative mt-4 divide-y divide-line border-t border-line">
-          <AnimatePresence mode="popLayout" initial={false}>
-            {shown.map((notice) => (
-              <motion.li
-                key={notice.id}
-                layout="position"
-                exit={{ opacity: 0, transition: { duration: 0.15 } }}
-                transition={{ duration: 0.4, ease: easeSmooth }}
-              >
-                <BlurFade offset={12}>
-                  <AnnouncementRow notice={notice} newLabel={newLabel} highlighted={notice.id === highlightId} />
-                </BlurFade>
-              </motion.li>
-            ))}
-          </AnimatePresence>
-        </ul>
+        <>
+          {/* relative: popLayout takes leaving cards out of the list and places them against it. */}
+          <ul className="relative mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            <AnimatePresence mode="popLayout" initial={false}>
+              {onPage.map((notice) => (
+                <motion.li
+                  key={notice.id}
+                  layout="position"
+                  className="h-full"
+                  exit={{ opacity: 0, transition: { duration: 0.15 } }}
+                  transition={{ duration: 0.4, ease: easeSmooth }}
+                >
+                  <BlurFade offset={12} className="h-full">
+                    <AnnouncementCard
+                      notice={notice}
+                      highlighted={notice.id === highlightId}
+                      onOpen={() => setPreview({ notice, open: true })}
+                    />
+                  </BlurFade>
+                </motion.li>
+              ))}
+            </AnimatePresence>
+          </ul>
+          <Pagination page={page} pageCount={pageCount} onChange={goToPage} label="Announcement pages" className="mt-10" />
+        </>
+      )}
+
+      {preview && (
+        <AnnouncementModal
+          notice={preview.notice}
+          open={preview.open}
+          onClose={() => setPreview((current) => current && { ...current, open: false })}
+          newLabel={newLabel}
+        />
       )}
     </div>
   )

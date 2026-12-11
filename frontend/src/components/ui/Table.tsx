@@ -25,13 +25,13 @@ export function Table({ columns, rows, footer }: TableProps) {
   return (
     <div className="overflow-x-auto rounded-2xl border border-line">
       <table className="w-full min-w-xl text-left text-sm">
-        <thead className="bg-surface text-heading">
+        <thead className="bg-[#525a77] text-white">
           <tr>
             {columns.map((column) => (
               <th
                 key={column.label}
                 scope="col"
-                className={cn('px-4 py-3 font-semibold', column.align === 'right' && 'text-right')}
+                className={cn('px-4 py-3.5 font-semibold', column.align === 'right' && 'text-right')}
               >
                 {column.label}
               </th>

@@ -62,7 +62,7 @@ export function FacultyProfile({ member }: { member: StaffProfile }) {
 
             <div className="px-1 pt-4">
               <p className="text-lg leading-snug font-semibold text-heading">{member.name}</p>
-              <p className="mt-0.5 text-sm font-medium text-primary">{member.designation}</p>
+              <p className="mt-0.5 text-sm font-medium text-[#3e4663]">{member.designation}</p>
               <p className="mt-0.5 text-sm">{member.qualification}</p>
 
               <div className="mt-4 grid gap-2">
@@ -115,7 +115,7 @@ export function FacultyProfile({ member }: { member: StaffProfile }) {
         <BlurFade delay={0.08}>
           <p className="text-xs font-semibold tracking-[0.18em] text-secondary uppercase">Faculty profile</p>
           <h2 className="mt-2 text-2xl lg:text-3xl">{member.name}</h2>
-          <p className="mt-1 text-base font-medium text-primary">
+          <p className="mt-1 text-base font-medium text-[#3e4663]">
             {member.designation}, {unit.title}
           </p>
           <div className="mt-5 space-y-4 leading-relaxed">

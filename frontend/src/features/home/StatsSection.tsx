@@ -44,7 +44,7 @@ interface StatTileProps {
  */
 function StatTile({ item, counting, delay }: StatTileProps) {
   const { number } = useFormatters()
-  const shown = useCountUp(item.value, counting)
+  const shown = useCountUp(item.value, counting, 3000)
   const Icon = statIcons[item.icon]
 
   return (

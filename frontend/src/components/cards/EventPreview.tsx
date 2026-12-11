@@ -3,7 +3,7 @@ import type { IconType } from 'react-icons'
 import { createPortal } from 'react-dom'
 import { motion } from 'motion/react'
 import type { Variants } from 'motion/react'
-import { FiArrowUpRight, FiCalendar, FiClock, FiMapPin } from 'react-icons/fi'
+import { FiCalendar, FiClock, FiMapPin } from 'react-icons/fi'
 import { useFormatters } from '@/hooks'
 import { chipColour, cn, countdown, daysUntil, easeSmooth } from '@/lib'
 import type { EventItem } from '@/types/home'
@@ -37,7 +37,7 @@ interface EventPreviewProps {
 /**
  * The details of an event in a card beside the hovered event card, with a small arrow pointing at it: the
  * poster, a status line ("Upcoming event · In 5 days", or "Recent event" once the date has passed), the title, the date, time and venue as labelled rows, a short
- * description, the tags, and a footer naming what clicking the card opens. EventCard shows it half a second after the
+ * description and the tags. EventCard shows it half a second after the
  * mouse reaches the card. It is drawn over the page (a portal), and the pointer passes through it.
  */
 export function EventPreview({ event, anchor, source, onClose }: EventPreviewProps) {
@@ -66,8 +66,7 @@ export function EventPreview({ event, anchor, source, onClose }: EventPreviewPro
   const arrowTop = Math.min(Math.max(anchor.top + 48 - top, 20), Math.max(20, height - 40))
 
   const days = daysUntil(event.date)
-  const soon = countdown(days)
-  const opensDocument = /\.pdf($|\?)/i.test(event.href)
+  const soon = event.isLive ? null : countdown(days)
   const details: { icon: IconType; label: string; value: string; dateTime?: string }[] = [
     { icon: FiCalendar, label: 'Date', value: date(event.date), dateTime: event.date },
     ...(event.time ? [{ icon: FiClock, label: 'Time', value: event.time }] : []),
@@ -110,7 +109,7 @@ export function EventPreview({ event, anchor, source, onClose }: EventPreviewPro
             <span className="absolute inset-0 animate-ping rounded-full bg-primary/60 motion-reduce:animate-none" />
             <span className="relative h-2 w-2 rounded-full bg-primary" />
           </span>
-          {days < 0 ? 'Recent event' : 'Upcoming event'}
+          {event.isLive ? 'Live now' : days < 0 ? 'Completed event' : 'Upcoming event'}
           {soon && (
             <>
               <span aria-hidden className="text-body/40">
@@ -148,7 +147,7 @@ export function EventPreview({ event, anchor, source, onClose }: EventPreviewPro
         )}
 
         {event.tags && event.tags.length > 0 && (
-          <ul className="mt-3 flex flex-wrap gap-1.5">
+          <ul className="mt-3 flex flex-wrap gap-1.5 border-t border-line pt-3">
             {event.tags.map((tag) => (
               <li key={tag} className={cn('rounded px-2 py-0.5 text-[0.7rem] font-semibold ring-1 ring-inset', chipColour(tag))}>
                 {tag}
@@ -156,17 +155,6 @@ export function EventPreview({ event, anchor, source, onClose }: EventPreviewPro
             ))}
           </ul>
         )}
-      </div>
-
-      {/* What clicking the card opens. */}
-      <div
-        className="flex items-center justify-between rounded-b-xl border-t border-line bg-surface px-5 py-3 text-sm"
-      >
-        <span className="font-semibold text-primary">{opensDocument ? 'View brochure' : 'View details'}</span>
-        <span className="flex items-center gap-1.5 text-xs font-medium text-body">
-          {opensDocument ? 'PDF · opens in a new tab' : 'Click the card'}
-          <FiArrowUpRight aria-hidden className="text-primary" />
-        </span>
       </div>
     </motion.div>,
     document.body,

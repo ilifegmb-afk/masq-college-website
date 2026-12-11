@@ -48,9 +48,9 @@ export function HomePage() {
       <CategoriesSection categories={home.categories} />
 
       {/* <NewsSection content={home.news} /> */}
-      <TestimonialsSection items={home.testimonials} allLink={home.testimonialsLink} />
+      <TestimonialsSection intro={home.testimonialsIntro} items={home.testimonials} allLink={home.testimonialsLink} />
       <RecruitersSection content={home.recruiters} />
-      <GallerySection images={home.gallery} />
+      <GallerySection intro={home.galleryIntro} images={home.gallery} />
       <PartnersSection content={home.partners} />
     </>
   )

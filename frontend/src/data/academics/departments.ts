@@ -76,7 +76,7 @@ export const departments: Department[] = [
     eLearning: [
       {
         id: 'epgp-commerce',
-        title: 'e-PG Pathshala: Commerce',
+        title: 'E-PG Pathshala: Commerce',
         description: 'UGC postgraduate e-content: modules on accounting, finance and business economics.',
         type: 'notes',
         url: 'https://epgp.inflibnet.ac.in/',

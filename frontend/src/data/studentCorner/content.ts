@@ -24,7 +24,7 @@ export const studentCornerContent: StudentCornerContent = {
         ],
       },
       {
-        title: 'Facilities for students',
+        title: 'Facilities for Students',
         points: [
           'Cafeteria with fresh, affordable food',
           'Separate hostels for men and women inside the campus',
@@ -34,7 +34,7 @@ export const studentCornerContent: StudentCornerContent = {
         ],
       },
       {
-        title: 'Also on the campus',
+        title: 'Also on the Campus',
         points: [
           'Free Wi-Fi across the campus',
           'RO drinking water on every floor',
@@ -174,7 +174,7 @@ export const studentCornerContent: StudentCornerContent = {
         ],
       },
       {
-        title: 'Good to know',
+        title: 'Good to Know',
         points: [
           'Open on all working days, 8:00 am to 5:00 pm',
           'Wash area with running water next to the hall',
@@ -195,7 +195,7 @@ export const studentCornerContent: StudentCornerContent = {
         paragraphs: ['The prayer hall for men is near the Administrative Block and can hold 300 people at a time.'],
       },
       {
-        title: 'Good to know',
+        title: 'Good to Know',
         points: [
           'Open on all working days, 8:00 am to 5:00 pm',
           'Wash area with running water next to the hall',
@@ -218,7 +218,7 @@ export const studentCornerContent: StudentCornerContent = {
         ],
       },
       {
-        title: 'Bus pass',
+        title: 'Bus Pass',
         points: [
           'Apply for a bus pass at the transport office during admission.',
           'The bus fee is for the whole year and is paid in one instalment.',
@@ -248,7 +248,7 @@ export const studentCornerContent: StudentCornerContent = {
         ],
       },
       {
-        title: 'Who can use it',
+        title: 'Who Can Use It',
         points: [
           'First-year UG students have lab hours every week.',
           'Final-year students get placement training: group discussions, interviews and presentations.',

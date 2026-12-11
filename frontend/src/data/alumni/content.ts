@@ -17,7 +17,7 @@ export const alumniContent: AlumniContent = {
         ],
       },
       {
-        title: 'Our aims',
+        title: 'Our Aims',
         points: [
           'Keep former students connected with the college and with each other.',
           'Support current students through mentoring, internships and placements.',

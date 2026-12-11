@@ -70,10 +70,10 @@ export const foundingFacts: FoundingFact[] = [
 ]
 
 export const milestones: Milestone[] = [
-  { id: 'land', year: '1981', title: 'The land is given', description: 'The founders gather the first four acres and form the college trust.' },
-  { id: 'opening', year: '1982', title: 'The first classes begin', description: '240 students join five undergraduate courses.' },
+  { id: 'land', year: '1981', title: 'The Land is Given', description: 'The founders gather the first four acres and form the college trust.' },
+  { id: 'opening', year: '1982', title: 'The First Classes Begin', description: '240 students join five undergraduate courses.' },
   { id: 'women', year: '1991', title: 'Women\'s hostel opens', description: 'Students from distant villages can now stay and study on campus.' },
-  { id: 'pg', year: '2001', title: 'Postgraduate courses begin', description: 'The first M.Sc. and M.Com. batches enrol.' },
-  { id: 'research', year: '2010', title: 'Research centre recognised', description: 'The first Ph.D. scholars are admitted.' },
-  { id: 'autonomous', year: '2018', title: 'Autonomous status granted', description: 'The college sets its own syllabus and examinations.' },
+  { id: 'pg', year: '2001', title: 'Postgraduate Courses Begin', description: 'The first M.Sc. and M.Com. batches enrol.' },
+  { id: 'research', year: '2010', title: 'Research Centre Recognised', description: 'The first Ph.D. scholars are admitted.' },
+  { id: 'autonomous', year: '2018', title: 'Autonomous Status Granted', description: 'The college sets its own syllabus and examinations.' },
 ]

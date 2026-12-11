@@ -132,6 +132,9 @@ export interface ELearningResource {
   description: string
   type: ELearningType
   url: string
+  /** Shown on the resource's card. */
+  subject?: string
+  author?: string
 }
 
 /** A lab, classroom or other facility of the department. */

@@ -15,7 +15,7 @@ export const aboutContent: AboutContent = {
         ],
       },
       {
-        title: 'At a glance',
+        title: 'At a Glance',
         points: [
           'Founded in 1982',
           'Undergraduate, postgraduate and Ph.D. courses',
@@ -25,7 +25,7 @@ export const aboutContent: AboutContent = {
         ],
       },
       {
-        title: 'Our history',
+        title: 'Our History',
         paragraphs: [
           'The college began in 1982 with a handful of undergraduate courses and a few hundred students. Over the years it has grown into a large campus with research departments, modern labs and thousands of alumni working across India and abroad.',
           'Through all these years, our aim has stayed the same: to help every student learn well, grow in character and serve society.',
@@ -65,7 +65,7 @@ export const aboutContent: AboutContent = {
         ],
       },
       {
-        title: 'Core values',
+        title: 'Core Values',
         points: ['Integrity', 'Excellence', 'Inclusiveness', 'Respect for all faiths and cultures', 'Service to society'],
       },
       {

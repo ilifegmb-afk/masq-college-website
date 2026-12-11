@@ -1,9 +1,12 @@
 import { useId, useState } from 'react'
 import { motion } from 'motion/react'
 import { FiClipboard, FiSearch } from 'react-icons/fi'
-import { AutoScrollArea, BlurFade, ButtonLink, NoticeItem, Section } from '@/components/ui'
+import { ArrowLink, AutoScrollArea, BlurFade, NoticeItem, Section } from '@/components/ui'
+import { useSite } from '@/context/site-context'
+import { useFormatters } from '@/hooks'
 import { cn, pillSpring } from '@/lib'
-import type { LinkItem } from '@/types/common'
+// Straight from its file, so the home page does not also load the Announcements page's list.
+import { AnnouncementModal } from '../announcements/AnnouncementModal'
 import type { Notice, NoticeCategory, NoticesContent, VisionContent } from '@/types/home'
 import { VisionPanel } from './VisionPanel'
 
@@ -15,8 +18,8 @@ interface NoticesSectionProps {
 /** Vision & mission beside the noticeboard (announcements plus the notice categories). */
 export function NoticesSection({ content, vision }: NoticesSectionProps) {
   return (
-    <Section id="notices" tone="muted">
-      <div className="grid gap-12 lg:grid-cols-2 lg:gap-8">
+    <Section id="notices" tone="muted" wide>
+      <div className="grid gap-12 lg:grid-cols-2 lg:gap-8 xl:grid-cols-[2fr_3fr]">
         <BlurFade className="h-full">
           <VisionPanel content={vision} />
         </BlurFade>
@@ -40,11 +43,11 @@ function matches(notice: Notice, query: string) {
 
 /**
  * A card with a coloured header (title, a small search box, category tabs), a list that scrolls by itself, and
- * "view all" buttons. While searching, an "All" tab comes first and lists the matches from every category, newest
+ * a footer with today's date and schedule and a "see more" link. While searching, an "All" tab comes first and lists the matches from every category, newest
  * first; the other tabs narrow the matches to one category, and their counts show where the matches are.
  */
 function Noticeboard({ content }: { content: NoticesContent }) {
-  const { newLabel, emptyLabel, searchLabel, noMatchLabel, allLabel, announcements, noticeboard } = content
+  const { newLabel, emptyLabel, searchLabel, noMatchLabel, allLabel, seeMoreLabel, today, announcements, noticeboard } = content
   const { title } = noticeboard
   const [search, setSearch] = useState('')
   const query = search.trim().toLowerCase()
@@ -55,7 +58,7 @@ function Noticeboard({ content }: { content: NoticesContent }) {
     if (!value.trim()) setResultTabId(ALL_ID)
   }
 
-  // Announcements are the first tab, ahead of the notice categories. Both "view all" links become buttons.
+  // Announcements are the first tab, ahead of the notice categories.
   const categories: NoticeCategory[] = [
     { id: 'announcements', label: announcements.title, items: announcements.items },
     ...noticeboard.categories,
@@ -66,12 +69,18 @@ function Noticeboard({ content }: { content: NoticesContent }) {
     const items = [...found.values()].sort((a, b) => b.date.localeCompare(a.date))
     categories.unshift({ id: ALL_ID, label: allLabel, items })
   }
-  const actions = [announcements.action, noticeboard.action].filter((action): action is LinkItem => Boolean(action))
 
   const baseId = useId()
   const [activeId, setActiveId] = useState('announcements')
   const shownId = query ? resultTabId : activeId
   const active = categories.find((category) => category.id === shownId) ?? categories[0]
+  const more = active.id === 'announcements' ? announcements.action : noticeboard.action
+
+  // A click on an announcement (in its tab, or among the search results) opens it in a popup with all its details.
+  // It stays here while the popup closes, so the closing animation has content.
+  const [popup, setPopup] = useState<{ notice: Notice; open: boolean }>()
+  const announcementIds = new Set(announcements.items.map((notice) => notice.id))
+  const openerOf = (notice: Notice) => (announcementIds.has(notice.id) ? () => setPopup({ notice, open: true }) : undefined)
 
   return (
     <div className="flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-sm">
@@ -159,21 +168,105 @@ function Noticeboard({ content }: { content: NoticesContent }) {
             items={active.items}
             newLabel={newLabel}
             emptyLabel={query ? noMatchLabel : emptyLabel}
+            openerOf={openerOf}
           />
         </motion.div>
       </div>
 
-      {actions.length > 0 && (
-        <div className="mt-auto flex flex-wrap gap-3 border-t border-line px-6 py-4">
-          {actions.map((action) => (
-            <ButtonLink key={action.href} href={action.href} variant="outline" size="sm" className="flex-1 basis-40">
-              {action.label}
-            </ButtonLink>
-          ))}
-        </div>
+      {popup && (
+        <AnnouncementModal
+          notice={popup.notice}
+          open={popup.open}
+          onClose={() => setPopup((current) => current && { ...current, open: false })}
+          newLabel={newLabel}
+        />
       )}
+
+      <div className="mt-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-line px-6 py-3">
+        <TodaySchedule {...today} />
+        {/* Goes to the full list the open tab belongs to. */}
+        {more && (
+          <ArrowLink href={more.href} className="ml-auto">
+            {seeMoreLabel}
+          </ArrowLink>
+        )}
+      </div>
     </div>
   )
+}
+
+/** Today as a small calendar page, with the weekday and what the college calendar has on (e.g. an exam or a CIA test). */
+function TodaySchedule({ dayOrder, emptyLabel, schedules }: NoticesContent['today']) {
+  const { institute } = useSite()
+  const { date, dateParts } = useFormatters()
+  // The visitor's own date as yyyy-mm-dd, which compares correctly as text with the schedule dates.
+  const now = new Date()
+  const today = [now.getFullYear(), now.getMonth() + 1, now.getDate()].map((part) => String(part).padStart(2, '0')).join('-')
+  const { day, month } = dateParts(today)
+  const onToday = schedules.filter((item) => item.startDate <= today && today <= item.endDate)
+  const order = dayOrderOf(now, dayOrder.startDate, dayOrder.cycle)
+
+  return (
+    <div className="flex min-w-0 items-center gap-3">
+      <time
+        dateTime={today}
+        className="w-12 shrink-0 overflow-hidden rounded-lg border border-line bg-white text-center shadow-sm"
+      >
+        <span className="sr-only">{date(today)}</span>
+        <span aria-hidden className="block bg-linear-to-r from-primary to-secondary py-1 text-[0.6rem] leading-none font-bold tracking-widest text-white uppercase">
+          {month}
+        </span>
+        <span aria-hidden className="block py-1.5 text-lg leading-none font-extrabold text-heading">
+          {day}
+        </span>
+      </time>
+
+      <div className="min-w-0">
+        <p className="flex flex-wrap items-center gap-2 text-xs">
+          <span className="font-bold tracking-wide text-primary uppercase">
+            {now.toLocaleDateString(institute.locale, { weekday: 'long' })}
+          </span>
+          {order && (
+            <span className="rounded-full border border-body/25 px-2.5 py-0.5 font-semibold text-heading">
+              {ordinal(order)} {dayOrder.label}
+            </span>
+          )}
+        </p>
+        <ul className="mt-1 flex flex-wrap items-center gap-1.5">
+          {onToday.length > 0 ? (
+            onToday.map((item) => (
+              <li key={item.id} className="flex items-center gap-1.5 rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary">
+                <span aria-hidden className="size-1.5 rounded-full bg-primary motion-safe:animate-pulse" />
+                {item.title}
+              </li>
+            ))
+          ) : (
+            <li className="text-xs text-body">{emptyLabel}</li>
+          )}
+        </ul>
+      </div>
+    </div>
+  )
+}
+
+/** 1 -> "1st", 2 -> "2nd", 3 -> "3rd", 4 -> "4th". */
+function ordinal(value: number) {
+  const suffixes: Record<string, string> = { one: 'st', two: 'nd', few: 'rd' }
+  const suffix = suffixes[new Intl.PluralRules('en', { type: 'ordinal' }).select(value)] ?? 'th'
+  return `${value}${suffix}`
+}
+
+/** The day order of a date: working days (Monday to Saturday) counted from the first day, in rounds of `cycle`. Nothing on a Sunday or before the first day. */
+function dayOrderOf(day: Date, startDate: string, cycle: number) {
+  const [year, month, date] = startDate.split('-').map(Number)
+  const first = new Date(year, month - 1, date)
+  const last = new Date(day.getFullYear(), day.getMonth(), day.getDate())
+  if (last < first || last.getDay() === 0) return null
+  let count = 0
+  for (const step = new Date(first); step <= last; step.setDate(step.getDate() + 1)) {
+    if (step.getDay() !== 0) count++
+  }
+  return ((count - 1) % cycle) + 1
 }
 
 interface NoticeListProps {
@@ -181,9 +274,11 @@ interface NoticeListProps {
   items: Notice[]
   newLabel: string
   emptyLabel: string
+  /** What a click on a notice does instead of opening its document or page, if anything (see NoticeItem's onOpen). */
+  openerOf: (notice: Notice) => (() => void) | undefined
 }
 
-function NoticeList({ label, items, newLabel, emptyLabel }: NoticeListProps) {
+function NoticeList({ label, items, newLabel, emptyLabel, openerOf }: NoticeListProps) {
   if (items.length === 0) {
     return <p className="flex h-96 items-center justify-center px-6 text-sm">{emptyLabel}</p>
   }
@@ -193,7 +288,7 @@ function NoticeList({ label, items, newLabel, emptyLabel }: NoticeListProps) {
       <ul>
         {items.map((notice) => (
           <li key={notice.id}>
-            <NoticeItem notice={notice} newLabel={newLabel} />
+            <NoticeItem notice={notice} newLabel={newLabel} onOpen={openerOf(notice)} />
           </li>
         ))}
       </ul>

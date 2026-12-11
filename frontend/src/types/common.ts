@@ -74,7 +74,7 @@ export interface Certificate {
   year?: string
   /** The certificate file (PDF or image). */
   url: string
-  /** Optional preview image; a certificate badge is shown without one. */
+  /** Optional preview image. With one the certificate shows as a picture card; without one, as a compact card. */
   imageUrl?: string
 }
 

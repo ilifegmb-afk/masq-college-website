@@ -20,6 +20,8 @@ export interface Leader {
   photoUrl?: string
   /** A message to visitors, one entry per paragraph. Leaders with a message are shown first, in full. */
   message?: string[]
+  /** Shown on a large special card at the top (Chairman, Secretary, Principal...); the rest are normal cards. */
+  featured?: boolean
 }
 
 /** A founder of the college. The first one in the list is shown largest, as the lead founder. */

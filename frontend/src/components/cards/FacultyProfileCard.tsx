@@ -18,9 +18,9 @@ interface FacultyProfileCardProps {
  */
 export function FacultyProfileCard({ member, department, detailsHref }: FacultyProfileCardProps) {
   return (
-    <article className="group relative isolate flex h-full items-center gap-3 p-3 sm:gap-4 sm:p-4">
+    <article className="group relative isolate flex h-full items-start gap-3 p-3 sm:gap-4 sm:p-4">
       <CardFrame />
-      <div className="relative size-16 shrink-0 overflow-hidden rounded-2xl ring-1 ring-line sm:size-20">
+      <div className="relative size-16 shrink-0 overflow-hidden rounded-lg sm:size-20">
         <Portrait
           name={member.name}
           photoUrl={member.photoUrl}
@@ -38,7 +38,7 @@ export function FacultyProfileCard({ member, department, detailsHref }: FacultyP
           </AppLink>
         )}
         <h3 className="text-base leading-snug">{member.name}</h3>
-        <p className="text-sm font-medium text-primary">{member.designation}</p>
+        <p className="text-sm font-medium text-[#3e4663]">{member.designation}</p>
         <p className="mt-0.5 text-xs">{member.qualification}</p>
         <p className="mt-0.5 flex items-start gap-1.5 text-xs">
           <FiAward aria-hidden className="mt-0.5 shrink-0 text-secondary" />
@@ -51,7 +51,7 @@ export function FacultyProfileCard({ member, department, detailsHref }: FacultyP
         href={`mailto:${member.email}`}
         aria-label={`Email ${member.name}`}
         title={member.email}
-        className="grid size-9 shrink-0 place-items-center rounded-full bg-surface text-primary transition-colors duration-300 group-hover:bg-white hover:!bg-primary hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        className="grid size-9 shrink-0 self-center place-items-center rounded-full bg-surface text-primary transition-colors duration-300 group-hover:bg-white hover:!bg-primary hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
       >
         <FiMail aria-hidden />
       </a>

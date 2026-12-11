@@ -7,6 +7,7 @@ import { AnnouncementPopup } from './AnnouncementPopup'
 import { BackToTop } from './BackToTop'
 import { Footer } from './Footer'
 import { Header } from './Header'
+import { LiveBadge } from './LiveBadge'
 import { ScrollManager } from './ScrollManager'
 import { TopBar } from './TopBar'
 import type { ScrollState } from './ScrollManager'
@@ -47,6 +48,7 @@ export function MainLayout() {
       <Footer />
       <BackToTop />
       {navigation.admissionBadge && <AdmissionBadge content={navigation.admissionBadge} />}
+      {navigation.liveBadge && <LiveBadge content={navigation.liveBadge} />}
       {announcement.enabled && <AnnouncementPopup announcement={announcement} />}
     </>
   )

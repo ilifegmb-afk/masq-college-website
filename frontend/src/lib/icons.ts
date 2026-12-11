@@ -8,7 +8,6 @@ import {
   FiCalendar,
   FiCreditCard,
   FiBookOpen,
-  FiDatabase,
   FiFile,
   FiFileText,
   FiGift,
@@ -19,14 +18,13 @@ import {
   FiImage,
   FiMonitor,
   FiPaperclip,
-  FiPlayCircle,
+  FiPhoneCall,
   FiShield,
   FiTruck,
   FiLayers,
   FiUserCheck,
   FiUsers,
 } from 'react-icons/fi'
-import type { ELearningType } from '@/types/academics'
 import type { AttachmentType } from '@/types/common'
 import type { FeatureIconName, StatIconName } from '@/types/home'
 import type { SocialPlatform } from '@/types/institute'
@@ -59,15 +57,6 @@ export const attachmentTypes: Record<AttachmentType, { label: string; icon: Icon
   other: { label: 'File', icon: FiPaperclip, className: 'bg-surface text-body' },
 }
 
-/** Label, icon and icon colors for each kind of e-learning resource / e-resource. */
-export const eLearningTypes: Record<ELearningType, { label: string; icon: IconType; className: string }> = {
-  course: { label: 'Online course', icon: FiBookOpen, className: 'bg-blue-50 text-blue-600' },
-  video: { label: 'Video lectures', icon: FiPlayCircle, className: 'bg-red-50 text-red-600' },
-  library: { label: 'Digital library', icon: FiBook, className: 'bg-green-50 text-green-700' },
-  notes: { label: 'E-content', icon: FiFileText, className: 'bg-purple-50 text-purple-600' },
-  journals: { label: 'E-journals & databases', icon: FiDatabase, className: 'bg-amber-50 text-amber-700' },
-}
-
 /** Icons for the home page's "college in numbers" tiles. */
 export const statIcons: Record<StatIconName, IconType> = {
   students: FiUsers,
@@ -96,4 +85,5 @@ export const quickLinkIcons: Record<QuickLinkIconName, IconType> = {
   transport: FiTruck,
   alumni: FiUsers,
   naac: FiShield,
+  contact: FiPhoneCall,
 }

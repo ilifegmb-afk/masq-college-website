@@ -1,29 +1,30 @@
-import { FiExternalLink } from 'react-icons/fi'
-import { cn, eLearningTypes } from '@/lib'
+import { FaUserPen } from 'react-icons/fa6'
 import type { ELearningResource } from '@/types/academics'
 
-/** An online resource (course, video lectures, digital library, e-journals...) that opens in a new tab. */
+/** An online resource (e-content, course, e-journals...) as a small card: its subject, title and author. Opens in a new tab. */
 export function ResourceCard({ resource }: { resource: ELearningResource }) {
-  const { label, icon: Icon, className } = eLearningTypes[resource.type]
+  const { title, subject, author, url } = resource
 
   return (
     <a
-      href={resource.url}
+      href={url}
       target="_blank"
       rel="noopener noreferrer"
-      className="group flex gap-4 rounded-2xl border border-line bg-white p-5 transition hover:border-primary hover:shadow-lg"
+      className="group flex h-full flex-col rounded-xl border border-line bg-white p-4 transition hover:border-primary/60 hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
     >
-      <span className={cn('flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-xl', className)}>
-        <Icon aria-hidden />
-      </span>
-      <span className="min-w-0 flex-1">
-        <span className="text-xs font-semibold uppercase tracking-wide text-primary">{label}</span>
-        <span className="mt-0.5 flex items-center gap-2 text-base font-semibold text-heading transition-colors group-hover:text-primary">
-          {resource.title}
-          <FiExternalLink aria-hidden className="shrink-0 text-sm" />
+      {subject && <span className="text-[0.65rem] font-semibold tracking-[0.12em] text-secondary uppercase">{subject}</span>}
+      <span className="mt-1 text-sm leading-snug font-semibold text-[#66258a] transition-colors group-hover:text-primary">{title}</span>
+
+      {author && (
+        // mt-auto: the author sits at the bottom, level across the cards of a row.
+        <span className="mt-auto flex items-center gap-2 pt-3 text-xs font-medium text-[#66258a]">
+          <span className="grid size-7 shrink-0 place-items-center rounded-full border border-primary/50 text-sm text-primary">
+            <FaUserPen aria-hidden />
+          </span>
+          <span className="sr-only">Author:</span>
+          <span className="truncate">{author}</span>
         </span>
-        <span className="mt-1 block text-sm">{resource.description}</span>
-      </span>
+      )}
     </a>
   )
 }

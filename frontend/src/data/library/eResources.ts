@@ -8,6 +8,8 @@ export const eResources: ELearningResource[] = [
     description: 'Thousands of e-journals and e-books for colleges. Log in with the user ID from the library counter.',
     type: 'journals',
     url: 'https://nlist.inflibnet.ac.in/',
+    subject: 'E-journals & e-books',
+    author: 'INFLIBNET Centre',
   },
   {
     id: 'delnet',
@@ -15,6 +17,8 @@ export const eResources: ELearningResource[] = [
     description: 'Network of libraries across India: union catalogue, e-journals and inter-library loan of books.',
     type: 'journals',
     url: 'https://delnet.in/',
+    subject: 'Library network',
+    author: 'DELNET',
   },
   {
     id: 'ndli',
@@ -22,6 +26,8 @@ export const eResources: ELearningResource[] = [
     description: 'E-books, journals, theses and question papers, free with your college login.',
     type: 'library',
     url: 'https://ndl.iitkgp.ac.in/',
+    subject: 'Digital library',
+    author: 'IIT Kharagpur',
   },
   {
     id: 'shodhganga',
@@ -29,13 +35,17 @@ export const eResources: ELearningResource[] = [
     description: 'Full text of Ph.D. theses from Indian universities.',
     type: 'library',
     url: 'https://shodhganga.inflibnet.ac.in/',
+    subject: 'Ph.D. theses',
+    author: 'INFLIBNET Centre',
   },
   {
     id: 'epgp',
-    title: 'e-PG Pathshala',
+    title: 'E-PG Pathshala',
     description: 'UGC postgraduate e-content in many subjects, with modules and quizzes.',
     type: 'notes',
     url: 'https://epgp.inflibnet.ac.in/',
+    subject: 'Postgraduate e-content',
+    author: 'UGC',
   },
   {
     id: 'swayam',
@@ -43,6 +53,8 @@ export const eResources: ELearningResource[] = [
     description: 'Free online courses from Indian universities and institutes; credits can be transferred to your degree.',
     type: 'course',
     url: 'https://swayam.gov.in/',
+    subject: 'Online courses',
+    author: 'Ministry of Education',
   },
   {
     id: 'nptel',
@@ -50,5 +62,7 @@ export const eResources: ELearningResource[] = [
     description: 'Video lectures from IIT and IISc faculty in engineering, science and management.',
     type: 'video',
     url: 'https://nptel.ac.in/',
+    subject: 'Video lectures',
+    author: 'IITs and IISc',
   },
 ]

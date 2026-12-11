@@ -87,6 +87,7 @@ export type QuickLinkIconName =
   | 'transport'
   | 'alumni'
   | 'naac'
+  | 'contact'
 
 /** A shortcut in the Quick Links popup, e.g. Results. */
 export interface QuickLink extends LinkItem {
@@ -109,6 +110,20 @@ export interface AdmissionBadgeContent {
   /** The call to action in the speech bubble on hover, e.g. "Apply Now". */
   label: string
   href: string
+}
+
+/** The "Live now" pill above the admissions owl: something happening on campus right now (an event, a webcast). */
+export interface LiveBadgeContent {
+  /** Small label beside the pulsing dot, e.g. "Live Now". */
+  label: string
+  /** What is live, e.g. "Annual Cultural Fest". Shown in one line; long text is cut with an ellipsis. */
+  title: string
+  /** Optional second line, e.g. "Auditorium · Day 2". */
+  subtitle?: string
+  /** Where "Watch" / "Join" goes. Links to other websites open in a new tab. */
+  href: string
+  /** The call to action on the pill, e.g. "Watch". */
+  cta: string
 }
 
 /**
@@ -134,6 +149,8 @@ export interface Navigation {
   quickLinks: QuickLinksMenu
   /** The floating admissions badge. Leave it out to hide the badge (e.g. once admissions close). */
   admissionBadge?: AdmissionBadgeContent
+  /** The floating "Live now" pill above the owl. Leave it out when nothing is live. */
+  liveBadge?: LiveBadgeContent
   /** Highlighted button at the right of the header, e.g. Admission. Links to other websites open in a new tab. */
   headerAction: LinkItem
   /** Shortcut links at the right of the slim top bar above the header, e.g. IQAC, NIRF, Alumni, Grievance. */

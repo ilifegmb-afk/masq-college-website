@@ -8,10 +8,9 @@ import { countdown, daysUntil, easeSmooth } from '@/lib'
 import type { EventItem } from '@/types/home'
 
 /**
- * The banner at the top of an event's page, in the place of the department banner: a plain photo from the event (its
- * poster when it has no photos), with the text on a small, lightly tinted panel at its lower left: the kind of event
- * and the department, the title, the time, venue and status as chips, a tear-off calendar with the date and the
- * brochure button. On desktop the poster stands framed on the right, tipped slightly.
+ * The banner at the top of an event's page: a photo from the event (its poster when it has no photos) under the same
+ * violet gradient as the department banner (dept-banner-overlay), with the kind of event and the department, the title,
+ * the time, venue and status as chips, a tear-off calendar with the date and the brochure button on its left.
  * As the page opens, the photo settles from a slight zoom and the text rises into place.
  */
 export function EventBanner({ event }: { event: EventItem }) {
@@ -31,7 +30,7 @@ export function EventBanner({ event }: { event: EventItem }) {
   const facts: { icon: IconType; text: string }[] = [
     ...(event.time ? [{ icon: FiClock, text: event.time }] : []),
     { icon: FiMapPin, text: event.location },
-    { icon: FiCalendar, text: days < 0 ? 'Completed' : (countdown(days) ?? '') },
+    { icon: FiCalendar, text: event.isLive ? 'Live now' : days < 0 ? 'Completed' : (countdown(days) ?? '') },
   ]
 
   return (
@@ -42,12 +41,12 @@ export function EventBanner({ event }: { event: EventItem }) {
         initial={{ scale: 1.1 }}
         animate={splashGone ? { scale: 1 } : undefined}
         transition={{ duration: 1.6, ease: easeSmooth }}
-        className="absolute inset-0 -z-10 h-full w-full object-cover"
+        className="absolute inset-0 -z-20 h-full w-full object-cover"
       />
+      <div aria-hidden className="dept-banner-overlay absolute inset-0 -z-10" />
 
-      <div className="flex min-h-72 items-end justify-between gap-8 p-4 sm:p-6 lg:min-h-80 lg:p-8">
-        {/* The text on a small, lightly tinted panel; the rest of the photo stays clear. */}
-        <div className="max-w-2xl min-w-0 rounded-xl bg-heading/40 p-5 text-white backdrop-blur-sm sm:p-6">
+      <div className="flex min-h-72 items-end justify-between gap-10 px-6 py-8 sm:px-10 lg:min-h-80 lg:px-14">
+        <div className="max-w-2xl min-w-0 text-white">
           <h1>
             <BlurFade inView={false}>
               <span className="block text-xs font-semibold tracking-wider text-violet-100 uppercase sm:text-sm">{kicker}</span>
@@ -97,20 +96,12 @@ export function EventBanner({ event }: { event: EventItem }) {
           </BlurFade>
         </div>
 
-        {/* The poster, framed and tipped slightly; straightens on hover. Opens full size in a new tab. */}
-        <motion.a
-          href={event.imageUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="View the event poster full size (opens in a new tab)"
-          initial={{ opacity: 0, y: 30, rotate: 0 }}
-          animate={splashGone ? { opacity: 1, y: 0, rotate: 3 } : undefined}
-          whileHover={{ rotate: 0, scale: 1.02 }}
-          transition={{ duration: 0.9, delay: 0.3, ease: easeSmooth }}
-          className="mr-2 hidden w-44 shrink-0 self-center rounded-lg bg-white p-1.5 shadow-2xl lg:block xl:w-48"
-        >
-          <img src={event.imageUrl} alt="" className="aspect-3/4 w-full rounded-md bg-surface object-cover object-top" />
-        </motion.a>
+        {/* The event's main image on the right. */}
+        <BlurFade inView={false} delay={0.3} className="hidden shrink-0 md:block">
+          <div className="w-56 overflow-hidden rounded-2xl border-4 border-white/90 shadow-[0_24px_48px_-16px_rgb(0_0_0/0.6)] md:rotate-2 lg:w-64">
+            <img src={event.imageUrl} alt="" className="aspect-4/3 w-full object-cover" />
+          </div>
+        </BlurFade>
       </div>
     </section>
   )

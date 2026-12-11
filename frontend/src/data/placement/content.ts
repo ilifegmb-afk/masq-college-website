@@ -16,7 +16,7 @@ export const placementContent: PlacementContent = {
         ],
       },
       {
-        title: 'What we do',
+        title: 'What We Do',
         points: [
           'Campus recruitment drives and pool drives with nearby colleges',
           'Aptitude, communication and soft-skills training from the second year',
@@ -26,7 +26,7 @@ export const placementContent: PlacementContent = {
         ],
       },
       {
-        title: 'Placements 2025-26 at a glance',
+        title: 'Placements 2025-26 at a Glance',
         points: ['520 students placed', '85 companies visited the campus', 'Highest salary: ₹12 LPA', 'Average salary: ₹3.6 LPA'],
       },
     ],
@@ -64,7 +64,7 @@ export const placementContent: PlacementContent = {
   eligibility: {
     blocks: [
       {
-        title: 'Who can take part',
+        title: 'Who Can Take Part',
         points: [
           'Final-year UG and PG students who have registered with the Placement Cell',
           'At least 60% aggregate marks, or as set by the company',
@@ -74,7 +74,7 @@ export const placementContent: PlacementContent = {
         ],
       },
       {
-        title: 'How to register',
+        title: 'How to Register',
         steps: [
           'Register with the Placement Cell at the start of your final year.',
           'Upload your latest résumé and mark sheets on the Student Portal.',
@@ -83,7 +83,7 @@ export const placementContent: PlacementContent = {
         ],
       },
       {
-        title: 'One student, one job',
+        title: 'One Student, One Job',
         paragraphs: [
           'Once you accept an offer, you may only take part in drives by companies offering a salary of ₹6 LPA or more ("dream companies"), so that more students get a chance.',
         ],

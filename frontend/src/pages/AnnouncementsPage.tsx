@@ -5,7 +5,7 @@ import { AnnouncementDirectory } from '@/features/announcements'
 import { useDocumentTitle } from '@/hooks'
 
 /**
- * /announcements - every announcement in full, newest first, under a filter bar (search, academic year, department,
+ * /announcements - every announcement as a small card, newest first, under a filter bar (search, academic year, department,
  * category, date) like the Events page's filters. /announcements/:id opens the same page at that announcement. The
  * announcements are the ones the home page's noticeboard shows under its Announcements tab.
  */

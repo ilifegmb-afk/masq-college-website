@@ -1,6 +1,7 @@
 import { FacultyCard, ResourceCard } from '@/components/cards'
 import { ContentPanel, PanelHeading } from '@/components/ui'
 import type { LibraryDetail } from '@/types/library'
+import { HodCard } from '../departments/HodCard'
 import { CatalogueTable } from './CatalogueTable'
 import { JournalsTable } from './JournalsTable'
 
@@ -21,14 +22,20 @@ export function GeneralView({ library }: ViewProps) {
 }
 
 export function FacultyView({ library }: ViewProps) {
-  // The librarian first, then the other staff.
-  const staff = [...library.staff].sort((a, b) => Number(b.isHead ?? false) - Number(a.isHead ?? false))
+  // The librarian on a highlighted card of their own, then the other staff.
+  const librarian = library.staff.find((member) => member.isHead)
+  const others = library.staff.filter((member) => member !== librarian)
 
   return (
     <div>
       <PanelHeading title="Faculty" description="The librarian and library staff who look after the collection and help readers." />
+      {librarian && (
+        <div className="mb-5">
+          <HodCard member={librarian} badge="Librarian" label="Librarian" />
+        </div>
+      )}
       <ul className="grid gap-5 md:grid-cols-2">
-        {staff.map((member) => (
+        {others.map((member) => (
           <li key={member.id}>
             <FacultyCard member={member} detailsHref={`/faculty/${member.id}`} />
           </li>
@@ -57,7 +64,7 @@ export function JournalsView({ library }: ViewProps) {
 export function EResourcesView({ library }: ViewProps) {
   return (
     <ContentPanel title="E-Resources" content={library.content.eResources}>
-      <ul className="space-y-4">
+      <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {library.eResources.map((resource) => (
           <li key={resource.id}>
             <ResourceCard resource={resource} />

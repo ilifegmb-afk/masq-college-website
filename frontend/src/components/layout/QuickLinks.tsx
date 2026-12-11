@@ -120,11 +120,12 @@ export function QuickLinks({ menu, login }: QuickLinksProps) {
             </ul>
 
             <p className="mt-5 px-1 text-[11px] font-semibold uppercase tracking-widest text-body">{menu.label}</p>
-            <ul className="mt-2 grid grid-cols-3 gap-1">
+            {/* Three to a row; a shorter last row is centred. */}
+            <ul className="mt-2 flex flex-wrap justify-center gap-y-1">
               {menu.links.map((link) => {
                 const Icon = quickLinkIcons[link.icon]
                 return (
-                  <motion.li key={link.id} variants={tileVariants}>
+                  <motion.li key={link.id} variants={tileVariants} className="w-1/3 px-0.5">
                     <AppLink
                       href={link.href}
                       onClick={close}

@@ -17,7 +17,7 @@ export function FlashNewsTicker({ content, className }: FlashNewsTickerProps) {
   if (content.items.length === 0) return null
 
   return (
-    <div role="region" aria-label={content.label} className={cn('bg-heading/75 py-1 text-white backdrop-blur-sm', className)}>
+    <div role="region" aria-label={content.label} className={cn('bg-heading/45 py-1 text-white backdrop-blur-sm', className)}>
       <Marquee
         pauseOnHover
         reducedMotion="scroll"
@@ -28,7 +28,7 @@ export function FlashNewsTicker({ content, className }: FlashNewsTickerProps) {
           <span key={item.id} className="flex items-center gap-3 whitespace-nowrap text-sm">
             <span aria-hidden className="h-1.5 w-1.5 shrink-0 rounded-full bg-rose-400" />
             {item.href ? (
-              <a href={item.href} className="transition-colors hover:text-rose-200 hover:underline">
+              <a href={item.href} className="transition-colors hover:text-rose-200">
                 {item.text}
               </a>
             ) : (

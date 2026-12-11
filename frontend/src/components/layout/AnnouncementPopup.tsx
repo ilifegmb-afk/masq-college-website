@@ -136,7 +136,7 @@ export function AnnouncementPopup({ announcement }: { announcement: Announcement
                 ref={closeAllRef}
                 type="button"
                 onClick={closeAll}
-                className="group flex items-center gap-2 rounded-full bg-white/15 px-4 py-2 text-sm font-semibold text-white ring-1 ring-white/30 transition-colors hover:bg-white hover:text-heading"
+                className="group flex items-center gap-2 rounded-full bg-white/15 px-4 py-2 text-sm font-semibold text-white ring-1 ring-white/30 transition-colors hover:cursor-pointer hover:bg-white hover:text-heading"
               >
                 Close all
                 <FiX aria-hidden className="transition-transform duration-300 group-hover:rotate-90" />
@@ -216,7 +216,7 @@ export function AnnouncementPopup({ announcement }: { announcement: Announcement
                     type="button"
                     onClick={() => step(by)}
                     aria-label={by < 0 ? 'Previous announcement' : 'Next announcement'}
-                    className="grid h-11 w-11 place-items-center rounded-full bg-white/15 text-white ring-1 ring-white/30 transition-colors hover:bg-white hover:text-heading"
+                    className="grid h-11 w-11 place-items-center rounded-full bg-white/15 text-white ring-1 ring-white/30 transition-colors hover:cursor-pointer hover:bg-white hover:text-heading"
                   >
                     {by < 0 ? <FiArrowLeft aria-hidden /> : <FiArrowRight aria-hidden />}
                   </button>
@@ -301,12 +301,12 @@ function AnnouncementCard({ item, isFront, slideSeconds, paused, onTimeUp, onSho
         tabIndex={isFront ? undefined : -1}
         aria-label={`Close: ${item.title}`}
         className={cn(
-          'absolute right-3 top-3 z-10 grid h-9 w-9 place-items-center rounded-full ring-1 transition-colors',
+          'absolute right-3 top-3 z-10 grid h-9 w-9 place-items-center hover:cursor-pointer rounded-full ring-1 transition-colors',
           // See-through like the arrow buttons. Over a photo it carries a light navy tint, so the white ✕ shows even
           // on a bright picture; on a plain white card the colours are the other way round.
           item.imageUrl
             ? 'bg-heading/35 text-white ring-white/40 backdrop-blur-sm hover:bg-white hover:text-heading'
-            : 'bg-heading/5 text-heading ring-heading/15 hover:bg-heading hover:text-white',
+            : 'bg-heading/5 text-heading ring-heading/15 hover:bg-heading hover:text-white ',
         )}
       >
         <FiX aria-hidden />
@@ -314,10 +314,10 @@ function AnnouncementCard({ item, isFront, slideSeconds, paused, onTimeUp, onSho
 
       {/* Front card: time left before the slider moves on (the end of this bar moves it on). */}
       {isFront && slideSeconds > 0 && (
-        <div aria-hidden className="absolute inset-x-0 bottom-0 h-1 bg-line">
+        <div aria-hidden className="absolute inset-x-0 bottom-0 h-1  bg-line">
           <div
             onAnimationEnd={onTimeUp}
-            className="h-full origin-left animate-countdown bg-linear-to-r from-primary to-secondary"
+            className="h-full origin-left animate-countdown  bg-linear-to-r from-primary to-secondary"
             style={{ animationDuration: `${slideSeconds}s`, animationPlayState: paused ? 'paused' : 'running' }}
           />
         </div>
@@ -330,7 +330,7 @@ function AnnouncementCard({ item, isFront, slideSeconds, paused, onTimeUp, onSho
         tabIndex={-1}
         aria-hidden
         className={cn(
-          'absolute inset-0 z-20 bg-heading/30 transition-opacity duration-500',
+          'absolute inset-0 z-20 bg-heading/30 transition-opacity duration-500 hover:cursor-pointer',
           isFront ? 'pointer-events-none opacity-0' : 'opacity-100',
         )}
       />

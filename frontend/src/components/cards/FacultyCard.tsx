@@ -15,7 +15,7 @@ export function FacultyCard({ member, detailsHref }: { member: StaffMember; deta
 
       <div className="min-w-0 flex-1">
         <h3 className="text-base">{member.name}</h3>
-        <p className="text-sm font-medium text-primary">{member.designation}</p>
+        <p className="text-sm font-medium text-[#3e4663]">{member.designation}</p>
         <p className="mt-0.5 text-sm">{member.qualification}</p>
 
         <MetaList

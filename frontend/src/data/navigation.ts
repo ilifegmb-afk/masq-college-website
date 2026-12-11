@@ -13,7 +13,7 @@ const departmentLinks: NavItem[] = departments.map((department) => ({
 
 // The Academics menu panel. The backend will send these lists already grouped.
 
-/** The levels a department teaches, in degree order, e.g. "UG · PG · Ph.D." */
+/** The levels a department teaches, in degree order, e.g. "UG · PG · Research" */
 const levelsOf = (departmentId: string) =>
   degrees
     .filter((degree) =>
@@ -71,7 +71,7 @@ export const navigation: Navigation = {
           children: [
             { id: 'undergraduate', label: 'Undergraduate (UG)', href: '/academics/programmes/ug' },
             { id: 'postgraduate', label: 'Postgraduate (PG)', href: '/academics/programmes/pg' },
-            { id: 'doctoral', label: 'Doctoral (Ph.D.)', href: '/academics/programmes/phd' },
+            { id: 'doctoral', label: 'Research', href: '/academics/programmes/phd' },
           ],
         },
         { id: 'departments', label: 'Departments', searchable: true, children: departmentLinks },
@@ -221,10 +221,14 @@ export const navigation: Navigation = {
       { id: 'transport', icon: 'transport', label: 'Transport', href: '/student-corner/transport' },
       { id: 'alumni', icon: 'alumni', label: 'Alumni', href: '/alumni' },
       { id: 'naac', icon: 'naac', label: 'NAAC', href: '/iqac/naac' },
+      { id: 'contact', icon: 'contact', label: 'Contact Us', href: '/contact' },
     ],
   },
   // The owl mascot with its sign in the bottom-left corner. Remove it once admissions close.
   admissionBadge: { title: 'Admissions Open', subtitle: '2026-27', label: 'Apply Now', href: '/admissions' },
+  // The "Live now" pill above the owl. Remove it when nothing is live. It links straight to the live stream's own page
+  // (/videos/<video id>), where the stream starts playing, not to the list of live videos.
+  liveBadge: { label: 'Live Now', title: 'Graduation Day 2026', subtitle: 'Main Auditorium · Day 2', cta: 'Watch', href: '/videos/graduation-day-2026-live' },
   headerAction: { label: 'Admission', href: '/admissions' },
   academicsPanel: {
     title: 'Academics',

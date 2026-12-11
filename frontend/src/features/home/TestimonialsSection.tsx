@@ -1,9 +1,11 @@
 import { useId, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { FiArrowLeft, FiArrowRight } from 'react-icons/fi'
-import { AvatarCircles, BlurFade, Rating, Section } from '@/components/ui'
+import { LuSend } from 'react-icons/lu'
+import { AvatarCircles, BlurFade, Rating, Section, SectionHeading } from '@/components/ui'
+import { useInView, usePrefersReducedMotion } from '@/hooks'
 import { cn, easeSmooth, initialsOf } from '@/lib'
-import type { LinkItem } from '@/types/common'
+import type { LinkItem, SectionIntro } from '@/types/common'
 import type { Testimonial } from '@/types/home'
 
 /** How many people the home page shows; the rest are counted in the "+N" link. */
@@ -14,6 +16,7 @@ const STACK_FACES = 4
 const faded = 'opacity-60 grayscale-[40%] group-hover:opacity-100 group-hover:grayscale-0'
 
 interface TestimonialsSectionProps {
+  intro: SectionIntro
   items: Testimonial[]
   /** Where the "+N more" faces lead, e.g. the alumni page. */
   allLink: LinkItem
@@ -25,7 +28,7 @@ interface TestimonialsSectionProps {
  * when there are more than six, the rest of the second row holds a stack of faces ending in "+N" that leads to the
  * alumni page.
  */
-export function TestimonialsSection({ items, allLink }: TestimonialsSectionProps) {
+export function TestimonialsSection({ intro, items, allLink }: TestimonialsSectionProps) {
   const baseId = useId()
   const shown = items.slice(0, SHOWN)
   const rest = items.slice(SHOWN)
@@ -37,7 +40,7 @@ export function TestimonialsSection({ items, allLink }: TestimonialsSectionProps
 
   return (
     <Section id="testimonials">
-      <div className="grid items-center gap-12 lg:grid-cols-2">
+      <div className="grid items-center gap-12 lg:grid-cols-2 lg:items-stretch">
         <BlurFade>
           <QuoteCard
             item={active}
@@ -49,7 +52,14 @@ export function TestimonialsSection({ items, allLink }: TestimonialsSectionProps
           />
         </BlurFade>
 
-        <BlurFade delay={0.1}>
+        {/* The heading and the faces in one column. On wide screens it is as tall as the quote card: the padding matches
+            the room around the card, so the title starts at its top edge and the faces end at its bottom edge. */}
+        <BlurFade delay={0.1} className="flex flex-col lg:justify-between lg:gap-6 lg:pt-10 lg:pb-3">
+          <div className="relative">
+            <SectionHeading intro={intro} align="center" className="lg:mb-0" />
+            <PaperPlane />
+          </div>
+
           {/* Four people in the first row, two in the second, and the "+N more" link in the second row's last two
               places. The tab list adds no box of its own (contents), so its buttons and the link share one grid. */}
           <div className="grid grid-cols-4 gap-3 sm:gap-5">
@@ -111,6 +121,74 @@ export function TestimonialsSection({ items, allLink }: TestimonialsSectionProps
         </BlurFade>
       </div>
     </Section>
+  )
+}
+
+/** The plane's path, in pixels of its 112 x 72 box: along the bottom, once round a loop, then up and away. */
+const FLIGHT = 'M4 62C30 66 62 54 60 36C58 22 40 24 42 38C45 54 76 40 98 14'
+
+/**
+ * A paper plane to the right of the title. When it first scrolls into view it flies a loop-the-loop, drawing its dashed
+ * trail behind it; from then on it hovers at the end of the trail, bobbing and tipping as if riding the wind, while the
+ * dashes stream backwards. Left out where the column is too narrow to have room beside the title.
+ */
+function PaperPlane() {
+  const maskId = useId()
+  const reducedMotion = usePrefersReducedMotion()
+  const { ref, inView } = useInView<HTMLSpanElement>()
+  const [arrived, setArrived] = useState(false)
+  const flying = inView || reducedMotion
+  const flight = { duration: reducedMotion ? 0 : 2.4, ease: 'easeInOut' } as const
+  const hover = { duration: 2.6, repeat: Infinity, ease: 'easeInOut' } as const
+
+  return (
+    <span
+      ref={ref}
+      aria-hidden
+      className="pointer-events-none absolute -top-6 -right-2 hidden h-[72px] w-28 sm:block lg:hidden xl:block"
+    >
+      <svg viewBox="0 0 112 72" fill="none" className="absolute inset-0 h-full w-full text-secondary/60">
+        {/* The dashed trail shows only as far as the plane has flown: this mask is drawn along with it. */}
+        <mask id={maskId} maskUnits="userSpaceOnUse" x="0" y="0" width="112" height="72">
+          <motion.path
+            d={FLIGHT}
+            stroke="white"
+            strokeWidth="6"
+            initial={{ pathLength: 0 }}
+            animate={{ pathLength: flying ? 1 : 0 }}
+            transition={flight}
+          />
+        </mask>
+        <motion.path
+          d={FLIGHT}
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          strokeDasharray="4 5"
+          mask={`url(#${maskId})`}
+          // One dash and gap (9px) at a time, so the loop has no visible jump.
+          animate={arrived && !reducedMotion ? { strokeDashoffset: [0, 9] } : undefined}
+          transition={{ duration: 0.8, repeat: Infinity, ease: 'linear' }}
+        />
+      </svg>
+      <motion.span
+        style={{ offsetPath: `path('${FLIGHT}')`, offsetRotate: 'auto' }}
+        initial={{ offsetDistance: '0%', opacity: 0 }}
+        animate={flying ? { offsetDistance: '100%', opacity: 1 } : undefined}
+        transition={{ ...flight, opacity: { duration: 0.2 } }}
+        onAnimationComplete={() => setArrived(true)}
+        className="absolute top-0 left-0"
+      >
+        {/* The icon points up and to the right; turned to point along the path. */}
+        <motion.span
+          animate={arrived && !reducedMotion ? { y: [0, -5, 0, 3, 0], rotate: [0, -10, 0, 6, 0] } : undefined}
+          transition={hover}
+          className="block"
+        >
+          <LuSend className="rotate-45 text-2xl text-primary" />
+        </motion.span>
+      </motion.span>
+    </span>
   )
 }
 

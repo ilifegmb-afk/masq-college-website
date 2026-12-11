@@ -129,17 +129,14 @@ export function HeroSlider({ content }: { content: HeroContent }) {
               initial={false}
               animate={{ scale: zoomedIn ? 1.1 : 1 }}
               transition={zoomedIn ? { duration: 0 } : { duration: AUTOPLAY_MS / 1000 + WIPE_S + 1, ease: 'easeOut' }}
-              className="absolute inset-0 h-full w-full object-cover"
+              // object-top: where the photo is cropped to fit, the bottom goes, not the top, which holds the college's name
+              // on the signs and banners. The zoom also grows from the top, for the same reason.
+              style={{ transformOrigin: 'top center' }}
+              className="absolute inset-0 h-full w-full object-cover object-top"
             />
           </motion.div>
         )
       })}
-
-      {/* Soft shading at the top and bottom, so the news strip and the dots stay readable on any photo. */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 z-30 bg-linear-to-b from-black/35 via-transparent via-35% to-black/30"
-      />
 
       {count > 1 && (
         <>

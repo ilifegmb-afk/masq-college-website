@@ -29,7 +29,7 @@ export const iqacContent: IqacContent = {
       },
     ],
     certificates: [
-      { id: 'iqac-constitution', title: 'IQAC constitution order', issuedBy: 'Governing Body', year: '2025-26', url: '/files/iqac/certificates/iqac-constitution-2025-26.pdf' },
+      { id: 'iqac-constitution', title: 'IQAC Constitution Order', issuedBy: 'Governing Body', year: '2025-26', url: '/files/iqac/certificates/iqac-constitution-2025-26.pdf' },
     ],
   },
 
@@ -51,14 +51,16 @@ export const iqacContent: IqacContent = {
         ],
       },
       {
-        title: 'Accreditation history',
+        title: 'Accreditation History',
         points: ['Cycle 3 (2023): "A" Grade', 'Cycle 2 (2016): "A" Grade', 'Cycle 1 (2009): "B+" Grade'],
       },
     ],
+    // TEMPORARY: the first two use a generic sample preview until the real scans are uploaded; the third has none,
+    // so the page shows both kinds of certificate card.
     certificates: [
-      { id: 'naac-cycle-3', title: 'NAAC accreditation certificate - Cycle 3', issuedBy: 'NAAC', year: '2023', url: '/files/iqac/naac/certificate-cycle-3.pdf' },
-      { id: 'naac-cycle-2', title: 'NAAC accreditation certificate - Cycle 2', issuedBy: 'NAAC', year: '2016', url: '/files/iqac/naac/certificate-cycle-2.pdf' },
-      { id: 'naac-cycle-1', title: 'NAAC accreditation certificate - Cycle 1', issuedBy: 'NAAC', year: '2009', url: '/files/iqac/naac/certificate-cycle-1.pdf' },
+      { id: 'naac-cycle-3', title: 'NAAC Accreditation Certificate - Cycle 3', issuedBy: 'NAAC', year: '2023', url: '/files/iqac/naac/certificate-cycle-3.pdf', imageUrl: '/images/certificates/sample-certificate.svg' },
+      { id: 'naac-cycle-2', title: 'NAAC Accreditation Certificate - Cycle 2', issuedBy: 'NAAC', year: '2016', url: '/files/iqac/naac/certificate-cycle-2.pdf', imageUrl: '/images/certificates/sample-certificate.svg' },
+      { id: 'naac-cycle-1', title: 'NAAC Accreditation Certificate - Cycle 1', issuedBy: 'NAAC', year: '2009', url: '/files/iqac/naac/certificate-cycle-1.pdf' },
     ],
   },
 
@@ -71,8 +73,8 @@ export const iqacContent: IqacContent = {
       },
     ],
     certificates: [
-      { id: 'nirf-2025-cert', title: 'NIRF 2025 participation certificate', issuedBy: 'Ministry of Education', year: '2025', url: '/files/iqac/nirf/certificate-2025.pdf' },
-      { id: 'nirf-2024-cert', title: 'NIRF 2024 participation certificate', issuedBy: 'Ministry of Education', year: '2024', url: '/files/iqac/nirf/certificate-2024.pdf' },
+      { id: 'nirf-2025-cert', title: 'NIRF 2025 Participation Certificate', issuedBy: 'Ministry of Education', year: '2025', url: '/files/iqac/nirf/certificate-2025.pdf' },
+      { id: 'nirf-2024-cert', title: 'NIRF 2024 Participation Certificate', issuedBy: 'Ministry of Education', year: '2024', url: '/files/iqac/nirf/certificate-2024.pdf' },
     ],
   },
 
@@ -83,12 +85,12 @@ export const iqacContent: IqacContent = {
           'Every year the college submits its data to the All India Survey on Higher Education (AISHE), run by the Ministry of Education. The certificates of submission are below.',
         ],
       },
-      { title: 'AISHE code', paragraphs: ['C-00000'] },
+      { title: 'AISHE Code', paragraphs: ['C-00000'] },
     ],
     certificates: [
-      { id: 'aishe-2024-25', title: 'AISHE certificate 2024-25', issuedBy: 'Ministry of Education', year: '2024-25', url: '/files/iqac/aishe/certificate-2024-25.pdf' },
-      { id: 'aishe-2023-24', title: 'AISHE certificate 2023-24', issuedBy: 'Ministry of Education', year: '2023-24', url: '/files/iqac/aishe/certificate-2023-24.pdf' },
-      { id: 'aishe-2022-23', title: 'AISHE certificate 2022-23', issuedBy: 'Ministry of Education', year: '2022-23', url: '/files/iqac/aishe/certificate-2022-23.pdf' },
+      { id: 'aishe-2024-25', title: 'AISHE Certificate 2024-25', issuedBy: 'Ministry of Education', year: '2024-25', url: '/files/iqac/aishe/certificate-2024-25.pdf' },
+      { id: 'aishe-2023-24', title: 'AISHE Certificate 2023-24', issuedBy: 'Ministry of Education', year: '2023-24', url: '/files/iqac/aishe/certificate-2023-24.pdf' },
+      { id: 'aishe-2022-23', title: 'AISHE Certificate 2022-23', issuedBy: 'Ministry of Education', year: '2022-23', url: '/files/iqac/aishe/certificate-2022-23.pdf' },
     ],
   },
 
@@ -101,8 +103,8 @@ export const iqacContent: IqacContent = {
       },
     ],
     certificates: [
-      { id: 'aqar-ack-2024-25', title: 'AQAR 2024-25 acknowledgement', issuedBy: 'NAAC', year: '2024-25', url: '/files/iqac/aqar/acknowledgement-2024-25.pdf' },
-      { id: 'aqar-ack-2023-24', title: 'AQAR 2023-24 acknowledgement', issuedBy: 'NAAC', year: '2023-24', url: '/files/iqac/aqar/acknowledgement-2023-24.pdf' },
+      { id: 'aqar-ack-2024-25', title: 'AQAR 2024-25 Acknowledgement', issuedBy: 'NAAC', year: '2024-25', url: '/files/iqac/aqar/acknowledgement-2024-25.pdf' },
+      { id: 'aqar-ack-2023-24', title: 'AQAR 2023-24 Acknowledgement', issuedBy: 'NAAC', year: '2023-24', url: '/files/iqac/aqar/acknowledgement-2023-24.pdf' },
     ],
   },
 }
