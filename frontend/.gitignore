@@ -24,4 +24,3 @@ dist-ssr
 *.sln
 *.sw?
 frontend/public/images/events/*backup*.json
-.env
