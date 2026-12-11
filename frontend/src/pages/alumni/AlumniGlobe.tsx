@@ -54,27 +54,34 @@ export function AlumniGlobe({ campus, chapters, className }: AlumniGlobeProps) {
       ...chapters.map((chapter) => ({ location: chapter.location, size: 0.06 })),
     ]
 
-    const globe = createGlobe(canvas, {
-      width: width * 2,
-      height: width * 2,
-      devicePixelRatio: 2,
-      phi,
-      theta: 0.25,
-      dark: 0,
-      diffuse: 0.4,
-      mapSamples: 16000,
-      mapBrightness: 1.2,
-      baseColor: [1, 1, 1],
-      markerColor: CHAPTER_COLOUR,
-      glowColor: [1, 1, 1],
-      markers,
-      onRender: (state) => {
-        if (pointerX.current === null && !reducedMotion) phi += SPIN_SPEED
-        state.phi = phi + smoothDragTurn.get()
-        state.width = width * 2
-        state.height = width * 2
-      },
-    })
+    let globe: ReturnType<typeof createGlobe>
+    try {
+      globe = createGlobe(canvas, {
+        width: width * 2,
+        height: width * 2,
+        devicePixelRatio: 2,
+        phi,
+        theta: 0.25,
+        dark: 0,
+        diffuse: 0.4,
+        mapSamples: 16000,
+        mapBrightness: 1.2,
+        baseColor: [1, 1, 1],
+        markerColor: CHAPTER_COLOUR,
+        glowColor: [1, 1, 1],
+        markers,
+        onRender: (state) => {
+          if (pointerX.current === null && !reducedMotion) phi += SPIN_SPEED
+          state.phi = phi + smoothDragTurn.get()
+          state.width = width * 2
+          state.height = width * 2
+        },
+      })
+    } catch {
+      // The browser cannot draw WebGL (hardware acceleration is off, or the graphics driver is blocked). cobe throws
+      // then; without this the whole page would go blank. The page goes on without the globe.
+      return
+    }
 
     const onResize = () => {
       width = canvas.offsetWidth
