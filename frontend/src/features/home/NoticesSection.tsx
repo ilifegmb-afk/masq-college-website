@@ -15,7 +15,10 @@ interface NoticesSectionProps {
   vision: VisionContent
 }
 
-/** Vision & mission beside the noticeboard (announcements plus the notice categories). */
+/**
+ * Vision & mission beside the noticeboard (announcements plus the notice categories). As wide as the header, so the
+ * Vision & Mission panel lines up with the college logo above.
+ */
 export function NoticesSection({ content, vision }: NoticesSectionProps) {
   return (
     <Section id="notices" tone="muted" wide>

@@ -9,17 +9,9 @@ export const admissionLanding: AdmissionLanding = {
   applyUrl: applicationUrl,
 
   hero: {
-    title: 'Your future starts on our campus',
-    highlight: 'our campus',
-    description:
-      'Learn from experienced teachers in modern labs and a well-stocked library, play in our indoor stadium and travel safely by college bus. Admissions are open for undergraduate, postgraduate and research programmes.',
-    slides: [
-      { url: '/images/hero/gemini-1.webp', alt: 'Students walking past the main college building', caption: 'Main campus' },
-      { url: '/images/hero/gemini-2.webp', alt: 'A volleyball match in the college indoor stadium', caption: 'Indoor stadium' },
-      { url: '/images/hero/campus.webp', alt: 'College buildings beside a wide green lawn', caption: 'Campus grounds' },
-      { url: '/images/hero/gemini-3.webp', alt: 'Graduates throwing their caps in the air on Graduation Day', caption: 'Graduation Day' },
-    ],
-    deadline: { label: 'Last date for UG applications', value: '31 May' },
+    title: 'Our campus',
+    // The file name has a space in it, written %20 in a web address.
+    videoUrl: '/MASQ%20campus.mp4',
   },
 
   campusPhotos: [

@@ -7,15 +7,17 @@ import { AboutNetwork } from './AboutNetwork'
 import { AlumniChapters } from './AlumniChapters'
 import { AlumniEvents } from './AlumniEvents'
 import { AlumniHero } from './AlumniHero'
+import { AlumniStats } from './AlumniStats'
 import { NotableAlumni } from './NotableAlumni'
 import { RegisterAlumni } from './RegisterAlumni'
 
 /** The header's links to the page's sections. */
 const links = [
   { id: 'about', label: 'About' },
-  { id: 'events', label: 'Events' },
-  { id: 'chapters', label: 'Chapters' },
   { id: 'notable', label: 'Notable Alumni' },
+   { id: 'chapters', label: 'Chapters' },
+  { id: 'events', label: 'Events' }
+ 
 ]
 
 /**
@@ -50,10 +52,11 @@ export function AlumniPage() {
       }
     >
       <AlumniHero hero={content.hero} chapters={alumni.chapters} />
-      <AboutNetwork about={content.about} members={alumni.members} membersIntro={content.intros.members} />
-      <AlumniEvents events={home.events.items} description={content.intros.events} />
-      <AlumniChapters chapters={alumni.chapters} description={content.intros.chapters} />
+      <AlumniStats hero={content.hero} chapters={alumni.chapters} />
       <NotableAlumni people={alumni.notable} description={content.intros.notable} />
+      <AlumniChapters chapters={alumni.chapters} description={content.intros.chapters} />
+      <AlumniEvents events={home.events.items} description={content.intros.events} />
+      <AboutNetwork about={content.about} members={alumni.members} membersIntro={content.intros.members} />
       <RegisterAlumni content={content.register} chapters={alumni.chapters} />
     </StandaloneLayout>
   )

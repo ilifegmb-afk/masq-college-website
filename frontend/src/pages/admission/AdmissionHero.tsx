@@ -1,189 +1,176 @@
-import { useRef, useState } from 'react'
-import { AnimatePresence, motion, useInView } from 'motion/react'
-import { FiCalendar } from 'react-icons/fi'
-import { BlurFade, ButtonLink, Container, HighlightedTitle } from '@/components/ui'
-import { useAutoplay, useCountUp, useFormatters, usePrefersReducedMotion, useSplashGone } from '@/hooks'
+import { useEffect, useRef, useState } from 'react'
+import { useInView } from 'motion/react'
+import { FiPause, FiPlay } from 'react-icons/fi'
+import { BlurFade, Container, HighlightedTitle } from '@/components/ui'
+import { useAutoplay, usePrefersReducedMotion, useSplashGone } from '@/hooks'
 import { cn } from '@/lib'
-import type { AdmissionLanding } from '@/types/admissions'
-import type { StatItem } from '@/types/home'
+import type { AdmissionLanding, CampusFacility } from '@/types/admissions'
 import { ApplyButton } from './ApplyButton'
+import { facilityIcons } from './facilityIcons'
 
-/** How long each campus photo stays before the next one fades in, in milliseconds. */
-const SLIDE_MS = 5000
+/** How long each facility stays highlighted in the strip before the next one, in milliseconds. */
+const FACILITY_MS = 4000
 
 interface AdmissionHeroProps {
   landing: AdmissionLanding
-  /** The college's headline figures (the same as on the home page). */
-  stats: StatItem[]
 }
 
 /**
- * The top of the Admission page, on a soft blue and violet wash: an "Open" label with the year, the title, a few
- * lines about the campus, the Apply Now button, and the college's figures counting up. On the right, campus photos
- * fade from one to the next with a slow zoom, with the last date to apply on a small card beside them.
+ * The top of the Admission page: the campus video fills the window below the header, playing on a loop without sound.
+ * Over its lower part: the admissions year, the title and the Apply Now button on a soft dark glow (not a tint over the
+ * whole video), and below them a strip of the campus facilities, each a link to its place in the Facilities section.
+ * The strip highlights one facility after another while the video plays. A small button in the corner pauses both;
+ * with reduced motion they start paused.
  */
-export function AdmissionHero({ landing, stats }: AdmissionHeroProps) {
-  const { hero, session, applyUrl } = landing
+export function AdmissionHero({ landing }: AdmissionHeroProps) {
+  const { hero, session, applyUrl, facilities } = landing
+  const sectionRef = useRef<HTMLElement>(null)
+  const videoRef = useRef<HTMLVideoElement>(null)
+  const reducedMotion = usePrefersReducedMotion()
+  const splashGone = useSplashGone()
+  // Scrolled out of sight, the video waits, so it does not keep the browser busy further down the page.
+  const onScreen = useInView(sectionRef)
+  const [paused, setPaused] = useState(reducedMotion)
+  const [ready, setReady] = useState(false)
+  const playing = splashGone && onScreen && !paused
+
+  useEffect(() => {
+    const video = videoRef.current
+    if (!video) return
+    if (playing) {
+      video.play().catch((error: unknown) => {
+        // The browser refused to start it on its own: show the play button so the visitor can.
+        if (error instanceof DOMException && error.name === 'NotAllowedError') setPaused(true)
+      })
+    } else {
+      video.pause()
+    }
+  }, [playing])
 
   return (
-    <section id="top" className="events-surface relative isolate overflow-hidden">
+    <section
+      ref={sectionRef}
+      id="top"
+      className="relative isolate h-[calc(100svh-4rem)] min-h-[36rem] overflow-hidden bg-heading lg:h-[calc(100svh-4.5rem)] lg:min-h-[34rem]"
+    >
+      {/* The first frame fades in once it has loaded, instead of popping in over the dark background. */}
+      <video
+        ref={videoRef}
+        src={hero.videoUrl}
+        muted
+        loop
+        playsInline
+        preload="auto"
+        aria-hidden
+        onLoadedData={() => setReady(true)}
+        className={cn('absolute inset-0 -z-20 h-full w-full object-cover transition-opacity duration-700', ready ? 'opacity-100' : 'opacity-0')}
+      />
+      {/* A soft dark glow behind the text in the lower left, so it reads on bright frames; the rest of the video is
+          left as it is. */}
       <div
         aria-hidden
-        className="dot-pattern absolute inset-0 -z-10 [mask-image:radial-gradient(ellipse_at_top_left,black,transparent_60%)]"
+        className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_bottom_left,rgb(0_0_0/0.55),transparent_65%)]"
       />
 
-      <Container className="grid items-center gap-14 py-12 lg:grid-cols-2 lg:gap-16 lg:py-20">
-        <div>
-          <BlurFade inView={false}>
-            <p className="inline-flex items-center gap-2.5 rounded-full bg-white py-1.5 pr-4 pl-1.5 text-sm font-semibold text-heading shadow-sm ring-1 ring-line">
-              <span className="flex items-center gap-1.5 rounded-full bg-linear-to-r from-primary to-secondary px-2.5 py-0.5 text-[0.65rem] tracking-wider text-white uppercase">
-                <span aria-hidden className="relative flex h-1.5 w-1.5">
-                  <span className="absolute inset-0 animate-ping rounded-full bg-white motion-reduce:animate-none" />
-                  <span className="relative h-1.5 w-1.5 rounded-full bg-white" />
-                </span>
-                Open
-              </span>
-              Admissions {session}
-            </p>
-          </BlurFade>
+      <button
+        type="button"
+        aria-label={paused ? 'Play the campus video' : 'Pause the campus video'}
+        onClick={() => setPaused((current) => !current)}
+        className="absolute top-4 right-4 grid h-10 w-10 place-items-center rounded-full bg-heading/40 text-white transition-colors hover:bg-heading/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:top-6 sm:right-6"
+      >
+        {paused ? <FiPlay aria-hidden className="translate-x-px" /> : <FiPause aria-hidden />}
+      </button>
 
-          <h1 className="mt-5 text-4xl leading-[1.1] tracking-tight sm:text-5xl xl:text-6xl">
-            <HighlightedTitle text={hero.title} highlight={hero.highlight} inView={false} />
-          </h1>
+      <Container className="flex h-full flex-col justify-end pt-20 pb-5 sm:pb-8">
+        <BlurFade inView={false}>
+          <p className="inline-flex items-center gap-2.5 rounded-full bg-heading/40 py-1.5 pr-4 pl-3 text-sm font-medium text-white ring-1 ring-white/15">
+            <span aria-hidden className="relative flex h-2 w-2">
+              <span className="absolute inset-0 animate-ping rounded-full bg-white motion-reduce:animate-none" />
+              <span className="relative h-2 w-2 rounded-full bg-white" />
+            </span>
+            Admissions {session} open
+          </p>
+        </BlurFade>
 
-          <BlurFade inView={false} delay={0.3}>
-            <p className="mt-6 max-w-xl text-lg">{hero.description}</p>
-          </BlurFade>
+        <h1 className="mt-5 max-w-3xl text-4xl leading-[1.1] tracking-tight text-white [text-shadow:0_2px_18px_rgb(0_0_0/0.35)] sm:text-5xl xl:text-6xl">
+          <HighlightedTitle text={hero.title} inView={false} />
+        </h1>
 
-          <BlurFade inView={false} delay={0.4} className="mt-9 flex flex-wrap items-center gap-4">
-            <ApplyButton href={applyUrl} size="lg" />
-            <ButtonLink href="#campus" variant="outline" className="rounded-full">
-              Explore the campus
-            </ButtonLink>
-          </BlurFade>
+        <BlurFade inView={false} delay={0.4} className="mt-7">
+          <ApplyButton href={applyUrl} size="lg" />
+        </BlurFade>
 
-          <BlurFade inView={false} delay={0.5}>
-            <Stats items={stats} />
-          </BlurFade>
-        </div>
-
-        <CampusSlideshow slides={hero.slides} deadline={hero.deadline} />
+        <BlurFade inView={false} delay={0.5} className="mt-8 lg:mt-10">
+          <FacilityStrip facilities={facilities} running={playing} />
+        </BlurFade>
       </Container>
     </section>
   )
 }
 
-/** The college's figures, counting up from zero once they are on screen. */
-function Stats({ items }: { items: StatItem[] }) {
-  const ref = useRef<HTMLDListElement>(null)
-  const seen = useInView(ref, { once: true })
-  const splashGone = useSplashGone()
-
-  return (
-    <dl ref={ref} className="mt-12 grid grid-cols-2 gap-6 border-t border-line pt-8 sm:grid-cols-4">
-      {items.map((item) => (
-        <Stat key={item.id} item={item} start={seen && splashGone} />
-      ))}
-    </dl>
-  )
-}
-
-function Stat({ item, start }: { item: StatItem; start: boolean }) {
-  const { number } = useFormatters()
-  const countRef = useCountUp(item.value, start, number)
-
-  return (
-    // The figure is shown above its label, but comes after it for screen readers (a term, then its value).
-    // justify-end keeps the figures in line at the top when one label wraps to two lines.
-    <div className="flex flex-col-reverse justify-end gap-1">
-      <dt className="text-sm">{item.label}</dt>
-      <dd className="text-3xl font-bold tracking-tight text-heading tabular-nums">
-        {/* The count is written into this span by useCountUp. */}
-        <span ref={countRef} />
-        {item.suffix}
-      </dd>
-    </div>
-  )
-}
-
 /**
- * Campus photos in a large rounded frame on a tilted gradient plate: each fades in over the last and zooms slowly
- * while it is shown, with its caption on a small tinted panel. The bars below the photo show (and pick) the current
- * one. A card beside the frame gives the last date to apply.
+ * The campus facilities in one row (two rows of three on phones) on a lightly tinted dark panel. While `running`, the
+ * highlight moves from one facility to the next, with a thin line filling up above the current one; pointing at the
+ * strip or moving into it with the keyboard holds it. Each facility links to its place in the Facilities section.
  */
-function CampusSlideshow({ slides, deadline }: Pick<AdmissionLanding['hero'], 'slides' | 'deadline'>) {
+function FacilityStrip({ facilities, running }: { facilities: CampusFacility[]; running: boolean }) {
   const [index, setIndex] = useState(0)
-  const reducedMotion = usePrefersReducedMotion()
-  const splashGone = useSplashGone()
-  useAutoplay(() => setIndex((current) => (current + 1) % slides.length), SLIDE_MS, splashGone && !reducedMotion && slides.length > 1, index)
-
-  const slide = slides[index]
-  if (!slide) return null
+  const [held, setHeld] = useState(false)
+  const cycling = running && !held && facilities.length > 1
+  useAutoplay(() => setIndex((current) => (current + 1) % facilities.length), FACILITY_MS, cycling, index)
 
   return (
-    <BlurFade inView={false} delay={0.2} className="relative mx-auto w-full max-w-xl lg:max-w-none">
-      <div
-        aria-hidden
-        className="absolute inset-0 -z-10 translate-x-4 translate-y-4 rotate-2 rounded-4xl bg-linear-to-br from-primary/30 to-secondary/30"
-      />
-      <div className="relative aspect-4/3 overflow-hidden rounded-4xl bg-surface shadow-2xl">
-        <AnimatePresence initial={false}>
-          <motion.img
-            key={slide.url}
-            src={slide.url}
-            alt={slide.alt}
-            // The slow zoom is a whole `transform` string, so the browser runs it on the graphics card for as long as the
-            // photo shows; with reduced motion it holds still (MotionConfig does not cover `transform` strings).
-            initial={{ opacity: 0, transform: 'scale(1)' }}
-            animate={{ opacity: 1, transform: reducedMotion ? 'scale(1)' : 'scale(1.08)' }}
-            exit={{ opacity: 0 }}
-            transition={{
-              opacity: { duration: 0.8, ease: 'easeInOut' },
-              transform: { duration: (SLIDE_MS + 2000) / 1000, ease: 'linear' },
-            }}
-            className="absolute inset-0 h-full w-full object-cover"
-          />
-        </AnimatePresence>
-
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.p
-            key={slide.caption}
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -4, transition: { duration: 0.2 } }}
-            transition={{ duration: 0.4 }}
-            className="absolute top-4 left-4 rounded-lg bg-heading/40 px-3 py-1.5 text-sm font-medium text-white"
-          >
-            {slide.caption}
-          </motion.p>
-        </AnimatePresence>
-
-        <div className="absolute right-4 bottom-4 flex gap-1.5">
-          {slides.map((item, itemIndex) => (
-            <button
-              key={item.url}
-              type="button"
-              aria-label={`Show photo: ${item.caption}`}
-              aria-pressed={itemIndex === index}
-              onClick={() => setIndex(itemIndex)}
-              className={cn(
-                'h-1.5 rounded-full transition-all duration-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white',
-                itemIndex === index ? 'w-8 bg-white' : 'w-3 bg-white/50 hover:bg-white/80',
-              )}
-            />
-          ))}
-        </div>
-      </div>
-
-      <div className="absolute -bottom-7 left-4 flex animate-mascot-bob items-center gap-3 rounded-2xl bg-white py-3 pr-5 pl-3 shadow-xl ring-1 ring-line motion-reduce:animate-none sm:-left-8">
-        <span aria-hidden className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-linear-to-br from-primary to-secondary text-lg text-white">
-          <FiCalendar />
-        </span>
-        <div className="leading-tight">
-          <p className="text-xs">{deadline.label}</p>
-          <p className="mt-0.5 text-lg font-bold text-heading">{deadline.value}</p>
-        </div>
-      </div>
-    </BlurFade>
+    <nav
+      aria-label="Campus facilities"
+      onPointerEnter={() => setHeld(true)}
+      onPointerLeave={() => setHeld(false)}
+      onFocus={() => setHeld(true)}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setHeld(false)
+      }}
+      className="rounded-2xl bg-heading/50 ring-1 ring-white/10"
+    >
+      <ul className="grid grid-cols-3 lg:grid-cols-6">
+        {facilities.map((facility, itemIndex) => {
+          const Icon = facilityIcons[facility.icon]
+          const active = itemIndex === index
+          return (
+            <li key={facility.id} className="relative">
+              <span aria-hidden className="absolute inset-x-3 top-0 h-0.5 overflow-hidden rounded-full bg-white/15 lg:inset-x-4">
+                {/* A new line (new key) starts filling whenever the highlight starts moving again, in step with the
+                    timer, which also starts again; while held the line stays full. */}
+                {active && (
+                  <span
+                    key={cycling ? 'running' : 'held'}
+                    className={cn('block h-full origin-left bg-white', cycling && 'animate-fill-up')}
+                    style={cycling ? { animationDuration: `${FACILITY_MS}ms` } : undefined}
+                  />
+                )}
+              </span>
+              <a
+                href={`#facility-${facility.id}`}
+                onPointerEnter={() => setIndex(itemIndex)}
+                onFocus={() => setIndex(itemIndex)}
+                className={cn(
+                  'flex h-full flex-col items-center gap-2 rounded-2xl px-2 py-4 text-center text-xs font-medium transition-colors duration-300 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white sm:text-sm lg:flex-row lg:gap-3 lg:px-4 lg:text-left',
+                  active ? 'text-white' : 'text-white/70 hover:text-white',
+                )}
+              >
+                <span
+                  aria-hidden
+                  className={cn(
+                    'grid h-9 w-9 shrink-0 place-items-center rounded-xl text-lg transition-colors duration-300',
+                    active ? 'bg-white text-primary' : 'bg-white/10',
+                  )}
+                >
+                  <Icon />
+                </span>
+                {facility.title}
+              </a>
+            </li>
+          )
+        })}
+      </ul>
+    </nav>
   )
 }

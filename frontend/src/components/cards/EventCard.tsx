@@ -17,7 +17,7 @@ interface EventCardProps {
   skipFocus?: boolean
   /** A roomier card (e.g. on the Events page): a bigger title and a little more space around the text. */
   tall?: boolean
-  /** A small card (e.g. in a department's Activities tab): a wide, short photo, a smaller title and no description. */
+  /** A small card (e.g. in a department's Activities tab): a wide, short photo, a smaller title and two lines of description. */
   compact?: boolean
   className?: string
 }
@@ -150,10 +150,12 @@ export function EventCard({ event, skipFocus = false, tall = false, compact = fa
               >
                 {event.title}
               </h3>
-              {event.description && !compact && (
-                <div className={cn('border-t border-line', tall ? 'mt-3 pt-3' : 'mt-2.5 pt-2.5')}>
-                  {/* The clamp is on its own element: with the padding above, a cut-off fourth line would show through. */}
-                  <p className="line-clamp-3 text-sm leading-relaxed text-body">{event.description}</p>
+              {event.description && (
+                <div className={cn('border-t border-line', tall ? 'mt-3 pt-3' : compact ? 'mt-2 pt-2' : 'mt-2.5 pt-2.5')}>
+                  {/* The clamp is on its own element: with the padding above, a cut-off line would show through. */}
+                  <p className={cn('text-body', compact ? 'line-clamp-2 text-xs leading-relaxed' : 'line-clamp-3 text-sm leading-relaxed')}>
+                    {event.description}
+                  </p>
                 </div>
               )}
               {/* The tags as chips in different colours. The place and time are in the hover preview. */}

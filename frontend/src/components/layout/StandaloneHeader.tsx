@@ -76,13 +76,26 @@ export function StandaloneHeader({ title, links = [], action }: StandaloneHeader
         scrolled ? 'border-transparent shadow-[0_10px_30px_-18px_rgb(20_40_107/0.35)]' : 'border-line',
       )}
     >
+      {/* The same fixed width as the college header (1440px), so on large screens the logo and the button keep a gap
+          from the screen's edges. */}
       <Container wide className="flex h-16 items-center gap-3 sm:gap-4 lg:h-[4.5rem]">
         <a
           href="#top"
           onClick={closeMenu}
-          className="flex min-w-0 items-center gap-3 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
+          className="group flex min-w-0 items-center gap-3 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
         >
-          <img src={institute.logoUrl} alt="" className="h-10 w-10 shrink-0 object-contain lg:h-11 lg:w-11" />
+          <span className="relative block shrink-0 transition-transform group-hover:scale-105">
+            <img src={institute.logoUrl} alt="" className="h-10 w-10 object-contain lg:h-11 lg:w-11" />
+            {/* The same band of light as on the college header's logo, sweeping across it every few seconds. The logo
+                itself is the mask, so the light only falls on the logo, never on its transparent corners. */}
+            <span
+              aria-hidden
+              className="pointer-events-none absolute inset-0 overflow-hidden mask-contain mask-center mask-no-repeat motion-reduce:hidden"
+              style={{ maskImage: `url(${institute.logoUrl})` }}
+            >
+              <span className="absolute inset-y-0 -left-1/3 w-1/3 -skew-x-12 animate-logo-shine bg-linear-to-r from-transparent via-white/70 to-transparent" />
+            </span>
+          </span>
           <span aria-hidden className="hidden h-9 w-px shrink-0 bg-line sm:block" />
           <span className="min-w-0 leading-tight">
             <span className="line-clamp-2 text-sm font-bold tracking-tight text-heading sm:line-clamp-1 sm:text-base">{name}</span>
@@ -159,7 +172,7 @@ export function StandaloneHeader({ title, links = [], action }: StandaloneHeader
             transition={{ duration: 0.25 }}
             className="absolute inset-x-0 top-full border-y border-line bg-white shadow-lg lg:hidden"
           >
-            <Container wide className="py-3">
+            <Container className="py-3">
               <ul>
                 {links.map(({ id, label }) => (
                   <li key={id}>

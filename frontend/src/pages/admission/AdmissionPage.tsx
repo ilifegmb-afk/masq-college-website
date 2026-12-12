@@ -13,12 +13,12 @@ import { ProgrammesOffered } from './ProgrammesOffered'
 /**
  * /admission - the single Admission page that every "Apply Online" link opens in a new tab. It is not inside
  * MainLayout: its header is just the college name and the highlighted Apply Now button (see StandaloneLayout), and it
- * keeps the college footer. One long page: welcome with campus photos, campus life, facilities, programmes, how to
+ * keeps the college footer. One long page: the campus video, campus life, facilities, programmes, how to
  * apply, and a closing call to apply. Every Apply Now button opens the online application form in a new tab.
  * The detailed admission pages (/admissions/...) stay as they are.
  */
 export function AdmissionPage() {
-  const { home, institute } = useSite()
+  const { institute } = useSite()
   const { data: landing, error } = useAdmissionLanding()
 
   useDocumentTitle(landing ? `Admissions ${landing.session} | ${institute.name}` : undefined)
@@ -31,7 +31,7 @@ export function AdmissionPage() {
 
   return (
     <StandaloneLayout action={<ApplyButton href={landing.applyUrl} size="sm" pulse />}>
-      <AdmissionHero landing={landing} stats={home.stats.items} />
+      <AdmissionHero landing={landing} />
       <CampusLife rows={landing.campusPhotos} description={landing.intros.campus} />
       <CampusFacilities facilities={landing.facilities} description={landing.intros.facilities} />
       <ProgrammesOffered courses={landing.courses} description={landing.intros.programmes} />

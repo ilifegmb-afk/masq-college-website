@@ -10,19 +10,9 @@ interface AlumniHeroProps {
 
 /**
  * The top of the Alumni page, on a soft blue and violet wash: a small label, the title, a few lines about the network,
- * Register and Events buttons, and four figures (members, chapters, countries, year founded). On the right, a slowly
- * turning globe with the college and every chapter marked on it (see AlumniGlobe), with a small key below. The
- * chapter and country counts come from the chapters list, so they never disagree with the Chapters section.
+ * Register and Events buttons. On the right, a slowly turning globe with the college and every chapter marked on it (see AlumniGlobe), with a small key below.
  */
 export function AlumniHero({ hero, chapters }: AlumniHeroProps) {
-  const countries = new Set(chapters.map((chapter) => chapter.country)).size
-  const stats = [
-    { value: hero.members, label: 'Alumni members' },
-    { value: String(chapters.length), label: 'Chapters' },
-    { value: String(countries), label: 'Countries' },
-    { value: hero.founded, label: 'Founded' },
-  ]
-
   return (
     <section id="top" className="events-surface relative isolate scroll-mt-20 overflow-hidden">
       <div
@@ -55,18 +45,6 @@ export function AlumniHero({ hero, chapters }: AlumniHeroProps) {
             <ButtonLink href="#events" variant="outline">
               Alumni events
             </ButtonLink>
-          </BlurFade>
-
-          <BlurFade inView={false} delay={0.5}>
-            <dl className="mt-12 grid grid-cols-2 gap-x-6 gap-y-6 border-t border-line pt-8 sm:grid-cols-4">
-              {stats.map(({ value, label }) => (
-                // The figure is shown above its label, but comes after it for screen readers (a term, then its value).
-                <div key={label} className="flex flex-col-reverse gap-1">
-                  <dt className="text-sm">{label}</dt>
-                  <dd className="text-3xl font-bold tracking-tight text-heading">{value}</dd>
-                </div>
-              ))}
-            </dl>
           </BlurFade>
         </div>
 

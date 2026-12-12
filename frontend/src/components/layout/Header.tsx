@@ -50,12 +50,13 @@ export function Header({ layout }: { layout: HeaderLayout }) {
           className="dot-pattern absolute inset-0 -z-10 [mask-image:linear-gradient(to_right,black,transparent_35%,transparent_65%,black)]"
         />
 
-        {/* Wider than the page container, so the logo and the buttons sit closer to the screen edges.
+        {/* A fixed width (1440px), a little wider than the page's content: on large screens the logo and the buttons
+            keep a gap from the screen's edges.
             Columns: logo, name and accreditation logos (large screens) in one row | shortcut links (extra large
             screens) | buttons. */}
         <div
           className={cn(
-            'mx-auto grid w-full max-w-[96rem] grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-1 sm:gap-6 sm:px-6',
+            'mx-auto grid w-full max-w-360 grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-1 sm:gap-6 sm:px-6 lg:px-8',
             shortcuts.length > 0 && 'xl:grid-cols-[minmax(0,1fr)_auto_auto]',
           )}
         >
@@ -85,8 +86,9 @@ export function Header({ layout }: { layout: HeaderLayout }) {
                 style={nameStyle}
                 className={cn(
                   'text-balance text-sm leading-tight font-extrabold uppercase tracking-wider text-primary sm:text-xl',
-                  // A size smaller when the links are there too, until the window is wide enough for everything.
-                  shortcuts.length > 0 ? '2xl:text-2xl' : 'lg:text-2xl',
+                  // A size larger only when the shortcut links are not there: the header's width is fixed, so with
+                  // them it never has room for the larger name.
+                  shortcuts.length === 0 && 'lg:text-2xl',
                 )}
               >
                 {institute.name}
@@ -168,7 +170,7 @@ export function Header({ layout }: { layout: HeaderLayout }) {
       {/* data-menu-bar: the Academics panel opens just below this bar. */}
       <div data-menu-bar className="sticky top-0 z-40 border-y border-line bg-white shadow-sm">
         {/* Same width as the top bar, so the menu lines up with the logo and has room for every item. */}
-        <div className="mx-auto flex h-12 w-full max-w-[96rem] items-center justify-between gap-4 px-4 sm:px-6">
+        <div className="mx-auto flex h-12 w-full max-w-360 items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
           <button
             type="button"
             onClick={() => setMobileOpen(true)}

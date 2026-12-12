@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import type { ReactNode } from 'react'
 import { motion } from 'motion/react'
 import type { IconType } from 'react-icons'
-import { FiMail, FiMapPin, FiPhone, FiPhoneCall } from 'react-icons/fi'
+import { FiBriefcase, FiChevronDown, FiClock, FiMail, FiMapPin, FiPhone, FiPhoneCall } from 'react-icons/fi'
 import { BlurFade, TextReveal } from '@/components/ui'
 import { useSplashGone } from '@/hooks'
 import { cn, easeSmooth, formatAddress, toTelHref } from '@/lib'
@@ -23,10 +23,19 @@ interface MainRow {
   href?: string
 }
 
+interface InfoSection {
+  id: string
+  icon: IconType
+  label: string
+  content: ReactNode
+}
+
 /**
  * The left column of the Contact Us page: the college's name with a live "Open now" / "Closed now" status under it,
- * the address, phone and email, the offices to reach directly, and the office hours (today's row marked). It sits on the same navy-to-blue panel as the
- * inner pages' side menu (side-nav-surface), with a large faint phone outline turning into place in the corner.
+ * the phone, email and address, then an accordion of the offices to reach directly and the office hours (today's row
+ * marked) - one open at a time, both closed at first. It sits on the same navy-to-blue panel as the inner pages' side
+ * menu (side-nav-surface), with a large faint phone outline turning into place in the corner. The panel fills the
+ * height of its row, so it stands as tall as the contact form beside it.
  */
 export function ContactInfoPanel({ institute, contact }: ContactInfoPanelProps) {
   const splashGone = useSplashGone()
@@ -34,18 +43,89 @@ export function ContactInfoPanel({ institute, contact }: ContactInfoPanelProps) 
   const status = officeStatus(contact.hours, contact.timeZone, institute.locale, now)
   const today = clockIn(contact.timeZone, now).weekday
   const { phone, email } = institute.contact
+  const [openId, setOpenId] = useState<string | null>(null)
 
   const mainRows: MainRow[] = [
-    { icon: FiMapPin, label: 'Address', value: formatAddress(institute.address) },
     { icon: FiPhone, label: 'Phone', value: phone, href: toTelHref(phone) },
     { icon: FiMail, label: 'Email', value: email, href: `mailto:${email}` },
+    { icon: FiMapPin, label: 'Address', value: formatAddress(institute.address) },
   ]
+
+  const sections: InfoSection[] = []
+
+  if (contact.offices.length > 0) {
+    sections.push({
+      id: 'offices',
+      icon: FiBriefcase,
+      label: 'Offices',
+      content: (
+        <ul className="divide-y divide-white/10">
+          {contact.offices.map((office) => (
+            <li key={office.id} className="py-2.5 first:pt-0 last:pb-0">
+              <p className="text-sm font-semibold text-white">{office.name}</p>
+              {/* Phone and email share a line when there is room. */}
+              <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-[12.5px] text-white/70">
+                {office.phone && (
+                  <a href={toTelHref(office.phone)} className="inline-flex w-fit items-center gap-2 transition-colors hover:text-white">
+                    <FiPhone aria-hidden className="shrink-0 text-xs" />
+                    {office.phone}
+                  </a>
+                )}
+                {office.email && (
+                  <a href={`mailto:${office.email}`} className="inline-flex w-fit min-w-0 items-center gap-2 break-all transition-colors hover:text-white">
+                    <FiMail aria-hidden className="shrink-0 text-xs" />
+                    {office.email}
+                  </a>
+                )}
+              </div>
+            </li>
+          ))}
+        </ul>
+      ),
+    })
+  }
+
+  sections.push({
+    id: 'hours',
+    icon: FiClock,
+    label: 'Office hours',
+    content: (
+      <>
+        {/* pr-2.5 leaves room for today's shaded row, which reaches a little past the text on both sides. */}
+        <dl className="space-y-1 pr-2.5 text-sm">
+          {contact.hours.map((entry) => {
+            const isToday = entry.weekdays.includes(today)
+            return (
+              <div
+                key={entry.days}
+                className={cn(
+                  '-mx-2.5 flex items-center justify-between gap-4 rounded-md px-2.5 py-1.5',
+                  isToday ? 'bg-white/10 text-white' : 'text-white/75',
+                )}
+              >
+                <dt className="flex items-center gap-2">
+                  {entry.days}
+                  {isToday && <span className="text-[10px] font-semibold tracking-wider text-white/60 uppercase">Today</span>}
+                </dt>
+                <dd className="font-medium whitespace-nowrap tabular-nums">
+                  {entry.opens && entry.closes
+                    ? `${formatClock(entry.opens, institute.locale)} - ${formatClock(entry.closes, institute.locale)}`
+                    : 'Closed'}
+                </dd>
+              </div>
+            )
+          })}
+        </dl>
+        {contact.hoursNote && <p className="mt-3 text-xs text-white/55">{contact.hoursNote}</p>}
+      </>
+    ),
+  })
 
   return (
     <BlurFade direction="right" inView={false} className="min-w-0">
       <aside
         aria-labelledby="contact-panel-title"
-        className="side-nav-surface relative isolate overflow-clip rounded-lg p-6 shadow-xl shadow-primary/20 sm:p-8"
+        className="side-nav-surface relative isolate h-full overflow-clip rounded-lg p-6 shadow-xl shadow-primary/20 sm:p-8"
       >
         <span aria-hidden className="side-nav-dots pointer-events-none absolute inset-0 -z-10" />
         <motion.span
@@ -76,60 +156,17 @@ export function ContactInfoPanel({ institute, contact }: ContactInfoPanelProps) 
           ))}
         </ul>
 
-        {contact.offices.length > 0 && (
-          <PanelPart title="Offices">
-            <ul className="divide-y divide-white/10">
-              {contact.offices.map((office) => (
-                <li key={office.id} className="py-2.5 first:pt-0 last:pb-0">
-                  <p className="text-sm font-semibold text-white">{office.name}</p>
-                  {/* Phone and email share a line when there is room. */}
-                  <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-[12.5px] text-white/70">
-                    {office.phone && (
-                      <a href={toTelHref(office.phone)} className="inline-flex w-fit items-center gap-2 transition-colors hover:text-white">
-                        <FiPhone aria-hidden className="shrink-0 text-xs" />
-                        {office.phone}
-                      </a>
-                    )}
-                    {office.email && (
-                      <a href={`mailto:${office.email}`} className="inline-flex w-fit min-w-0 items-center gap-2 break-all transition-colors hover:text-white">
-                        <FiMail aria-hidden className="shrink-0 text-xs" />
-                        {office.email}
-                      </a>
-                    )}
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </PanelPart>
-        )}
-
-        <PanelPart title="Office hours">
-          <dl className="space-y-1 text-sm">
-            {contact.hours.map((entry) => {
-              const isToday = entry.weekdays.includes(today)
-              return (
-                <div
-                  key={entry.days}
-                  className={cn(
-                    '-mx-2.5 flex items-center justify-between gap-4 rounded-md px-2.5 py-1.5',
-                    isToday ? 'bg-white/10 text-white' : 'text-white/75',
-                  )}
-                >
-                  <dt className="flex items-center gap-2">
-                    {entry.days}
-                    {isToday && <span className="text-[10px] font-semibold tracking-wider text-white/60 uppercase">Today</span>}
-                  </dt>
-                  <dd className="font-medium whitespace-nowrap tabular-nums">
-                    {entry.opens && entry.closes
-                      ? `${formatClock(entry.opens, institute.locale)} - ${formatClock(entry.closes, institute.locale)}`
-                      : 'Closed'}
-                  </dd>
-                </div>
-              )
-            })}
-          </dl>
-          {contact.hoursNote && <p className="mt-3 text-xs text-white/55">{contact.hoursNote}</p>}
-        </PanelPart>
+        <div className="mt-7 divide-y divide-white/10 border-y border-white/10">
+          {sections.map((section, index) => (
+            <BlurFade key={section.id} inView={false} delay={0.2 + (mainRows.length + index) * 0.08}>
+              <AccordionSection
+                section={section}
+                open={openId === section.id}
+                onToggle={() => setOpenId((current) => (current === section.id ? null : section.id))}
+              />
+            </BlurFade>
+          ))}
+        </div>
       </aside>
     </BlurFade>
   )
@@ -167,11 +204,64 @@ function ContactRow({ icon: Icon, label, value, href }: MainRow) {
   )
 }
 
-function PanelPart({ title, children }: { title: string; children: ReactNode }) {
+interface AccordionSectionProps {
+  section: InfoSection
+  open: boolean
+  onToggle: () => void
+}
+
+/** One row of the panel's accordion: the icon, the label and a chevron; a click opens or closes what is under it. */
+function AccordionSection({ section, open, onToggle }: AccordionSectionProps) {
+  const baseId = useId()
+  const buttonId = `${baseId}-button`
+  const regionId = `${baseId}-region`
+  const Icon = section.icon
+
   return (
-    <div className="mt-7 border-t border-white/15 pt-6">
-      <h3 className="mb-3 text-[11px] font-semibold tracking-widest text-white/60 uppercase">{title}</h3>
-      {children}
+    <div>
+      <h3>
+        <button
+          type="button"
+          id={buttonId}
+          aria-expanded={open}
+          aria-controls={regionId}
+          onClick={onToggle}
+          className="group flex w-full cursor-pointer items-center gap-3.5 rounded-lg py-3 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+        >
+          <span
+            className={cn(
+              'flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-lg ring-1 transition-colors duration-300',
+              open ? 'bg-white text-primary ring-white' : 'bg-white/10 text-white ring-white/15 group-hover:bg-white/20',
+            )}
+          >
+            <Icon aria-hidden />
+          </span>
+          <span className="flex-1 text-sm font-semibold text-white">{section.label}</span>
+          <FiChevronDown
+            aria-hidden
+            className={cn(
+              'shrink-0 transition-transform duration-300 ease-smooth motion-reduce:transition-none',
+              open ? 'rotate-180 text-white' : 'text-white/60 group-hover:text-white',
+            )}
+          />
+        </button>
+      </h3>
+
+      {/* Animating grid rows from 0fr to 1fr opens the section to its natural height. */}
+      <div
+        id={regionId}
+        role="region"
+        aria-labelledby={buttonId}
+        className={cn(
+          'grid transition-[grid-template-rows,visibility] duration-400 ease-smooth motion-reduce:transition-none',
+          open ? 'visible grid-rows-[1fr]' : 'invisible grid-rows-[0fr]',
+        )}
+      >
+        <div className="min-h-0 overflow-hidden">
+          {/* Lined up under the label, past the icon. */}
+          <div className="pb-4 pl-13.5">{section.content}</div>
+        </div>
+      </div>
     </div>
   )
 }

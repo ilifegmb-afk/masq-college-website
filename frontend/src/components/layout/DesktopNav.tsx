@@ -79,7 +79,7 @@ function DesktopNavItem({
   }
 
   const linkClass = isRoot
-    ? 'relative isolate flex items-center gap-1 whitespace-nowrap rounded-md px-1.5 py-1.5 text-[13px] font-medium text-heading transition-colors hover:text-primary 2xl:px-2 2xl:text-sm'
+    ? 'relative isolate flex items-center gap-1 whitespace-nowrap rounded-md px-1.5 py-1.5 text-[13px] font-medium text-heading transition-colors hover:text-primary'
     : 'group/link flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm text-body transition-colors hover:bg-primary/5 hover:text-primary'
 
   // Top-level entries share one soft highlight (layoutId), which glides along the bar to the entry under the mouse.

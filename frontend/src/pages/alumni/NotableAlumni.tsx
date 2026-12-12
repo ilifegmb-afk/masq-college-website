@@ -1,15 +1,7 @@
-import { useRef, useState } from 'react'
-import type { ReactNode } from 'react'
-import { AnimatePresence, motion, useInView } from 'motion/react'
-import { FiArrowLeft, FiArrowRight } from 'react-icons/fi'
 import { RiDoubleQuotesL } from 'react-icons/ri'
-import { Avatar, BlurFade, Container, SectionHeading } from '@/components/ui'
-import { useAutoplay, usePrefersReducedMotion } from '@/hooks'
-import { cn, easeSmooth, initialsOf } from '@/lib'
+import { BlurFade, Container, ScrollMarquee, SectionHeading } from '@/components/ui'
+import { initialsOf } from '@/lib'
 import type { NotableAlumnus } from '@/types/alumni'
-
-/** How long each person stays in the spotlight before the next one, in milliseconds. */
-const AUTOPLAY_MS = 7000
 
 interface NotableAlumniProps {
   people: NotableAlumnus[]
@@ -17,169 +9,80 @@ interface NotableAlumniProps {
 }
 
 /**
- * Notable alumni, one at a time in a spotlight: a large portrait on a tilted brand-coloured plate, and beside it their
- * words, name, achievement and batch. A row of small portraits below picks who is shown (a ring slides to the chosen
- * one), with previous and next buttons. The spotlight moves on by itself every few seconds while it is on screen,
- * and waits while the mouse or keyboard focus is on it, or for visitors who prefer reduced motion.
+ * Notable alumni as one full-width row of wide cards that drifts sideways without end (see ScrollMarquee, the
+ * same row as the home page's events). It stops while the mouse is on it, so the words can be read; with reduced motion
+ * it holds still and scrolls by hand.
  */
 export function NotableAlumni({ people, description }: NotableAlumniProps) {
-  const [index, setIndex] = useState(0)
-  const [paused, setPaused] = useState(false)
-  const sectionRef = useRef<HTMLElement>(null)
-  const onScreen = useInView(sectionRef, { amount: 0.3 })
-  const reducedMotion = usePrefersReducedMotion()
-
-  const count = people.length
-  const show = (next: number) => setIndex((next + count) % count)
-  useAutoplay(() => show(index + 1), AUTOPLAY_MS, onScreen && !paused && !reducedMotion && count > 1, index)
-
-  if (count === 0) return null
-  const person = people[index]
+  if (people.length === 0) return null
 
   return (
-    <section ref={sectionRef} id="notable" className="relative isolate scroll-mt-20 overflow-hidden bg-surface py-16 lg:py-24">
-      {/* A very large, pale quotation mark behind the spotlight. */}
+    <section id="notable" className="relative isolate scroll-mt-20 overflow-clip bg-surface py-16 lg:py-24">
+      {/* A very large, pale quotation mark behind the heading. */}
       <RiDoubleQuotesL aria-hidden className="pointer-events-none absolute -top-10 right-[4%] -z-10 text-[22rem] text-primary/[0.04]" />
 
       <Container>
         <SectionHeading intro={{ title: 'Notable Alumni', highlight: 'Notable', description }} />
-
-        <BlurFade delay={0.1}>
-          <div
-            className="grid items-center gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-20"
-            onMouseEnter={() => setPaused(true)}
-            onMouseLeave={() => setPaused(false)}
-            onFocus={() => setPaused(true)}
-            onBlur={() => setPaused(false)}
-          >
-            {/* The portrait, on a gradient plate tilted a little behind it. */}
-            <div className="relative mx-auto w-full max-w-xs sm:max-w-sm lg:mx-0 lg:max-w-[25rem]">
-              <div
-                aria-hidden
-                className="absolute inset-0 -z-10 translate-x-4 translate-y-4 rotate-3 rounded-4xl bg-linear-to-br from-primary/30 to-secondary/30"
-              />
-              <div className="relative aspect-4/5 overflow-hidden rounded-4xl bg-white shadow-xl">
-                <AnimatePresence initial={false}>
-                  {person.photoUrl ? (
-                    <motion.img
-                      key={person.id}
-                      src={person.photoUrl}
-                      alt={person.name}
-                      loading="lazy"
-                      decoding="async"
-                      initial={{ opacity: 0, scale: 1.06 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      exit={{ opacity: 0 }}
-                      transition={{ duration: 0.8, ease: easeSmooth }}
-                      className="absolute inset-0 h-full w-full object-cover"
-                    />
-                  ) : (
-                    <motion.span
-                      key={person.id}
-                      aria-hidden
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      exit={{ opacity: 0 }}
-                      className="absolute inset-0 grid place-items-center bg-linear-to-br from-primary to-secondary text-7xl font-semibold text-white"
-                    >
-                      {initialsOf(person.name)}
-                    </motion.span>
-                  )}
-                </AnimatePresence>
-              </div>
-            </div>
-
-            <div className="min-w-0">
-              {/* Their words: the old ones fade up and out, then the new ones rise in. */}
-              <div className="min-h-60 sm:min-h-52">
-                <AnimatePresence mode="wait" initial={false}>
-                  <motion.figure
-                    key={person.id}
-                    initial={{ opacity: 0, y: 16 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -10, transition: { duration: 0.2 } }}
-                    transition={{ duration: 0.5, ease: easeSmooth }}
-                  >
-                    <RiDoubleQuotesL aria-hidden className="text-5xl text-secondary" />
-                    {person.quote && (
-                      <blockquote className="mt-4 text-xl leading-relaxed font-medium text-heading sm:text-2xl">{person.quote}</blockquote>
-                    )}
-                    <figcaption className="mt-8 flex items-center gap-4">
-                      <span aria-hidden className="h-0.5 w-10 shrink-0 rounded-full bg-linear-to-r from-primary to-secondary" />
-                      <span className="min-w-0">
-                        <span className="block text-lg font-semibold text-heading">{person.name}</span>
-                        <span className="block text-sm">
-                          <span className="font-medium text-primary">{person.achievement}</span>
-                          <span aria-hidden className="mx-2 text-body/40">
-                            ·
-                          </span>
-                          {person.batch}
-                        </span>
-                      </span>
-                    </figcaption>
-                  </motion.figure>
-                </AnimatePresence>
-              </div>
-
-              <div className="mt-10 flex flex-wrap items-center justify-between gap-6 border-t border-heading/10 pt-8">
-                <ul aria-label="Choose an alumnus" className="flex flex-wrap gap-3">
-                  {people.map((item, itemIndex) => {
-                    const active = itemIndex === index
-                    return (
-                      <li key={item.id}>
-                        <button
-                          type="button"
-                          aria-label={`${item.name}, ${item.achievement}`}
-                          aria-pressed={active}
-                          onClick={() => setIndex(itemIndex)}
-                          className="group relative block rounded-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
-                        >
-                          {item.photoUrl ? (
-                            <img
-                              src={item.photoUrl}
-                              alt=""
-                              loading="lazy"
-                              className={cn(
-                                'h-12 w-12 rounded-full object-cover object-top transition duration-300 sm:h-14 sm:w-14',
-                                !active && 'opacity-60 grayscale group-hover:opacity-100 group-hover:grayscale-0',
-                              )}
-                            />
-                          ) : (
-                            <Avatar name={item.name} size="sm" />
-                          )}
-                          {active && <motion.span layoutId="notable-ring" className="absolute -inset-1 rounded-full ring-2 ring-primary" />}
-                        </button>
-                      </li>
-                    )
-                  })}
-                </ul>
-
-                <div className="flex gap-2">
-                  <ArrowButton label="Previous alumnus" onClick={() => show(index - 1)}>
-                    <FiArrowLeft aria-hidden />
-                  </ArrowButton>
-                  <ArrowButton label="Next alumnus" onClick={() => show(index + 1)}>
-                    <FiArrowRight aria-hidden />
-                  </ArrowButton>
-                </div>
-              </div>
-            </div>
-          </div>
-        </BlurFade>
       </Container>
+
+      <BlurFade delay={0.1} className="[mask-image:linear-gradient(to_right,transparent,black_5%,black_95%,transparent)]">
+        {/* Padding above and below leaves room for the cards to lift and cast their shadow. */}
+        <ScrollMarquee itemCount={people.length} minItemsPerSet={8} loopSeconds={70} className="pt-4 pb-10">
+          {(copy) =>
+            people.map((person) => (
+              // Only the first copy is for screen readers; the rest repeat it for the loop. The space between cards is
+              // padding on each card's right (see ScrollMarquee).
+              <li key={`${copy}-${person.id}`} aria-hidden={copy > 0 || undefined} className="w-[19.5rem] shrink-0 pr-6 sm:w-[36rem]">
+                <AlumnusCard person={person} />
+              </li>
+            ))
+          }
+        </ScrollMarquee>
+      </BlurFade>
     </section>
   )
 }
 
-function ArrowButton({ label, onClick, children }: { label: string; onClick: () => void; children: ReactNode }) {
+/**
+ * One former student, as a wide card: the portrait down the left side (on top on phones), and beside it their words,
+ * then their name, achievement and batch. On hover the card lifts, a line in the brand colours draws along its top and
+ * the photo zooms in a little.
+ */
+function AlumnusCard({ person }: { person: NotableAlumnus }) {
   return (
-    <button
-      type="button"
-      aria-label={label}
-      onClick={onClick}
-      className="grid h-11 w-11 place-items-center rounded-full border border-heading/15 bg-white text-lg text-heading transition-colors hover:border-primary hover:bg-primary hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-    >
-      {children}
-    </button>
+    <article className="group relative flex h-full flex-col overflow-hidden rounded-3xl bg-white shadow-[0_12px_30px_-18px_rgb(47_87_239/0.35)] ring-1 ring-line transition-[translate,box-shadow] duration-500 ease-smooth hover:-translate-y-2 hover:shadow-[0_26px_44px_-20px_rgb(47_87_239/0.55)] motion-reduce:hover:translate-y-0 sm:min-h-80 sm:flex-row">
+      <span
+        aria-hidden
+        className="absolute inset-x-0 top-0 z-10 h-1 origin-left scale-x-0 bg-linear-to-r from-primary to-secondary transition-transform duration-500 ease-smooth group-hover:scale-x-100"
+      />
+
+      <div className="relative aspect-4/3 shrink-0 overflow-hidden bg-surface sm:aspect-auto sm:w-56">
+        {person.photoUrl ? (
+          <img
+            src={person.photoUrl}
+            alt={person.name}
+            loading="lazy"
+            decoding="async"
+            draggable={false}
+            className="absolute inset-0 h-full w-full object-cover object-[50%_25%] transition-transform duration-700 ease-smooth group-hover:scale-105"
+          />
+        ) : (
+          <span aria-hidden className="absolute inset-0 grid place-items-center bg-linear-to-br from-primary to-secondary text-6xl font-semibold text-white">
+            {initialsOf(person.name)}
+          </span>
+        )}
+      </div>
+
+      <div className="flex min-w-0 flex-1 flex-col p-6">
+        <RiDoubleQuotesL aria-hidden className="shrink-0 text-4xl text-secondary" />
+        {person.quote && <blockquote className="mt-3 mb-5 leading-relaxed text-heading">{person.quote}</blockquote>}
+
+        <div className="mt-auto border-t border-line pt-4">
+          <h3 className="text-lg transition-colors group-hover:text-primary">{person.name}</h3>
+          <p className="text-sm font-medium text-primary">{person.achievement}</p>
+          <p className="mt-1 text-xs">{person.batch}</p>
+        </div>
+      </div>
+    </article>
   )
 }

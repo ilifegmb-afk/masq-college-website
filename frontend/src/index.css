@@ -21,6 +21,9 @@
   --animate-backdrop-out: backdrop-out 0.2s ease-in forwards;
   /* A bar that shrinks to nothing, showing the time left before a popup closes itself. The duration is set inline. */
   --animate-countdown: countdown 3s linear forwards;
+  /* The opposite: a bar that fills up, showing the time until the next item (the Admission hero's facilities strip).
+     The duration is set inline. */
+  --animate-fill-up: fill-up 4s linear forwards;
   /* The bell on the announcements popup: a short ring now and then. */
   --animate-bell-ring: bell-ring 2.4s ease-in-out infinite;
   /* A soft ring that keeps spreading out from a round button and fading (the campus video's play button). */
@@ -100,6 +103,15 @@
     }
     to {
       transform: scaleX(0);
+    }
+  }
+
+  @keyframes fill-up {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
     }
   }
 

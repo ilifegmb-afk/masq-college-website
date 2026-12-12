@@ -4,7 +4,7 @@ import type { Leader } from '@/types/about'
 
 /**
  * A top leader (Chairman, Secretary, Principal...), set apart from the other officers: a full-width card in a soft
- * white-to-gray gradient with a large portrait, a role tag, and the leader's message when they have one.
+ * white-to-gray gradient with a square, rounded portrait, a role tag, and the leader's message when they have one.
  */
 export function FeaturedLeaderCard({ leader }: { leader: Leader }) {
   return (
@@ -21,15 +21,17 @@ export function FeaturedLeaderCard({ leader }: { leader: Leader }) {
       <FiPlus aria-hidden className="pointer-events-none absolute top-5 right-24 hidden text-lg text-gray-400 sm:block" />
 
       <div className="relative w-40 shrink-0 self-start sm:w-44">
-        <div className="aspect-4/5 overflow-hidden bg-white shadow-lg ring-1 ring-gray-200">
-          <Portrait name={leader.name} photoUrl={leader.photoUrl} />
+        {/* Square, so the card stays short; the photo keeps its top edge, so the face is not cut off. */}
+        <div className="aspect-square overflow-hidden rounded-2xl bg-white shadow-lg ring-1 ring-gray-200">
+          <Portrait name={leader.name} photoUrl={leader.photoUrl} className="object-top" />
         </div>
       </div>
 
       <div className="relative min-w-0 flex-1">
-        <p className="flex items-center gap-2 text-xs font-semibold tracking-[0.16em] text-primary uppercase">
-          <span aria-hidden className="h-px w-6 bg-primary" />
-          {leader.role}
+        {/* The role in the Login button's gradient (brand blue to violet). */}
+        <p className="flex items-center gap-2 text-xs font-semibold tracking-[0.16em] uppercase">
+          <span aria-hidden className="h-px w-6 bg-linear-to-r from-primary to-secondary" />
+          <span className="bg-linear-to-r from-primary to-secondary bg-clip-text text-transparent">{leader.role}</span>
         </p>
         <h3 className="mt-3 text-2xl text-gray-900 sm:text-3xl">{leader.name}</h3>
         {leader.qualification && <p className="mt-1 text-sm text-gray-600">{leader.qualification}</p>}

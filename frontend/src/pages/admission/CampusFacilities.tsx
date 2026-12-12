@@ -1,27 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
-import type { IconType } from 'react-icons'
 import { AnimatePresence, motion } from 'motion/react'
 import { FiCheck } from 'react-icons/fi'
-import {
-  MdOutlineBed,
-  MdOutlineDirectionsBus,
-  MdOutlineLocalLibrary,
-  MdOutlineRestaurant,
-  MdOutlineScience,
-  MdOutlineSportsVolleyball,
-} from 'react-icons/md'
 import { ArrowLink, BlurFade, Container, SectionHeading } from '@/components/ui'
 import { cn, easeSmooth } from '@/lib'
-import type { CampusFacility, FacilityIconName } from '@/types/admissions'
-
-const facilityIcons: Record<FacilityIconName, IconType> = {
-  library: MdOutlineLocalLibrary,
-  sports: MdOutlineSportsVolleyball,
-  transport: MdOutlineDirectionsBus,
-  hostel: MdOutlineBed,
-  labs: MdOutlineScience,
-  cafeteria: MdOutlineRestaurant,
-}
+import type { CampusFacility } from '@/types/admissions'
+import { facilityIcons } from './facilityIcons'
 
 interface CampusFacilitiesProps {
   facilities: CampusFacility[]
@@ -104,9 +87,11 @@ export function CampusFacilities({ facilities, description }: CampusFacilitiesPr
               return (
                 <li
                   key={facility.id}
+                  // The hero's facilities strip links here.
+                  id={`facility-${facility.id}`}
                   data-id={facility.id}
                   className={cn(
-                    'border-b border-heading/10 py-10 transition-opacity duration-500 first:pt-0 last:border-0 lg:flex lg:min-h-[60vh] lg:flex-col lg:justify-center lg:first:pt-10',
+                    'scroll-mt-24 border-b border-heading/10 py-10 transition-opacity duration-500 first:pt-0 last:border-0 lg:flex lg:min-h-[60vh] lg:flex-col lg:justify-center lg:first:pt-10',
                     !isActive && 'lg:opacity-35',
                   )}
                 >

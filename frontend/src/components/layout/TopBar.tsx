@@ -16,7 +16,8 @@ export function TopBar() {
 
   return (
     <div className="bg-linear-to-r from-primary via-secondary to-primary text-xs font-medium text-white">
-      <div className="mx-auto flex h-9 w-full max-w-[96rem] items-center justify-between gap-4 px-4 sm:px-6">
+      {/* The same fixed width as the header below it. */}
+      <div className="mx-auto flex h-9 w-full max-w-360 items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         {/* Phones show just the icons, leaving room for the links. */}
         <div className="flex items-center gap-4 sm:gap-6">
           <a

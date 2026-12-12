@@ -34,7 +34,7 @@ export function AnnouncementCard({ notice, highlighted = false, onOpen }: Announ
       )}
     >
       <span className="flex items-start justify-between gap-3">
-        <time dateTime={notice.date} className="flex items-center gap-1.5 text-xs font-medium text-primary">
+        <time dateTime={notice.date} className="flex items-center gap-1.5 text-xs font-medium text-heading">
           <FiCalendar aria-hidden className="shrink-0" />
           {date(notice.date)}
         </time>

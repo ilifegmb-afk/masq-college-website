@@ -31,11 +31,6 @@ export interface AdmissionsDetail extends AdmissionsContent {
 
 // ---------- The Admission page (/admission) ----------
 
-/** A photo with a short caption, e.g. "Indoor stadium". */
-export interface CaptionedPhoto extends Photo {
-  caption: string
-}
-
 /** Icons for the facilities on the Admission page. */
 export type FacilityIconName = 'library' | 'sports' | 'transport' | 'hostel' | 'labs' | 'cafeteria'
 
@@ -71,14 +66,11 @@ export interface AdmissionLanding {
   /** The online application form, which every Apply Now button opens in a new tab. */
   applyUrl: string
   hero: {
+    /** The page's heading, shown over the video. */
     title: string
-    /** A part of the title shown in the brand blue. */
-    highlight?: string
-    description: string
-    /** Campus photos shown one after another. */
-    slides: CaptionedPhoto[]
-    /** Shown on a small card beside the photos. */
-    deadline: AdmissionDate
+    /** The campus video that fills the top of the page, played on a loop without sound. It should be a web-ready MP4
+     * (H.264, "fast start"), so it begins playing before it has fully downloaded. */
+    videoUrl: string
   }
   /** Photos for the two drifting rows of the campus-life section. */
   campusPhotos: Photo[][]
