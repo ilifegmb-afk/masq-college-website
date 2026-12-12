@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { startTransition, useEffect, useState } from 'react'
 import { readCache, writeCache } from '@/lib'
 
 export interface AsyncState<T> {
@@ -43,7 +43,9 @@ export function useAsync<T>(load: () => Promise<T>, { cacheKey, persist = false 
         if (cancelled) return
         // The same as the remembered copy already on screen: nothing to redraw.
         const changed = cacheKey === undefined || writeCache(cacheKey, data, persist)
-        if (changed) setSettled({ source: load, data, error: null })
+        // As a transition, React builds the new content in short slices, letting the browser answer taps in between,
+        // instead of in one long block (on a first visit that is the whole page, under the loading screen).
+        if (changed) startTransition(() => setSettled({ source: load, data, error: null }))
       })
       .catch((err: unknown) => {
         if (!cancelled) {

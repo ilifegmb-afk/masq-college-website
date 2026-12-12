@@ -20,6 +20,11 @@ export function Header({ layout }: { layout: HeaderLayout }) {
   const { institute, navigation } = useSite()
   const [mobileOpen, setMobileOpen] = useState(false)
   const closeMobile = useCallback(() => setMobileOpen(false), [])
+  // The phone menu (some 400 elements) is built only once it is wanted: when the pointer reaches the Menu button, a
+  // finger touches it or it gets keyboard focus, a moment before the click opens it, so it still slides in. Until
+  // then the page does not build it on every visit.
+  const [mobileBuilt, setMobileBuilt] = useState(false)
+  const buildMobile = useCallback(() => setMobileBuilt(true), [])
   const accreditationLines = (institute.accreditation ?? '')
     .split(/\r?\n/)
     .map((line) => line.trim())
@@ -173,7 +178,13 @@ export function Header({ layout }: { layout: HeaderLayout }) {
         <div className="mx-auto flex h-12 w-full max-w-360 items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
           <button
             type="button"
-            onClick={() => setMobileOpen(true)}
+            onPointerEnter={buildMobile}
+            onPointerDown={buildMobile}
+            onFocus={buildMobile}
+            onClick={() => {
+              setMobileBuilt(true)
+              setMobileOpen(true)
+            }}
             aria-expanded={mobileOpen}
             className="flex h-9 items-center gap-2 rounded-full border border-line px-4 text-sm font-medium text-heading transition-colors hover:border-primary hover:text-primary xl:hidden"
           >
@@ -188,7 +199,7 @@ export function Header({ layout }: { layout: HeaderLayout }) {
         <ScrollProgress />
       </div>
 
-      <MobileNav items={navigation.main} open={mobileOpen} onClose={closeMobile} />
+      {mobileBuilt && <MobileNav items={navigation.main} open={mobileOpen} onClose={closeMobile} />}
     </>
   )
 }

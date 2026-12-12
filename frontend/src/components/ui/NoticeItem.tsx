@@ -2,7 +2,7 @@ import {useCallback, useEffect, useRef, useState} from 'react'
 import type {PointerEvent} from 'react'
 import {AnimatePresence} from 'motion/react'
 import {FiCalendar, FiExternalLink} from 'react-icons/fi'
-import {useFormatters} from '@/hooks'
+import {useFormatters, useSplashGone} from '@/hooks'
 import {attachmentTypes, chipColour, cn} from '@/lib'
 import type {Notice} from '@/types/common'
 import {AppLink} from './AppLink'
@@ -34,6 +34,9 @@ export function NoticeItem({notice, newLabel, onOpen}: NoticeItemProps) {
   const {day, month} = dateParts(notice.date)
   const document = notice.attachments?.[0]
   const isLink = Boolean(onOpen || document || notice.href)
+  // The picture waits for the loading screen to go (nothing under it can be seen), so on a first visit it does not
+  // share the connection with the site's code and the hero photo.
+  const splashGone = useSplashGone()
 
   // The preview card: a timer starts when the mouse arrives, and the card opens where the row is at that moment,
   // kept inside the visible part of the list it belongs to (the scrolling region of AutoScrollArea, if any).
@@ -65,7 +68,7 @@ export function NoticeItem({notice, newLabel, onOpen}: NoticeItemProps) {
       {notice.imageUrl ? (
         // Decorative: the title next to it says what the notice is about.
         <img
-          src={notice.imageUrl}
+          src={splashGone ? notice.imageUrl : undefined}
           alt=""
           loading="lazy"
           className="h-14 w-14 shrink-0 rounded-xl bg-surface object-cover"

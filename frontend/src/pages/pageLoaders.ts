@@ -26,12 +26,15 @@ export const pageLoaders = {
   videos: () => import('./VideosPage').then((m) => ({ default: m.VideosPage })),
 }
 
+/** The home page's sections below the first screen, which HomePage builds only as the visitor scrolls near them. */
+export const loadHomeBelowTheFold = () => import('@/features/home/belowTheFold')
+
 /**
- * Downloads the code of every page, one at a time and only while the browser has nothing else to do, so it never
- * holds up what the visitor is looking at. Returns a function that stops it.
+ * Downloads the code of every page (the rest of the home page first), one at a time and only while the browser has
+ * nothing else to do, so it never holds up what the visitor is looking at. Returns a function that stops it.
  */
 export function prefetchPages(): () => void {
-  const loaders = Object.values(pageLoaders)
+  const loaders = [loadHomeBelowTheFold, ...Object.values(pageLoaders)]
   // Older Safari has no requestIdleCallback: a short timeout stands in for it.
   const hasIdle = typeof window.requestIdleCallback === 'function'
   const whenIdle = (callback: () => void) =>

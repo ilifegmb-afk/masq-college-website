@@ -6,12 +6,29 @@ import { founders } from './about/founders'
 // brand SVGs from Simple Icons in public/images/recruiters/.
 export const home: HomeContent = {
   hero: {
-    // AI-generated (Gemini) photos of the college, cropped to 1920 x 900 WebP in public/images/hero/. The original PNGs
-    // are in the same folder and are not used by the site. Replace with real photos of the college when available.
+    // AI-generated (Gemini) photos of the college, cropped to 1920 x 900 WebP in public/images/hero/, each with smaller
+    // copies (-768, -1024, -1280) for smaller screens. The original PNGs are in the same folder and are not used by the
+    // site. Replace with real photos of the college when available.
+    // The first slide's photo is also preloaded by index.html: change it there too.
     slides: [
-      { id: 'campus', imageUrl: '/images/hero/gemini-1.webp', alt: 'Students walking in front of the MASQ College of Arts and Science building' },
-      { id: 'sports', imageUrl: '/images/hero/gemini-2.webp', alt: 'A volleyball match in the college indoor stadium' },
-      { id: 'graduation', imageUrl: '/images/hero/gemini-3.webp', alt: 'Graduates tossing their caps on Graduation Day' },
+      {
+        id: 'campus',
+        imageUrl: '/images/hero/gemini-1.webp',
+        srcSet: '/images/hero/gemini-1-768.webp 768w, /images/hero/gemini-1-1024.webp 1024w, /images/hero/gemini-1-1280.webp 1280w, /images/hero/gemini-1.webp 1920w',
+        alt: 'Students walking in front of the MASQ College of Arts and Science building',
+      },
+      {
+        id: 'sports',
+        imageUrl: '/images/hero/gemini-2.webp',
+        srcSet: '/images/hero/gemini-2-768.webp 768w, /images/hero/gemini-2-1024.webp 1024w, /images/hero/gemini-2-1280.webp 1280w, /images/hero/gemini-2.webp 1920w',
+        alt: 'A volleyball match in the college indoor stadium',
+      },
+      {
+        id: 'graduation',
+        imageUrl: '/images/hero/gemini-3.webp',
+        srcSet: '/images/hero/gemini-3-768.webp 768w, /images/hero/gemini-3-1024.webp 1024w, /images/hero/gemini-3-1280.webp 1280w, /images/hero/gemini-3.webp 1920w',
+        alt: 'Graduates tossing their caps on Graduation Day',
+      },
     ],
   },
 

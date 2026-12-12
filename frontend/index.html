@@ -11,12 +11,32 @@
     <!-- Opens the connection to the backend (VITE_API_URL in .env) while the site's code is still downloading, so the
          first request for the site's content does not also have to wait for the connection to be set up. -->
     <link rel="preconnect" href="%VITE_API_URL%" crossorigin />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap"
-      rel="stylesheet"
-    />
+    <!-- Asks the backend for the institute (which every page needs before it can show) straight away, alongside the
+         site's code, instead of after it has downloaded and started. src/services/api.ts reuses this response; its
+         plain fetch matches `as="fetch" crossorigin`. -->
+    <link rel="preload" href="%VITE_API_URL%/institute" as="fetch" crossorigin />
+    <!-- The site font (self-hosted, see the @font-face rules in src/index.css). The loading screen waits for these. -->
+    <link rel="preload" href="/fonts/poppins-latin-400.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/poppins-latin-500.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/poppins-latin-600.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/poppins-latin-700.woff2" as="font" type="font/woff2" crossorigin />
+    <script>
+      // On the home page, starts downloading the first hero photo (the largest thing on its first screen) alongside the
+      // site's code, rather than after the page has been built. A script rather than a <link> so other pages skip it.
+      // Must match the first slide in src/data/home.ts and PHOTO_SIZES in src/features/home/HeroSlider.tsx, or the
+      // browser downloads a second copy.
+      if (location.pathname === '/') {
+        var hero = document.createElement('link')
+        hero.rel = 'preload'
+        hero.as = 'image'
+        hero.href = '/images/hero/gemini-1.webp'
+        hero.imageSrcset =
+          '/images/hero/gemini-1-768.webp 768w, /images/hero/gemini-1-1024.webp 1024w, /images/hero/gemini-1-1280.webp 1280w, /images/hero/gemini-1.webp 1920w'
+        hero.imageSizes = '(min-width: 1024px) 100vw, (min-width: 640px) 940px, 580px'
+        hero.fetchPriority = 'high'
+        document.head.appendChild(hero)
+      }
+    </script>
 
     <!--
       Loading screen styles. They live here (not in Tailwind) so the screen shows the moment the page
@@ -87,21 +107,16 @@
         animation: splash-pop 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
       }
 
-      /* A thin bar with a gradient sliding through it. */
+      /* A thin bar with a gradient sliding through it. An inline SVG rather than styled divs: browsers count an SVG as
+         content, so the moment the loading screen appears is the page's First Contentful Paint (PageSpeed), as it is
+         for visitors. The gradient part is 40% of the bar and slides from just off its left end to past its right. */
       .splash-bar {
+        display: block;
         width: 160px;
         height: 3px;
-        overflow: hidden;
-        border-radius: 999px;
-        background: #e6e3f1;
       }
-      .splash-bar::after {
-        content: '';
-        display: block;
-        width: 40%;
-        height: 100%;
-        border-radius: inherit;
-        background: linear-gradient(90deg, #2f57ef, #b966e7);
+      .splash-bar-fill {
+        transform-box: fill-box;
         animation: splash-slide 1.2s ease-in-out infinite;
       }
 
@@ -152,7 +167,7 @@
         .splash-mark::before,
         .splash-ring,
         .splash-logo.splash-logo-ready,
-        .splash-bar::after {
+        .splash-bar-fill {
           animation: none;
         }
       }
@@ -167,7 +182,19 @@
         <div class="splash-ring"></div>
         <img class="splash-logo" alt="" onload="this.classList.add('splash-logo-ready')" />
       </div>
-      <div class="splash-bar" aria-hidden="true"></div>
+      <svg class="splash-bar" viewBox="0 0 160 3" aria-hidden="true">
+        <defs>
+          <linearGradient id="splash-gradient">
+            <stop offset="0" stop-color="#2f57ef" />
+            <stop offset="1" stop-color="#b966e7" />
+          </linearGradient>
+          <clipPath id="splash-track"><rect width="160" height="3" rx="1.5" /></clipPath>
+        </defs>
+        <g clip-path="url(#splash-track)">
+          <rect width="160" height="3" fill="#e6e3f1" />
+          <rect class="splash-bar-fill" width="64" height="3" rx="1.5" fill="url(#splash-gradient)" />
+        </g>
+      </svg>
     </div>
     <script>
       // Shows the logo and favicon remembered from the last visit at once, before the site's code has loaded.

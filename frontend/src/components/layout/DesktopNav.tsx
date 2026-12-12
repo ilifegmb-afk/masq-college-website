@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useSyncExternalStore } from 'react'
 import type { FocusEvent } from 'react'
 import { motion } from 'motion/react'
 import { FiChevronDown, FiChevronRight } from 'react-icons/fi'
@@ -10,6 +10,17 @@ import { AcademicsMenu } from './AcademicsMenu'
 import { NavBadge } from './NavBadge'
 import { NavSearchInput } from './NavSearchInput'
 
+/** Tailwind's xl breakpoint, from which the menu bar shows these entries (below it the header has a Menu button). */
+const WIDE_SCREEN = '(min-width: 80rem)'
+
+function subscribeWide(onChange: () => void) {
+  const query = window.matchMedia(WIDE_SCREEN)
+  query.addEventListener('change', onChange)
+  return () => query.removeEventListener('change', onChange)
+}
+
+const isWide = () => window.matchMedia(WIDE_SCREEN).matches
+
 interface DesktopNavProps {
   items: NavItem[]
   /** Contents of the Academics panel, opened by the entry marked `panel: 'academics'`. */
@@ -19,6 +30,10 @@ interface DesktopNavProps {
 export function DesktopNav({ items, academicsPanel }: DesktopNavProps) {
   // Re-mounting the list on every page change closes any dropdown that was left open.
   const { pathname } = useLocation()
+  const wide = useSyncExternalStore(subscribeWide, isWide, () => true)
+
+  // Below xl the menu is hidden anyway, so it is not built at all: some 300 elements less for a phone to build.
+  if (!wide) return null
 
   return (
     // The top-level entries only fit in one row from the xl breakpoint (1280px); below it the header shows the menu button.

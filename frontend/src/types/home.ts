@@ -9,6 +9,11 @@ export type FeatureIconName = 'heart' | 'book' | 'monitor' | 'award' | 'users' |
 export interface HeroSlide {
   id: string
   imageUrl: string
+  /**
+   * Optional smaller copies of the photo, as an HTML `srcset` ('/a-768.webp 768w, /a-1024.webp 1024w, /a.webp 1920w'),
+   * so phones and tablets download a copy the size of their screen. Without it every screen downloads `imageUrl`.
+   */
+  srcSet?: string
   /** Describes the photo for screen readers (the slider has no other text). */
   alt: string
   /** Position in the slider (0 first). The backend sends slides already sorted by it. */

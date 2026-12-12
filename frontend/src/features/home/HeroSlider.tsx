@@ -1,4 +1,4 @@
-import { useCallback, useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { CSSProperties, RefObject } from 'react'
 import { motion, useInView } from 'motion/react'
 import type { Variants } from 'motion/react'
@@ -12,6 +12,19 @@ const AUTOPLAY_MS = 4500
 const WIPE_S = 0.8
 /** How far a swipe must travel, in pixels, to change the slide. */
 const SWIPE_PX = 50
+/**
+ * How wide the photos are drawn, for picking a copy from a slide's `srcSet`. The photos (2.13 : 1) cover the slider,
+ * so on phones (288px tall) and tablets (440px tall) they are drawn wider than the screen; from lg the slider is
+ * screen-wide and the photo with it. Phones are given as 580px, a little under the 614px drawn, so a typical phone
+ * screen (1.75 pixels per point) takes the 1024 copy, about 5% short of full sharpness, at two thirds the size of the
+ * 1280 one. index.html preloads the first photo with the same value: change it there too.
+ */
+const PHOTO_SIZES = '(min-width: 1024px) 100vw, (min-width: 640px) 940px, 580px'
+/**
+ * How long after the page shows (ms) the other photos start downloading: after the first photo has been drawn, so
+ * PageSpeed does not count them against it, and still seconds before the slideshow first moves on (AUTOPLAY_MS).
+ */
+const LOAD_REST_AFTER_MS = 1000
 
 /** Which way the slides are moving (1 = next, -1 = previous) and how long the wipe takes. */
 interface Move {
@@ -54,6 +67,15 @@ export function HeroSlider({ content }: { content: HeroContent }) {
   const [paused, setPaused] = useState(false)
   // The first photo is already in place under the loading screen; the slideshow starts once that screen goes.
   const splashGone = useSplashGone()
+  // Only the first photo downloads at first, so on a slow connection it does not share the line with the others. The
+  // rest follow a moment after it has arrived and the page is showing, well before the slideshow reaches them.
+  const [firstPhotoDone, setFirstPhotoDone] = useState(false)
+  const [loadAll, setLoadAll] = useState(false)
+  useEffect(() => {
+    if (!firstPhotoDone || !splashGone || loadAll) return
+    const timer = window.setTimeout(() => setLoadAll(true), LOAD_REST_AFTER_MS)
+    return () => window.clearTimeout(timer)
+  }, [firstPhotoDone, splashGone, loadAll])
   const reducedMotion = usePrefersReducedMotion()
   // Scrolled out of sight, the slideshow waits, so it does not keep the browser busy further down the page.
   const sectionRef = useRef<HTMLElement>(null)
@@ -108,6 +130,8 @@ export function HeroSlider({ content }: { content: HeroContent }) {
         // While its slide is on show the photo slowly zooms out. It is reset once the slide is hidden. With reduced
         // motion it holds still (MotionConfig does not cover `transform` strings, so it is checked here).
         const zoomedIn = !reducedMotion && (role === 'idle' || !splashGone)
+        // A slide that is on show (or just changed away from) always has its photo, even before the rest load.
+        const load = i === 0 || role !== 'idle' || loadAll
 
         return (
           <motion.div
@@ -125,12 +149,17 @@ export function HeroSlider({ content }: { content: HeroContent }) {
             )}
           >
             <motion.img
-              src={slide.imageUrl}
+              src={load ? slide.imageUrl : undefined}
+              srcSet={load ? slide.srcSet : undefined}
+              sizes={slide.srcSet ? PHOTO_SIZES : undefined}
               alt={slide.alt}
               draggable={false}
               // The first photo is what visitors see first, so it is fetched ahead of the others.
               fetchPriority={i === 0 ? 'high' : 'low'}
-              decoding="async"
+              // The first photo is drawn with the rest of the page; the others are decoded off the main thread.
+              decoding={i === 0 ? 'auto' : 'async'}
+              onLoad={i === 0 ? () => setFirstPhotoDone(true) : undefined}
+              onError={i === 0 ? () => setFirstPhotoDone(true) : undefined}
               initial={false}
               animate={{ transform: zoomedIn ? 'scale(1.1)' : 'scale(1)' }}
               transition={zoomedIn ? { duration: 0 } : { duration: AUTOPLAY_MS / 1000 + WIPE_S + 1, ease: 'easeOut' }}

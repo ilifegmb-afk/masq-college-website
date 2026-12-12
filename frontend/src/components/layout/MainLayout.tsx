@@ -2,6 +2,7 @@ import { Suspense, useEffect, useRef } from 'react'
 import { Outlet, useLocation } from 'react-router'
 import { useSite } from '@/context/site-context'
 import { useHeaderLayout } from '@/hooks/useHeaderLayout'
+import { isSplashGone } from '@/lib'
 import { AdmissionBadge } from './AdmissionBadge'
 import { AnnouncementPopup } from './AnnouncementPopup'
 import { BackToTop } from './BackToTop'
@@ -25,9 +26,13 @@ export function MainLayout() {
   const switchingTab = (state as ScrollState | null)?.keepScroll === true
 
   // Each new page fades in (the browser's own animate(), no library needed). Switching tabs inside a page is
-  // animated by the page itself.
+  // animated by the page itself. Not the first page: it is drawn under the loading screen, which fades out itself.
+  // Fading it in too would be unseen, and Chrome does not count a photo first drawn at opacity 0 as the page's main
+  // picture (LCP), so the hero photo would not count and PageSpeed would wait for a later one.
   useEffect(() => {
-    if (!switchingTab) mainRef.current?.animate({ opacity: [0, 1] }, { duration: 250, easing: 'ease-out' })
+    if (!switchingTab && isSplashGone()) {
+      mainRef.current?.animate({ opacity: [0, 1] }, { duration: 250, easing: 'ease-out' })
+    }
   }, [pathname, switchingTab])
 
   return (

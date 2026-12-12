@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import { motion } from 'motion/react'
 import { FiArrowUpRight } from 'react-icons/fi'
 import { AppLink } from '@/components/ui'
+import { useSplashGone } from '@/hooks'
 import { cn, easeSmooth, pillSpring } from '@/lib'
 import type { LinkItem } from '@/types/common'
 import type { VisionContent } from '@/types/home'
@@ -16,6 +17,9 @@ export function VisionPanel({ content }: { content: VisionContent }) {
   const baseId = useId()
   const [activeId, setActiveId] = useState(tabs[0]?.id)
   const active = tabs.find((tab) => tab.id === activeId) ?? tabs[0]
+  // The photos wait for the loading screen to go (nothing under it can be seen), so on a first visit they do not share
+  // the connection with the site's code and the hero photo.
+  const splashGone = useSplashGone()
 
   if (!active) return null
 
@@ -89,7 +93,7 @@ export function VisionPanel({ content }: { content: VisionContent }) {
               return (
                 <motion.img
                   key={tab.id}
-                  src={tab.imageUrl}
+                  src={splashGone ? tab.imageUrl : undefined}
                   alt=""
                   loading="lazy"
                   initial={false}

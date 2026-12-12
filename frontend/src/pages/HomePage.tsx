@@ -1,22 +1,29 @@
+import { lazy } from 'react'
 import { useSite } from '@/context/site-context'
 import {
   // AboutSection,
-  CategoriesSection,
-  EventsSection,
   // FoundersSection,
   FlashNewsTicker,
-  GallerySection,
   HeroSlider,
   // NewsSection,
   NoticesSection,
-  PartnersSection,
-  ProgramsSection,
-  RecruitersSection,
-  StatsSection,
-  TestimonialsSection,
 } from '@/features/home'
-import { SectionDivider } from '@/components/ui'
+import { RenderWhenNear } from '@/components/ui'
 import { useDocumentTitle } from '@/hooks'
+import { loadHomeBelowTheFold } from './pageLoaders'
+
+// The sections below the first screen download in a file of their own (features/home/belowTheFold.ts) once the
+// visitor scrolls near them, or before that in idle time (prefetchPages), so the first download carries only what the
+// first screen needs. RenderWhenNear keeps their place on the page meanwhile.
+const EventsSection = lazy(() => loadHomeBelowTheFold().then((m) => ({ default: m.EventsSection })))
+const StatsSection = lazy(() => loadHomeBelowTheFold().then((m) => ({ default: m.StatsSection })))
+const ProgramsSection = lazy(() => loadHomeBelowTheFold().then((m) => ({ default: m.ProgramsSection })))
+const SectionDivider = lazy(() => loadHomeBelowTheFold().then((m) => ({ default: m.SectionDivider })))
+const CategoriesSection = lazy(() => loadHomeBelowTheFold().then((m) => ({ default: m.CategoriesSection })))
+const TestimonialsSection = lazy(() => loadHomeBelowTheFold().then((m) => ({ default: m.TestimonialsSection })))
+const RecruitersSection = lazy(() => loadHomeBelowTheFold().then((m) => ({ default: m.RecruitersSection })))
+const GallerySection = lazy(() => loadHomeBelowTheFold().then((m) => ({ default: m.GallerySection })))
+const PartnersSection = lazy(() => loadHomeBelowTheFold().then((m) => ({ default: m.PartnersSection })))
 
 export function HomePage() {
   const { home, institute } = useSite()
@@ -31,24 +38,29 @@ export function HomePage() {
         <FlashNewsTicker content={home.flashNews} className="absolute inset-x-0 top-0 z-10" />
         <HeroSlider content={home.hero} />
       </div>
-      <NoticesSection content={home.notices} vision={home.vision} />
+      {/* Built just after the first paint rather than in it (under the loading screen, so nobody sees the difference):
+          the browser draws the hero photo, the page's largest content, sooner. On phones this section starts on the
+          first screen; on laptops it is below it. Its measured height, phones and tablets / laptops: 1165px / 717px. */}
+      <RenderWhenNear estimate="h-292 lg:h-180">
+        <NoticesSection content={home.notices} vision={home.vision} />
+      </RenderWhenNear>
 
-      {/* Everything below the first screen is laid out and painted only as it comes near the window (render-when-near
-          in index.css), so the page opens and scrolls with much less work. */}
-      <div className="render-when-near">
+      {/* Everything below the first screen is built only as it comes near the window (RenderWhenNear), and laid out and
+          painted only while it is near, so the page opens and scrolls with much less work. */}
+      <RenderWhenNear>
         <EventsSection content={home.events} />
-      </div>
+      </RenderWhenNear>
 
       {/* <AboutSection content={home.about} /> */}
-      <div className="render-when-near">
+      <RenderWhenNear>
         <StatsSection content={home.stats} />
-      </div>
+      </RenderWhenNear>
       {/* <FoundersSection content={home.founders} /> */}
-      <div className="render-when-near">
+      <RenderWhenNear>
         <ProgramsSection content={home.programs} />
-      </div>
+      </RenderWhenNear>
 
-      <div className="render-when-near">
+      <RenderWhenNear>
         {/* The categories' title over a scrolling ribbon of the discipline names. Comment out to remove. */}
         <SectionDivider
           title={home.categoriesIntro.title}
@@ -56,21 +68,21 @@ export function HomePage() {
           items={home.categories.map((category) => category.label)}
         />
         <CategoriesSection categories={home.categories} />
-      </div>
+      </RenderWhenNear>
 
       {/* <NewsSection content={home.news} /> */}
-      <div className="render-when-near">
+      <RenderWhenNear>
         <TestimonialsSection intro={home.testimonialsIntro} items={home.testimonials} allLink={home.testimonialsLink} />
-      </div>
-      <div className="render-when-near">
+      </RenderWhenNear>
+      <RenderWhenNear>
         <RecruitersSection content={home.recruiters} />
-      </div>
-      <div className="render-when-near">
+      </RenderWhenNear>
+      <RenderWhenNear>
         <GallerySection intro={home.galleryIntro} images={home.gallery} />
-      </div>
-      <div className="render-when-near">
+      </RenderWhenNear>
+      <RenderWhenNear>
         <PartnersSection content={home.partners} />
-      </div>
+      </RenderWhenNear>
     </>
   )
 }
