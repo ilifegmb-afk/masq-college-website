@@ -25,6 +25,8 @@ export interface OfficeHours {
  * this holds what only the contact page needs.
  */
 export interface ContactContent {
+  /** More numbers listed under the college's main phone in the Phone row, e.g. a second landline or a mobile. */
+  phones?: string[]
   offices: ContactOffice[]
   hours: OfficeHours[]
   /** Time zone the hours are in, e.g. "Asia/Kolkata", so the "Open now" status is right wherever the visitor is. */

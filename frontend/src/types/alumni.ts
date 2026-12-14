@@ -76,10 +76,22 @@ export interface AlumniChapter {
   /** Year the chapter started. */
   since: string
   email?: string
-  /** A photo of the city, shown on the chapter's card. */
+  /** A photo of the city, shown on the chapter's card and behind its page's banner. */
   image: Photo
   /** [latitude, longitude] of the city, its dot on the globe. */
   location: [number, number]
+  /** How many members, e.g. "450+". Shown on the chapter's page. */
+  members?: string
+  /** How often and where the chapter meets, e.g. "Every quarter, in Anna Nagar". */
+  meets?: string
+  /** About the chapter, for its page; a blank line between paragraphs. */
+  description?: string
+  /** What the chapter does, one point each. */
+  activities?: string[]
+  /** Who can join, one point each. */
+  joining?: string[]
+  /** Photos from the chapter's meetings, shown in the gallery on its page. */
+  gallery?: string[]
 }
 
 /** Everything the Alumni page shows. */

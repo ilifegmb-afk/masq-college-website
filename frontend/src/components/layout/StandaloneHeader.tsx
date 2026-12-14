@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { FiArrowLeft, FiArrowRight, FiMenu, FiX } from 'react-icons/fi'
+import { FiArrowLeft, FiArrowRight, FiHome, FiMenu, FiX } from 'react-icons/fi'
 import { AppLink, Container, ScrollProgress } from '@/components/ui'
 import { useSite } from '@/context/site-context'
 import { cn } from '@/lib'
@@ -25,8 +25,9 @@ export interface StandaloneHeaderProps {
 
 /**
  * The simple header of a standalone page (Alumni, Admission), in place of the college header: the logo with the page's
- * name (or the college name), and the page's main button. Pages with section links also get the links (the one on
- * screen is underlined) and a way back to the college website; on phones and tablets those open from a menu button.
+ * name (or the college name), a way back to the college website and the page's main button. Pages with section links
+ * also get the links (the one on screen is underlined); on phones and tablets those, and the way back, open from a
+ * menu button.
  * It stays at the top of the window, with a reading-progress line along its bottom edge.
  */
 export function StandaloneHeader({ title, links = [], action }: StandaloneHeaderProps) {
@@ -71,7 +72,9 @@ export function StandaloneHeader({ title, links = [], action }: StandaloneHeader
   }, [menuOpen])
 
   return (
+    // data-menu-bar: a pinned photo gallery (DetailGallery) stops just below this header, as below the college menu bar.
     <header
+      data-menu-bar
       className={cn(
         'sticky top-0 z-40 border-b bg-white transition-[box-shadow,border-color] duration-300',
         scrolled ? 'border-transparent shadow-[0_10px_30px_-18px_rgb(20_40_107/0.35)]' : 'border-line',
@@ -128,15 +131,22 @@ export function StandaloneHeader({ title, links = [], action }: StandaloneHeader
         )}
 
         <div className={cn('ml-auto flex shrink-0 items-center gap-2 sm:gap-5', hasLinks && 'lg:ml-0')}>
-          {hasLinks && (
-            <AppLink
-              href="/"
-              className="hidden items-center gap-1.5 text-sm font-medium text-body transition-colors hover:text-primary xl:inline-flex"
-            >
-              <FiArrowLeft aria-hidden />
-              College website
-            </AppLink>
-          )}
+          {/* With section links, smaller screens find this in the menu. Without them (Admission) there is no menu, so it
+              is always shown: a home button on phones, where the college name and the button leave no room for text. */}
+          <AppLink
+            href="/"
+            aria-label="Back to the college website"
+            className={cn(
+              'items-center gap-1.5 text-sm font-medium text-body transition-colors hover:text-primary focus-visible:outline-2 focus-visible:outline-primary',
+              hasLinks
+                ? 'hidden xl:inline-flex'
+                : 'max-sm:grid max-sm:h-10 max-sm:w-10 max-sm:place-items-center max-sm:rounded-lg max-sm:text-xl max-sm:text-heading max-sm:hover:bg-surface sm:inline-flex',
+            )}
+          >
+            <FiArrowLeft aria-hidden className={cn(!hasLinks && 'max-sm:hidden')} />
+            {!hasLinks && <FiHome aria-hidden className="sm:hidden" />}
+            <span className={cn(!hasLinks && 'max-sm:hidden')}>College website</span>
+          </AppLink>
           {action}
           {hasLinks && (
             <button

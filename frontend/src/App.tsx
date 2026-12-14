@@ -11,9 +11,11 @@ import { pageLoaders, prefetchPages } from '@/pages/pageLoaders'
 
 // Every page but Home comes in a file of its own, downloaded when first needed (see pages/pageLoaders.ts).
 const AboutPage = lazy(pageLoaders.about)
+const AcademicCalendarPage = lazy(pageLoaders.academicCalendar)
 const AdmissionPage = lazy(pageLoaders.admission)
 const AdmissionsPage = lazy(pageLoaders.admissions)
 const AlumniPage = lazy(pageLoaders.alumni)
+const AlumniChapterPage = lazy(pageLoaders.alumniChapter)
 const AnnouncementsPage = lazy(pageLoaders.announcements)
 const ContactPage = lazy(pageLoaders.contact)
 const DepartmentPage = lazy(pageLoaders.department)
@@ -65,13 +67,16 @@ function App() {
           {/* For the pages outside MainLayout; MainLayout has its own, so the header stays while a page loads. */}
           <Suspense fallback={null}>
             <Routes>
-              {/* The Alumni and Admission pages have their own header instead of the college one, so they sit outside
-                  MainLayout. /admission is the single page "Apply Online" opens; /admissions/... are the detailed pages. */}
+              {/* The Alumni (and alumni chapter) and Admission pages have their own header instead of the college one, so
+                  they sit outside MainLayout. /admission is the single page "Apply Online" opens; /admissions/... are
+                  the detailed pages. */}
               <Route path="alumni" element={<AlumniPage />} />
+              <Route path="alumni/chapters/:id" element={<AlumniChapterPage />} />
               <Route path="admission" element={<AdmissionPage />} />
               <Route element={<MainLayout />}>
                 <Route index element={<HomePage />} />
                 <Route path="about/:section?" element={<AboutPage />} />
+                <Route path="academics/calendar" element={<AcademicCalendarPage />} />
                 <Route path="academics/departments/:slug/:section?" element={<DepartmentPage />} />
                 <Route path="academics/programmes/:degree?" element={<ProgrammesPage />} />
                 <Route path="admissions/:section?" element={<AdmissionsPage />} />

@@ -56,6 +56,7 @@ export const navigation: Navigation = {
         { id: 'vision', label: 'Vision & Mission', href: '/about/vision-mission' },
         { id: 'leadership', label: 'Leadership', href: '/about/leadership' },
         { id: 'faculty', label: 'Faculty', href: '/about/faculty' },
+        { id: 'about-calendar', label: 'Academic Calendar', href: '/academics/calendar' },
         { id: 'contact', label: 'Contact Us', href: '/contact' },
       ],
     },

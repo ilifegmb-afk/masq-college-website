@@ -26,6 +26,15 @@ export function formatDate(isoDate: string, locale: string): string {
   return dateFormat(locale, { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(isoDate))
 }
 
+/**
+ * An ISO date (or a yyyy-mm month) in whatever form `options` asks for, e.g. { weekday: 'long' } -> "Tuesday" or
+ * { month: 'short' } -> "Dec". In UTC, like formatDate, so the day never shifts with the viewer's timezone.
+ */
+export function formatDateAs(isoDate: string, locale: string, options: Intl.DateTimeFormatOptions): string {
+  const date = new Date(isoDate.length === 7 ? `${isoDate}-01` : isoDate)
+  return dateFormat(locale, { ...options, timeZone: 'UTC' }).format(date)
+}
+
 /** Day and short month of an ISO date, for calendar-style badges, e.g. { day: "12", month: "Nov" }. */
 export function formatDateParts(isoDate: string, locale: string): { day: string; month: string } {
   const parts = dateFormat(locale, { day: 'numeric', month: 'short', timeZone: 'UTC' }).formatToParts(new Date(isoDate))

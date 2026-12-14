@@ -12,7 +12,8 @@ import { ProgrammesOffered } from './ProgrammesOffered'
 
 /**
  * /admission - the single Admission page that every "Apply Online" link opens in a new tab. It is not inside
- * MainLayout: its header is just the college name and the highlighted Apply Now button (see StandaloneLayout), and it
+ * MainLayout: its header is just the college name, a link back to the college website and the highlighted Apply Now
+ * button (see StandaloneLayout), and it
  * keeps the college footer. One long page: the campus video, campus life, facilities, programmes, how to
  * apply, and a closing call to apply. Every Apply Now button opens the online application form in a new tab.
  * The detailed admission pages (/admissions/...) stay as they are.

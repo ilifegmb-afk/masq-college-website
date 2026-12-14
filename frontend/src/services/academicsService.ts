@@ -1,5 +1,6 @@
-import { courses, degrees, departments, faculty, programmes } from '@/data/academics'
+import { academicCalendar, courses, degrees, departments, faculty, programmes } from '@/data/academics'
 import type { CourseDetail, DegreeId, DepartmentDetail, DepartmentWithCourses } from '@/types/academics'
+import type { AcademicCalendar } from '@/types/calendar'
 
 // Mock-only helper: a department's courses, each with its programme and degree attached.
 export function coursesOf(departmentId: string): CourseDetail[] {
@@ -43,4 +44,10 @@ export async function getCoursesByDegree(degreeId: DegreeId): Promise<Department
       courses: coursesOf(department.id).filter((course) => course.degree.id === degreeId),
     }))
     .filter((item) => item.courses.length > 0)
+}
+
+// The academic calendar of the current year: holidays, exams, meetings and events.
+// Backend later: GET /api/academic-calendar
+export async function getAcademicCalendar(): Promise<AcademicCalendar> {
+  return academicCalendar
 }

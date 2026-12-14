@@ -31,7 +31,7 @@ export function HomePage() {
 
   return (
     <>
-      {/* The hero is photos only, so the page's main heading is there for screen readers and search engines. */}
+      {/* The hero is photos (some with a short text), so the page's main heading is there for screen readers and search engines. */}
       <h1 className="sr-only">{institute.name}</h1>
       {/* The flash news strip is laid over the top edge of the hero slider. */}
       <div className="relative">

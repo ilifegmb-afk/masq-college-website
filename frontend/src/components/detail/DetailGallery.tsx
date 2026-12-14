@@ -24,17 +24,26 @@ interface RowLayout {
   width: number
 }
 
+interface DetailGalleryProps {
+  photos: Photo[]
+  /** The small line above the heading, e.g. "Moments from the event". */
+  eyebrow: string
+  /** The heading, e.g. "Event Gallery". */
+  title: string
+}
+
 /**
- * The photos from an event in one long row, moving like a film reel. On a wide screen the section pins below the menu
- * bar as it reaches it, and scrolling the page down moves the row sideways until the last photo is in view; then the
- * page carries on. On small screens the row is swiped sideways by hand, snapping to each photo.
- * Either way, photos sit flat and full size in the middle of the screen, and turn slightly, shrink and fade as they
- * near either side, as if on a curved strip; each photo also drifts a little inside its frame. When the gallery first
- * comes into view the photos rise in one after another. They start loading well before they are reached, and each
- * fades in from a soft zoom as soon as it has loaded. Clicking a photo opens it large, to step through the rest.
- * With reduced motion the row is scrolled by hand and the photos stay flat and still.
+ * The photos at the foot of a detail page (an event, an alumni chapter) in one long row, moving like a film reel. On a
+ * wide screen the section pins below the menu bar (the bar marked data-menu-bar) as it reaches it, and scrolling the
+ * page down moves the row sideways until the last photo is in view; then the page carries on. On small screens the
+ * row is swiped sideways by hand, snapping to each photo. Either way, photos sit flat and full size in the middle of
+ * the screen, and turn slightly, shrink and fade as they near either side, as if on a curved strip; each photo also
+ * drifts a little inside its frame. When the gallery first comes into view the photos rise in one after another. They
+ * start loading well before they are reached, and each fades in from a soft zoom as soon as it has loaded. Clicking a
+ * photo opens it large, to step through the rest. With reduced motion the row is scrolled by hand and the photos stay
+ * flat and still.
  */
-export function EventGallery({ photos }: { photos: Photo[] }) {
+export function DetailGallery({ photos, eyebrow, title }: DetailGalleryProps) {
   const headingId = useId()
   const section = useRef<HTMLElement>(null)
   const viewport = useRef<HTMLDivElement>(null)
@@ -103,9 +112,9 @@ export function EventGallery({ photos }: { photos: Photo[] }) {
           <BlurFade>
             <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
               <div>
-                <p className="text-sm font-semibold tracking-wider text-primary uppercase">Moments from the event</p>
+                <p className="text-sm font-semibold tracking-wider text-primary uppercase">{eyebrow}</p>
                 <h2 id={headingId} className="mt-1 text-2xl sm:text-3xl">
-                  Event Gallery
+                  {title}
                 </h2>
               </div>
               <div className="flex w-full max-w-xs flex-col items-start gap-3 text-sm font-medium sm:w-auto sm:items-end">

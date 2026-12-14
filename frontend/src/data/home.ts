@@ -16,6 +16,9 @@ export const home: HomeContent = {
         imageUrl: '/images/hero/gemini-1.webp',
         srcSet: '/images/hero/gemini-1-768.webp 768w, /images/hero/gemini-1-1024.webp 1024w, /images/hero/gemini-1-1280.webp 1280w, /images/hero/gemini-1.webp 1920w',
         alt: 'Students walking in front of the MASQ College of Arts and Science building',
+        // Sample text on the photo. Both lines are optional: the other slides have none and show the plain photo.
+        title: 'Welcome to MASQ College of Arts and Science',
+        text: 'Admissions are open for 2026-27. Explore our undergraduate and postgraduate programmes.',
       },
       {
         id: 'sports',

@@ -4,8 +4,8 @@ import { ContactForm, ContactInfoPanel, ContactMap } from '@/features/contact'
 import { useContact, useDocumentTitle } from '@/hooks'
 
 /**
- * /contact - no side menu. On the left a panel with the college's name and an "Open now" status, the phone, email and
- * address, then an accordion of offices and office hours; on the right the contact form with a security check before Send,
+ * /contact - no side menu. On the left a panel with the college's name, the phone numbers, email and address, an
+ * accordion of offices and office hours, and an "Open now" status at the bottom; on the right the contact form with a security check before Send,
  * as tall as the panel (both fill the row); below, a Google map
  * with directions. The name, address, phone and email are the institute's (GET /api/institute); the offices, hours,
  * form subjects and map text come from getContact.

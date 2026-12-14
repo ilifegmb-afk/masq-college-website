@@ -4,6 +4,8 @@ import type { ContactContent } from '@/types/contact'
 // email are not here: they are the institute's, from GET /api/institute.
 // Office phone numbers and emails are placeholders.
 export const contactContent: ContactContent = {
+  // Shown under the main phone, so the Phone row lists two numbers. Placeholder.
+  phones: ['+91 98765 43210'],
   offices: [
     { id: 'principal', name: "Principal's Office", phone: '+91 431 240 0101', email: 'principal@masqcollege.edu.in' },
     { id: 'admission', name: 'Admission Office', phone: '+91 431 240 0102', email: 'admissions@masqcollege.edu.in' },

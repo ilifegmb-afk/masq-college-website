@@ -5,7 +5,7 @@ export type { Notice } from './common'
 
 export type FeatureIconName = 'heart' | 'book' | 'monitor' | 'award' | 'users' | 'globe'
 
-/* Hero: a photo-only slider */
+/* Hero: a photo slider; a slide may carry a short text on the photo */
 export interface HeroSlide {
   id: string
   imageUrl: string
@@ -14,8 +14,14 @@ export interface HeroSlide {
    * so phones and tablets download a copy the size of their screen. Without it every screen downloads `imageUrl`.
    */
   srcSet?: string
-  /** Describes the photo for screen readers (the slider has no other text). */
+  /** Describes the photo for screen readers. */
   alt: string
+  /**
+   * Optional text shown on the photo, on a lightly tinted panel in the bottom-left corner: a bold line and/or a shorter
+   * line under it. A slide with neither is shown as a plain photo.
+   */
+  title?: string
+  text?: string
   /** Position in the slider (0 first). The backend sends slides already sorted by it. */
   order?: number
 }

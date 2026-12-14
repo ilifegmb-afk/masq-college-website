@@ -4,7 +4,7 @@ import { motion, useInView } from 'motion/react'
 import type { Variants } from 'motion/react'
 import { FiArrowLeft, FiArrowRight } from 'react-icons/fi'
 import { useAutoplay, usePrefersReducedMotion, useSplashGone } from '@/hooks'
-import { cn, easeCurtain } from '@/lib'
+import { cn, easeCurtain, easeSmooth } from '@/lib'
 import type { HeroContent } from '@/types/home'
 
 const AUTOPLAY_MS = 4500
@@ -132,6 +132,8 @@ export function HeroSlider({ content }: { content: HeroContent }) {
         const zoomedIn = !reducedMotion && (role === 'idle' || !splashGone)
         // A slide that is on show (or just changed away from) always has its photo, even before the rest load.
         const load = i === 0 || role !== 'idle' || loadAll
+        // The slide's text (if any) shows once its slide is on show, and stays while the next one covers it.
+        const textShown = role === 'previous' || (role === 'current' && splashGone)
 
         return (
           <motion.div
@@ -168,6 +170,44 @@ export function HeroSlider({ content }: { content: HeroContent }) {
               style={{ transformOrigin: 'top center' }}
               className="absolute inset-0 h-full w-full object-cover object-top"
             />
+
+            {/* Optional text: on a lightly tinted panel in the bottom-left corner (lined up with the page content, above
+                the dots), the rest of the photo left clear. It rises in as its slide finishes wiping in, and stays put
+                while the slide is being covered. */}
+            {(slide.title || slide.text) && (
+              <div className="pointer-events-none absolute inset-x-0 bottom-12 sm:bottom-16 lg:bottom-20">
+                <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                  <motion.div
+                    initial={false}
+                    animate={
+                      textShown
+                        ? { opacity: 1, transform: 'translateY(0px)' }
+                        : { opacity: 0, transform: 'translateY(16px)' }
+                    }
+                    transition={
+                      textShown && !reducedMotion
+                        ? { duration: 0.6, delay: WIPE_S * 0.6, ease: easeSmooth }
+                        : { duration: 0 }
+                    }
+                    className="max-w-xl rounded-xl bg-heading/40 p-4 text-white sm:p-5 lg:p-6"
+                  >
+                    {slide.title && (
+                      <p className="text-base leading-snug font-bold sm:text-2xl lg:text-3xl">{slide.title}</p>
+                    )}
+                    {slide.text && (
+                      <p
+                        className={cn(
+                          'line-clamp-2 text-sm leading-relaxed text-white/90 sm:line-clamp-none sm:text-base',
+                          slide.title && 'mt-1 sm:mt-2',
+                        )}
+                      >
+                        {slide.text}
+                      </p>
+                    )}
+                  </motion.div>
+                </div>
+              </div>
+            )}
           </motion.div>
         )
       })}

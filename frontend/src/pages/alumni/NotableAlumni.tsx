@@ -1,5 +1,5 @@
 import { RiDoubleQuotesL } from 'react-icons/ri'
-import { BlurFade, Container, ScrollMarquee, SectionHeading } from '@/components/ui'
+import { Avatar, BlurFade, Container, ScrollMarquee, SectionHeading } from '@/components/ui'
 import { initialsOf } from '@/lib'
 import type { NotableAlumnus } from '@/types/alumni'
 
@@ -32,7 +32,8 @@ export function NotableAlumni({ people, description }: NotableAlumniProps) {
             people.map((person) => (
               // Only the first copy is for screen readers; the rest repeat it for the loop. The space between cards is
               // padding on each card's right (see ScrollMarquee).
-              <li key={`${copy}-${person.id}`} aria-hidden={copy > 0 || undefined} className="w-[19.5rem] shrink-0 pr-6 sm:w-[36rem]">
+              // On phones a narrower card, so the next one shows beside it.
+              <li key={`${copy}-${person.id}`} aria-hidden={copy > 0 || undefined} className="w-66 shrink-0 pr-4 sm:w-xl sm:pr-6">
                 <AlumnusCard person={person} />
               </li>
             ))
@@ -44,9 +45,10 @@ export function NotableAlumni({ people, description }: NotableAlumniProps) {
 }
 
 /**
- * One former student, as a wide card: the portrait down the left side (on top on phones), and beside it their words,
- * then their name, achievement and batch. On hover the card lifts, a line in the brand colours draws along its top and
- * the photo zooms in a little.
+ * One former student, as a wide card: the portrait down the left side and beside it their words, then their name (in
+ * the brand gradient), achievement and batch. On phones the card is compact: no tall photo, but a small round one
+ * beside the name. On hover the card lifts, a line in the brand colours draws along its top and the photo zooms in a
+ * little.
  */
 function AlumnusCard({ person }: { person: NotableAlumnus }) {
   return (
@@ -56,7 +58,7 @@ function AlumnusCard({ person }: { person: NotableAlumnus }) {
         className="absolute inset-x-0 top-0 z-10 h-1 origin-left scale-x-0 bg-linear-to-r from-primary to-secondary transition-transform duration-500 ease-smooth group-hover:scale-x-100"
       />
 
-      <div className="relative aspect-4/3 shrink-0 overflow-hidden bg-surface sm:aspect-auto sm:w-56">
+      <div className="relative hidden w-56 shrink-0 overflow-hidden bg-surface sm:block">
         {person.photoUrl ? (
           <img
             src={person.photoUrl}
@@ -73,14 +75,26 @@ function AlumnusCard({ person }: { person: NotableAlumnus }) {
         )}
       </div>
 
-      <div className="flex min-w-0 flex-1 flex-col p-6">
-        <RiDoubleQuotesL aria-hidden className="shrink-0 text-4xl text-secondary" />
-        {person.quote && <blockquote className="mt-3 mb-5 leading-relaxed text-heading">{person.quote}</blockquote>}
+      <div className="flex min-w-0 flex-1 flex-col p-5 sm:p-6">
+        <RiDoubleQuotesL aria-hidden className="shrink-0 text-3xl text-secondary sm:text-4xl" />
+        {person.quote && (
+          <blockquote className="mt-2 mb-4 text-sm leading-relaxed text-heading sm:mt-3 sm:mb-5 sm:text-base">{person.quote}</blockquote>
+        )}
 
-        <div className="mt-auto border-t border-line pt-4">
-          <h3 className="text-lg transition-colors group-hover:text-primary">{person.name}</h3>
-          <p className="text-sm font-medium text-primary">{person.achievement}</p>
-          <p className="mt-1 text-xs">{person.batch}</p>
+        <div className="mt-auto flex items-center gap-3 border-t border-line pt-4">
+          {/* Phones only: the photo is not down the side there. */}
+          <span className="sm:hidden">
+            <Avatar name={person.name} photoUrl={person.photoUrl} size="sm" />
+          </span>
+          <div className="min-w-0">
+            {/* The name in the Login button's gradient; w-fit so the gradient spans the name, not the whole card. */}
+            <h3 className="w-fit bg-linear-to-r from-primary to-secondary bg-clip-text text-base text-transparent sm:text-lg">
+              {person.name}
+            </h3>
+            {/* Plain grey, so the name above is the one thing in colour. */}
+            <p className="text-xs font-medium text-body sm:text-sm">{person.achievement}</p>
+            <p className="mt-1 text-xs">{person.batch}</p>
+          </div>
         </div>
       </div>
     </article>

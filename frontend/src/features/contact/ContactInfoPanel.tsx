@@ -19,8 +19,8 @@ interface ContactInfoPanelProps {
 interface MainRow {
   icon: IconType
   label: string
-  value: string
-  href?: string
+  /** One per line, e.g. two phone numbers. A value without a link is the address. */
+  values: { text: string; href?: string }[]
 }
 
 interface InfoSection {
@@ -31,9 +31,9 @@ interface InfoSection {
 }
 
 /**
- * The left column of the Contact Us page: the college's name with a live "Open now" / "Closed now" status under it,
- * the phone, email and address, then an accordion of the offices to reach directly and the office hours (today's row
- * marked) - one open at a time, both closed at first. It sits on the same navy-to-blue panel as the inner pages' side
+ * The left column of the Contact Us page: the college's name, the phone numbers, email and address, then an accordion
+ * of the offices to reach directly and the office hours (today's row marked) - one open at a time, both closed at
+ * first - and at the bottom a live "Open now" / "Closed now" status. It sits on the same navy-to-blue panel as the inner pages' side
  * menu (side-nav-surface), with a large faint phone outline turning into place in the corner. The panel fills the
  * height of its row, so it stands as tall as the contact form beside it.
  */
@@ -45,10 +45,13 @@ export function ContactInfoPanel({ institute, contact }: ContactInfoPanelProps) 
   const { phone, email } = institute.contact
   const [openId, setOpenId] = useState<string | null>(null)
 
+  // The college's main number first, then the contact page's others (any repeat of it left out).
+  const phones = [phone, ...(contact.phones ?? [])].filter((number, i, all) => number && all.indexOf(number) === i)
+
   const mainRows: MainRow[] = [
-    { icon: FiPhone, label: 'Phone', value: phone, href: toTelHref(phone) },
-    { icon: FiMail, label: 'Email', value: email, href: `mailto:${email}` },
-    { icon: FiMapPin, label: 'Address', value: formatAddress(institute.address) },
+    { icon: FiPhone, label: 'Phone', values: phones.map((number) => ({ text: number, href: toTelHref(number) })) },
+    { icon: FiMail, label: 'Email', values: [{ text: email, href: `mailto:${email}` }] },
+    { icon: FiMapPin, label: 'Address', values: [{ text: formatAddress(institute.address) }] },
   ]
 
   const sections: InfoSection[] = []
@@ -125,7 +128,7 @@ export function ContactInfoPanel({ institute, contact }: ContactInfoPanelProps) 
     <BlurFade direction="right" inView={false} className="min-w-0">
       <aside
         aria-labelledby="contact-panel-title"
-        className="side-nav-surface relative isolate h-full overflow-clip rounded-lg p-6 shadow-xl shadow-primary/20 sm:p-8"
+        className="side-nav-surface relative isolate flex h-full flex-col overflow-clip rounded-lg p-6 shadow-xl shadow-primary/20 sm:p-8"
       >
         <span aria-hidden className="side-nav-dots pointer-events-none absolute inset-0 -z-10" />
         <motion.span
@@ -142,9 +145,6 @@ export function ContactInfoPanel({ institute, contact }: ContactInfoPanelProps) 
         <h2 id="contact-panel-title" className="mt-2 text-xl leading-snug text-white sm:text-2xl">
           <TextReveal text={institute.name} inView={false} delay={0.15} />
         </h2>
-        <BlurFade inView={false} delay={0.35} className="mt-4">
-          <StatusPill status={status} />
-        </BlurFade>
 
         <ul className="mt-7 space-y-5">
           {mainRows.map((row, index) => (
@@ -167,6 +167,11 @@ export function ContactInfoPanel({ institute, contact }: ContactInfoPanelProps) 
             </BlurFade>
           ))}
         </div>
+
+        {/* mt-auto: at the very bottom of the panel, however tall the form beside it makes it. */}
+        <BlurFade inView={false} delay={0.2 + (mainRows.length + sections.length) * 0.08} className="mt-auto pt-7">
+          <StatusPill status={status} />
+        </BlurFade>
       </aside>
     </BlurFade>
   )
@@ -184,7 +189,7 @@ function useNow(): Date {
   return now
 }
 
-function ContactRow({ icon: Icon, label, value, href }: MainRow) {
+function ContactRow({ icon: Icon, label, values }: MainRow) {
   return (
     <div className="group flex items-start gap-3.5">
       <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white/10 text-lg text-white ring-1 ring-white/15 transition-colors duration-300 group-hover:bg-white group-hover:text-primary">
@@ -192,12 +197,20 @@ function ContactRow({ icon: Icon, label, value, href }: MainRow) {
       </span>
       <div className="min-w-0 pt-0.5">
         <p className="text-[11px] font-semibold tracking-wider text-white/55 uppercase">{label}</p>
-        {href ? (
-          <a href={href} className="mt-0.5 block text-sm font-medium break-all text-white transition-colors hover:text-white/80">
-            {value}
-          </a>
-        ) : (
-          <address className="mt-0.5 text-sm leading-relaxed text-white/90 not-italic">{value}</address>
+        {values.map(({ text, href }) =>
+          href ? (
+            <a
+              key={text}
+              href={href}
+              className="mt-0.5 block w-fit text-sm font-medium break-all text-white transition-colors hover:text-white/80"
+            >
+              {text}
+            </a>
+          ) : (
+            <address key={text} className="mt-0.5 text-sm leading-relaxed text-white/90 not-italic">
+              {text}
+            </address>
+          ),
         )}
       </div>
     </div>

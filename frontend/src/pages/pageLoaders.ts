@@ -6,9 +6,11 @@
 
 export const pageLoaders = {
   about: () => import('./AboutPage').then((m) => ({ default: m.AboutPage })),
+  academicCalendar: () => import('./AcademicCalendarPage').then((m) => ({ default: m.AcademicCalendarPage })),
   admission: () => import('./admission').then((m) => ({ default: m.AdmissionPage })),
   admissions: () => import('./AdmissionsPage').then((m) => ({ default: m.AdmissionsPage })),
   alumni: () => import('./alumni').then((m) => ({ default: m.AlumniPage })),
+  alumniChapter: () => import('./alumni').then((m) => ({ default: m.ChapterPage })),
   announcements: () => import('./AnnouncementsPage').then((m) => ({ default: m.AnnouncementsPage })),
   contact: () => import('./ContactPage').then((m) => ({ default: m.ContactPage })),
   department: () => import('./DepartmentPage').then((m) => ({ default: m.DepartmentPage })),

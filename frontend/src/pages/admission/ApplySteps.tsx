@@ -26,12 +26,22 @@ export function ApplySteps({ steps, dates, applyUrl, description }: ApplyStepsPr
         <div>
           <SectionHeading intro={{ title: 'How to Apply', highlight: 'Apply', description }} />
 
-          <ol className="relative">
-            {/* The line joining the steps, drawn as it scrolls into view (see scroll-draw in index.css). */}
-            <span aria-hidden className="absolute top-6 bottom-6 left-6 w-0.5 bg-line" />
-            <span aria-hidden className="scroll-draw absolute top-6 bottom-6 left-6 w-0.5 bg-linear-to-b from-primary to-secondary" />
+          <ol>
             {steps.map((step, index) => (
               <li key={step.title} className="relative pb-10 last:pb-0">
+                {/* The line down to the next step's circle, drawn as it scrolls into view (see scroll-draw in index.css).
+                    One piece per gap, so it stops at the last circle however long the last step's text is; together
+                    the pieces make one primary-to-secondary gradient. */}
+                {index < steps.length - 1 && (
+                  <>
+                    <span aria-hidden className="absolute top-12 bottom-0 left-5.75 w-0.5 bg-line" />
+                    <span
+                      aria-hidden
+                      className="scroll-draw absolute top-12 bottom-0 left-5.75 w-0.5"
+                      style={{ backgroundImage: stepLineGradient(index, steps.length) }}
+                    />
+                  </>
+                )}
                 <BlurFade delay={index * 0.08} className="flex gap-6">
                   <span className="relative grid h-12 w-12 shrink-0 place-items-center rounded-full bg-white text-lg font-bold text-primary shadow-md ring-2 ring-primary/20">
                     {index + 1}
@@ -79,4 +89,10 @@ export function ApplySteps({ steps, dates, applyUrl, description }: ApplyStepsPr
       </Container>
     </section>
   )
+}
+
+/** The piece of the primary-to-secondary gradient that runs from step `index` to the next one. */
+function stepLineGradient(index: number, count: number) {
+  const at = (step: number) => `color-mix(in oklab, var(--color-secondary) ${Math.round((step / (count - 1)) * 100)}%, var(--color-primary))`
+  return `linear-gradient(to bottom, ${at(index)}, ${at(index + 1)})`
 }

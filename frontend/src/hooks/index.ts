@@ -1,4 +1,5 @@
 export { useAbout } from './useAbout'
+export { useAcademicCalendar } from './useAcademicCalendar'
 export { useAdmissionLanding } from './useAdmissionLanding'
 export { useAdmissions } from './useAdmissions'
 export { useAlumni } from './useAlumni'

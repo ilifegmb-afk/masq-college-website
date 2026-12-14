@@ -86,9 +86,14 @@ export function Highlighter({
     }
   }, [shouldShow, reducedMotion, action, color, strokeWidth, animationDuration, iterations, padding, multiline, delay])
 
+  // rough-notation puts its drawing just before the marked text and places it against the nearest positioned element.
+  // The outer span is that element, so the mark moves with the text when anything above it changes height (images
+  // loading, sections rendering as they come near, tabs switching); otherwise it would stay where it was first drawn.
   return (
-    <span ref={elementRef} className="relative inline-block bg-transparent">
-      {children}
+    <span className="relative inline-block">
+      <span ref={elementRef} className="relative inline-block bg-transparent">
+        {children}
+      </span>
     </span>
   )
 }

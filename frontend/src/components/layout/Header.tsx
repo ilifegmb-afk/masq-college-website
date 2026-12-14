@@ -77,7 +77,7 @@ export function Header({ layout }: { layout: HeaderLayout }) {
             screens) | buttons. */}
         <div
           className={cn(
-            'mx-auto grid w-full max-w-360 grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-1 sm:gap-6 sm:px-6 lg:px-8',
+            'mx-auto grid w-full max-w-360 grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-2 sm:gap-6 sm:px-6 sm:py-1 lg:px-8',
             shortcuts.length > 0 && 'xl:grid-cols-[minmax(0,1fr)_auto_auto]',
           )}
         >
@@ -99,12 +99,13 @@ export function Header({ layout }: { layout: HeaderLayout }) {
             </AppLink>
 
             {/* e.g. MASQ COLLEGE / (Sponsored by ...) / Accredited with ... | Affiliated to ... / (Autonomous) City, State - PIN.
-                The accreditation comes from the admin and may hold several lines; each is shown on its own line. */}
+                The accreditation comes from the admin and may hold several lines; each is shown on its own line.
+                On phones it is in slightly smaller type, so the name fits on two lines and the address on one. */}
             <div ref={nameRef} className={cn('min-w-0', alignLeft ? 'text-left' : 'text-center')}>
               <p
                 style={nameStyle}
                 className={cn(
-                  'text-balance text-sm leading-tight font-extrabold uppercase tracking-wider text-primary sm:text-xl',
+                  'text-balance text-[13px] leading-tight font-extrabold uppercase tracking-wide text-primary sm:text-xl sm:tracking-wider',
                   // A size larger only when the shortcut links are not there: the header's width is fixed, so with
                   // them it never has room for the larger name.
                   shortcuts.length === 0 && 'lg:text-2xl',
@@ -124,7 +125,7 @@ export function Header({ layout }: { layout: HeaderLayout }) {
                 </div>
               )}
               {/* On phones it may wrap after the status or the city, but never inside "State - PIN". */}
-              <p style={detailStyle} className="mt-0.5 text-xs font-bold text-secondary">
+              <p style={detailStyle} className="mt-0.5 text-[11px] font-bold text-secondary sm:text-xs">
                 {institute.status && `(${institute.status}) `}
                 {institute.address.city}
                 {institute.address.state && ', '}
@@ -169,17 +170,16 @@ export function Header({ layout }: { layout: HeaderLayout }) {
 
           <div className="flex items-center gap-2 justify-self-end sm:gap-3">
             <QuickLinks menu={navigation.quickLinks} login={navigation.login} />
+            {/* Not on phones, leaving room for the college name (the menu and the admission owl lead there too). */}
             <ButtonLink
               href={navigation.headerAction.href}
               size="sm"
-              className="whitespace-nowrap"
-              aria-label={navigation.headerAction.label}
+              className="whitespace-nowrap max-sm:hidden"
               target={actionIsExternal ? '_blank' : undefined}
               rel={actionIsExternal ? 'noopener noreferrer' : undefined}
             >
               <FaGraduationCap aria-hidden className="text-base" />
-              {/* Phones show just the icon, leaving room for the college name. */}
-              <span className="hidden sm:inline">{navigation.headerAction.label}</span>
+              {navigation.headerAction.label}
             </ButtonLink>
           </div>
         </div>
