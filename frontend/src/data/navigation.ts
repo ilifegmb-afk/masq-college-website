@@ -1,5 +1,5 @@
 import type { Navigation, NavItem, PanelDepartment } from '@/types/navigation'
-import { courses, degrees, departmentCategories, departments, programmes, streams } from './academics'
+import { courses, degrees, departments, programmes, streams } from './academics'
 import { applyOnline } from './admissions'
 
 // "/#..." links scroll to sections on the home page; the rest are pages.
@@ -32,7 +32,6 @@ const toPanelDepartment = (department: (typeof departments)[number]): PanelDepar
   href: `/academics/departments/${department.slug}`,
   iconUrl: department.iconUrl,
   meta: levelsOf(department.id) || undefined,
-  filterId: department.category,
 })
 
 export const navigation: Navigation = {
@@ -234,14 +233,12 @@ export const navigation: Navigation = {
   academicsPanel: {
     title: 'Academics',
     departmentsLabel: 'Departments',
-    // Departments by stream (Arts, Science, Languages). The panel adds an "All" button (the default) in front of the
-    // Aided / Self-Finance buttons, which show one kind at a time.
+    // Departments by stream (Arts, Science, Languages). The panel has a search box that narrows them by name.
     departmentGroups: streams.map((stream) => ({
       id: stream.id,
       label: stream.name,
       items: departments.filter((department) => department.stream === stream.id).map(toPanelDepartment),
     })),
-    departmentFilters: departmentCategories.map((category) => ({ id: category.id, label: category.name })),
     programmesLabel: 'Programmes',
     programmeGroups: degrees.map((degree) => ({
       id: degree.id,

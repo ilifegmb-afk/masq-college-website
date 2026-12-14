@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { FiArrowUpRight, FiX } from 'react-icons/fi'
 import { AppLink } from '@/components/ui'
-import { useSplashGone } from '@/hooks'
-import { easeSmooth } from '@/lib'
+import { useScrollingDown, useSplashGone } from '@/hooks'
+import { cn, easeSmooth } from '@/lib'
 import type { LiveBadgeContent } from '@/types/navigation'
 
 /** Delays that make the three sound bars move out of step. */
@@ -42,11 +42,21 @@ const slideOut = { duration: 0.3, ease: [0.4, 0, 1, 1] as const }
  * bars (no text) slides in at the screen's edge in its place. The tab brings the card back the same way. A closed card stays closed for the rest of the
  * visit, until something else goes live.
  *
+ * On phones the card would cover too much of the page, so a small red pill docked at the screen's right edge stands
+ * in for both the card and the tab: the moving bars and "Live now", linking straight to what is live. At first it
+ * also shows the title; once the visitor starts scrolling down it shrinks to just the label. It fades away while the
+ * visitor scrolls down and comes back when they scroll up.
+ *
  * Smoothness: it is on screen on every page, so only compositor-friendly properties move (transform and opacity).
  * With reduced motion the bars and rings stand still, and the card and tab fade instead of sliding.
  */
 export function LiveBadge({ content }: { content: LiveBadgeContent }) {
   const splashGone = useSplashGone()
+  const scrollingDown = useScrollingDown()
+  // The phone pill shows the title until the visitor first scrolls down (not on a timer: on a first visit the
+  // announcement popup covers the page for a while), then stays shrunk to the label for the rest of the visit.
+  const [titleShown, setTitleShown] = useState(true)
+  if (titleShown && scrollingDown) setTitleShown(false)
   const [closed, setClosed] = useState(() => wasClosed(content.title))
   // After the visitor has closed or opened it once, things come in straight away (not after the page's opening delay).
   const [touched, setTouched] = useState(false)
@@ -77,8 +87,8 @@ export function LiveBadge({ content }: { content: LiveBadgeContent }) {
           initial={touched ? { opacity: 0, x: '120%' } : { opacity: 0, y: 16 }}
           animate={{ opacity: 1, x: 0, y: 0, transition: { ...slideIn, delay } }}
           exit={{ opacity: 0, x: '120%', transition: slideOut }}
-          // Bottom-right corner, above the back-to-top button (bottom-6, 48px tall).
-          className="fixed right-3 bottom-24 z-30 sm:right-6"
+          // Bottom-right corner, above the back-to-top button (bottom-6, 48px tall). Phones get the pill instead.
+          className="fixed right-3 bottom-24 z-30 max-md:hidden sm:right-6"
         >
           <AppLink
             href={content.href}
@@ -138,10 +148,47 @@ export function LiveBadge({ content }: { content: LiveBadgeContent }) {
           exit={{ opacity: 0, x: '100%', transition: slideOut }}
           // Docked to the screen's right edge, level with the card. Part of its right side sits off screen; on hover it
           // slides out a little further, inviting a click.
-          className="fixed right-0 bottom-24 z-30 flex translate-x-2 cursor-pointer items-center rounded-l-xl bg-linear-to-br from-red-500 to-rose-600 py-3 pr-5 pl-3 text-white shadow-[0_12px_28px_-10px_rgb(220_38_38/0.6)] transition-[translate] duration-300 ease-smooth hover:translate-x-0 focus-visible:translate-x-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          className="fixed right-0 bottom-24 z-30 flex translate-x-2 cursor-pointer max-md:hidden items-center rounded-l-xl bg-linear-to-br from-red-500 to-rose-600 py-3 pr-5 pl-3 text-white shadow-[0_12px_28px_-10px_rgb(220_38_38/0.6)] transition-[translate] duration-300 ease-smooth hover:translate-x-0 focus-visible:translate-x-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         >
           <SoundBars />
         </motion.button>
+      )}
+
+      {splashGone && (
+        <motion.div
+          key="live-pill"
+          // Phones only. It never moves past the screen's edge (it rises in, and drops away, a little): on iPhones a
+          // fixed element out past the right edge lets the whole page scroll sideways.
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0, transition: { ...slideIn, delay: 1.4 } }}
+          exit={{ opacity: 0, y: 16, transition: slideOut }}
+          // Docked to the right edge just above the back-to-top button (bottom-6, 48px tall).
+          className="fixed right-0 bottom-21 z-30 md:hidden"
+        >
+          <AppLink
+            href={content.href}
+            aria-label={`${content.label}: ${content.title}${content.subtitle ? `, ${content.subtitle}` : ''}. ${content.cta}`}
+            // While the visitor scrolls down it fades and drops a little, out of the way (own classes: Motion sets
+            // the outer box's opacity). Invisible once faded, so it cannot be tapped or tabbed to.
+            className={cn(
+              'flex items-center rounded-l-full bg-linear-to-br from-red-500 to-rose-600 py-2 pr-3 pl-3.5 text-white shadow-[0_12px_28px_-10px_rgb(220_38_38/0.6)] transition-[translate,opacity,visibility] duration-300 ease-smooth focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
+              scrollingDown && 'invisible translate-y-3 opacity-0',
+            )}
+          >
+            <SoundBars />
+            <span className="ml-2 text-[0.65rem] leading-none font-bold tracking-[0.16em] whitespace-nowrap uppercase">{content.label}</span>
+            <motion.span
+              initial={false}
+              animate={titleShown ? { width: 'auto', opacity: 1 } : { width: 0, opacity: 0 }}
+              transition={{ duration: 0.5, ease: easeSmooth }}
+              className="overflow-hidden"
+            >
+              <span className="block max-w-44 truncate border-l border-white/35 ml-2 pl-2 text-xs leading-none font-medium">
+                {content.title}
+              </span>
+            </motion.span>
+          </AppLink>
+        </motion.div>
       )}
     </AnimatePresence>
   )

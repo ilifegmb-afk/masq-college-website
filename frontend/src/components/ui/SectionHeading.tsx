@@ -12,6 +12,8 @@ interface SectionHeadingProps {
   /**
    * Left-aligned headings only: a thin grey line under the title and link, with a thick gradient bar under the title (as
    * under the chosen Vision / Mission tab) that fades out towards its end. Meant for headings without a description.
+   * Below desktop width the line runs under the title alone, with the link at the right end of the title's row and
+   * the controls below the line, so a row that wraps never leaves the bar floating above the line.
    */
   ruled?: boolean
   /** Left-aligned headings only: extra controls (e.g. filter buttons) before the link. */
@@ -51,27 +53,33 @@ export function SectionHeading({ intro, align = 'left', ruled = false, controls,
     <div
       className={cn(
         'mb-10 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between',
-        ruled && 'relative flex-row items-end justify-between pb-4',
-        !!controls && 'flex-wrap gap-y-7',
+        ruled && 'relative flex-row flex-wrap items-end justify-between gap-y-6 lg:pb-4',
+        !!controls && !ruled && 'flex-wrap gap-y-7',
         className,
       )}
     >
-      {ruled && (
-        <span aria-hidden className="absolute inset-x-0 bottom-0 h-px bg-gray-300" />
-      )}
-      <div className="max-w-2xl">
-        <div className={cn(!!titleAside && 'flex flex-col-reverse items-start gap-3 sm:flex-row sm:items-center sm:gap-6')}>
-          <h2 className={cn('text-3xl sm:text-4xl', ruled && 'relative w-fit')}>
-            <Title text={title} highlight={highlight} />
-            {/* Sits on the thin line, and runs a little past the title as it fades away. */}
-            {ruled && (
-              <span
-                aria-hidden
-                className="absolute -bottom-4 left-0 h-1 w-[calc(100%+4rem)] rounded-full bg-linear-to-r from-primary via-secondary via-65% to-secondary/0"
-              />
-            )}
-          </h2>
-          {titleAside && <BlurFade delay={0.2}>{titleAside}</BlurFade>}
+      {ruled && <span aria-hidden className="absolute inset-x-0 bottom-0 hidden h-px bg-gray-300 lg:block" />}
+      <div className={cn('max-w-2xl', ruled && 'relative max-lg:w-full max-lg:max-w-none max-lg:pb-4')}>
+        {ruled && <span aria-hidden className="absolute inset-x-0 bottom-0 h-px bg-gray-300 lg:hidden" />}
+        <div className={cn(ruled && 'flex items-end justify-between gap-4')}>
+          <div className={cn(!!titleAside && 'flex flex-col-reverse items-start gap-3 sm:flex-row sm:items-center sm:gap-6')}>
+            <h2 className={cn('text-3xl sm:text-4xl', ruled && 'relative w-fit')}>
+              <Title text={title} highlight={highlight} />
+              {/* Sits on the thin line, and runs a little past the title as it fades away. */}
+              {ruled && (
+                <span
+                  aria-hidden
+                  className="absolute -bottom-4 left-0 h-1 w-[calc(100%+4rem)] rounded-full bg-linear-to-r from-primary via-secondary via-65% to-secondary/0"
+                />
+              )}
+            </h2>
+            {titleAside && <BlurFade delay={0.2}>{titleAside}</BlurFade>}
+          </div>
+          {ruled && action && (
+            <BlurFade delay={0.2} className="flex shrink-0 pb-[3px] sm:pb-1.5 lg:hidden">
+              <ArrowLink href={action.href}>{action.label}</ArrowLink>
+            </BlurFade>
+          )}
         </div>
         {description && (
           <BlurFade delay={0.15}>
@@ -80,9 +88,12 @@ export function SectionHeading({ intro, align = 'left', ruled = false, controls,
         )}
       </div>
       {(controls || action) && (
-        <BlurFade delay={0.2} className="flex flex-wrap items-center gap-x-6 gap-y-3">
+        <BlurFade
+          delay={0.2}
+          className={cn('flex flex-wrap items-center gap-x-6 gap-y-3', ruled && !controls && 'max-lg:hidden')}
+        >
           {controls}
-          {action && <ArrowLink href={action.href}>{action.label}</ArrowLink>}
+          {action && <ArrowLink href={action.href} className={ruled ? 'max-lg:hidden' : undefined}>{action.label}</ArrowLink>}
         </BlurFade>
       )}
     </div>

@@ -37,12 +37,21 @@ export interface FlashNewsContent {
   items: FlashNewsItem[]
 }
 
-/* Noticeboard: announcements are its first tab, then the notice categories. Each "view all" link is a button under the list. */
+/*
+ * Noticeboard: its header has two halves, the Noticeboard (one list, with a search box) and the Announcements (one
+ * button per group, e.g. Student, Staff and Downloads). Each "view all" link is under the list.
+ */
 
-export interface NoticeCategory {
+/** One of the Announcements half's buttons, e.g. Student or Downloads. */
+export interface NoticeGroup {
+  /** What announcements name in their `groups`, e.g. "student". */
   id: string
   label: string
-  items: Notice[]
+  /**
+   * Lists only the announcements filed under it, not also those for everyone (that name no group). For a group that
+   * is not an audience, e.g. Downloads.
+   */
+  namedOnly?: boolean
 }
 
 /** Something on the college calendar for one day or a run of days, e.g. a CIA test. */
@@ -61,14 +70,14 @@ export interface NoticesContent {
   newLabel: string
   /** Shown when a list has no notices. */
   emptyLabel: string
-  /** Placeholder of the search box in the noticeboard header, e.g. "Search notices". */
+  /** Placeholder of the search box under the Noticeboard title, e.g. "Search notices". */
   searchLabel: string
-  /** Shown when no notice in the open tab matches the search. */
+  /** Shown when no notice on the noticeboard matches the search. */
   noMatchLabel: string
-  /** Name of the tab that lists the matches from every category while searching, e.g. "All". */
-  allLabel: string
   /** Text of the link at the bottom left of the noticeboard, e.g. "See more". */
   seeMoreLabel: string
+  /** On phones and touch screens the list shows a few notices at a time: the button under it that shows more, e.g. "Show more". */
+  showMoreLabel: string
   /** Shown at the bottom right: today's date, weekday, day order and what is on today. */
   today: {
     /** Counts the working days (Monday to Saturday) from a first day, so each can be shown as its day order. */
@@ -84,17 +93,21 @@ export interface NoticesContent {
     emptyLabel: string
     schedules: DaySchedule[]
   }
+  /** The right half of the header. Clicking an announcement opens it in a popup with all its details. */
   announcements: {
     title: string
     /** Optional "view all" link shown under the list. */
     action?: LinkItem
+    /** One button each, e.g. Student, Staff and Downloads; the first is chosen at the start. */
+    groups: NoticeGroup[]
     items: Notice[]
   }
+  /** The left half of the header, open at the start: every notice in one list, newest first, with a search box. */
   noticeboard: {
     title: string
     /** Optional "view all" link shown under the list. */
     action?: LinkItem
-    categories: NoticeCategory[]
+    items: Notice[]
   }
 }
 

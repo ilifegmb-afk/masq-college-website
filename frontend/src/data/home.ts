@@ -50,8 +50,8 @@ export const home: HomeContent = {
     emptyLabel: 'No notices right now.',
     searchLabel: 'Search notices',
     noMatchLabel: 'No notices match your search.',
-    allLabel: 'View All',
     seeMoreLabel: 'View All',
+    showMoreLabel: 'Show more',
     // Placeholder calendar - the backend will supply the real dates.
     today: {
       // Placeholder: the backend will supply the real start of the day order.
@@ -66,11 +66,19 @@ export const home: HomeContent = {
     announcements: {
       title: 'Announcements',
       action: { label: 'All announcements', href: '/announcements' },
+      // The buttons under the title. An announcement shows under the ones its `groups` name; one that names none is for
+      // everyone and shows under every button except Downloads (namedOnly), which lists only what is filed under it.
+      groups: [
+        { id: 'student', label: 'Student' },
+        { id: 'staff', label: 'Staff' },
+        { id: 'downloads', label: 'Downloads', namedOnly: true },
+      ],
       items: [
         {
           id: 'admissions-2026-27',
           title: 'Admissions Open for 2026-27 Undergraduate Programs',
           tag: 'Admissions',
+          groups: ['student', 'downloads'],
           description: 'Online applications for all undergraduate programmes are open until 31 December. Download the prospectus for courses, eligibility and fees.',
           date: '2026-11-12',
           isNew: true,
@@ -84,6 +92,7 @@ export const home: HomeContent = {
           id: 'cultural-fest-dates',
           title: 'Annual Cultural Fest Dates Announced',
           tag: 'Cultural',
+          groups: ['student', 'downloads'],
           description: 'The three-day Annual Cultural Fest begins on 15 January 2027, with music, dance, drama and art competitions. Department-wise registrations close on 20 December.',
           date: '2026-11-10',
           isNew: true,
@@ -97,11 +106,24 @@ export const home: HomeContent = {
           id: 'merit-scholarships',
           title: 'Merit Scholarship Applications are Now Open',
           tag: 'Scholarship',
+          groups: ['student', 'downloads'],
           description: 'Students who scored 85% or above in the last semester can apply for the merit scholarship. Read the guidelines for the documents to submit.',
           date: '2026-11-06',
           href: '/announcements/merit-scholarships',
           attachments: [
             { id: 'scholarship-guidelines', name: 'Guidelines', url: '/files/announcements/scholarship-guidelines.pdf', type: 'pdf', sizeBytes: 389120 },
+          ],
+        },
+        {
+          id: 'staff-fdp-obe',
+          title: 'Faculty Development Programme on Outcome-Based Education',
+          tag: 'FDP',
+          groups: ['staff', 'downloads'],
+          description: 'A five-day faculty development programme on outcome-based education and course outcome mapping runs from 1 to 5 December in the Seminar Hall. Register with the IQAC by 25 November.',
+          date: '2026-11-04',
+          isNew: true,
+          attachments: [
+            { id: 'fdp-brochure', name: 'Brochure', url: '/files/announcements/fdp-obe-brochure.pdf', type: 'pdf', sizeBytes: 421888 },
           ],
         },
         {
@@ -125,9 +147,18 @@ export const home: HomeContent = {
           ],
         },
         {
+          id: 'naac-criterion-files',
+          title: 'NAAC Preparation: Departments to Update Their Criterion Files',
+          tag: 'IQAC',
+          groups: ['staff'],
+          description: 'Heads of department and faculty members are requested to update the criterion-wise files and evidence folders with the IQAC coordinator before 15 December.',
+          date: '2026-10-24',
+        },
+        {
           id: 'sports-day-registration',
           title: 'Annual Sports Day: Student Registrations Open',
           tag: 'Sports',
+          groups: ['student', 'downloads'],
           description: 'Register with your class representative for track, field and team events by 5 November. The full event list is attached.',
           date: '2026-10-20',
           attachments: [
@@ -138,6 +169,7 @@ export const home: HomeContent = {
           id: 'commerce-guest-lecture',
           title: 'Guest Lecture on GST and E-Invoicing for Final-Year B.Com Students',
           tag: 'Lecture',
+          groups: ['student'],
           department: 'Commerce',
           description: 'A practising chartered accountant will speak on GST returns and e-invoicing in the Seminar Hall. Attendance is compulsory for final-year B.Com students.',
           date: '2026-10-14',
@@ -147,6 +179,7 @@ export const home: HomeContent = {
           id: 'tamil-literary-competition',
           title: 'Inter-College Tamil Literary Competitions: Entries Invited',
           tag: 'Competition',
+          groups: ['student', 'downloads'],
           department: 'Tamil',
           description: 'Entries are invited for poetry, short story and elocution in Tamil. Submit your entries to the Department of Tamil by 25 October.',
           date: '2026-10-05',
@@ -158,6 +191,7 @@ export const home: HomeContent = {
           id: 'placement-registration',
           title: 'Placement Cell Registration for the 2027 Batch',
           tag: 'Placement',
+          groups: ['student', 'downloads'],
           description: 'Final-year students who wish to take part in campus drives must register with the placement cell and upload their resume by 30 September.',
           date: '2026-09-18',
           imageUrl: '/images/placement/interview.jpg',
@@ -169,6 +203,7 @@ export const home: HomeContent = {
           id: 'physics-lab-safety',
           title: 'Laboratory Safety Orientation for First-Year Physics Students',
           tag: 'Academic',
+          groups: ['student'],
           department: 'Physics',
           description: 'All first-year B.Sc Physics students must attend the safety orientation in the Physics Laboratory before their first practical class.',
           date: '2026-07-08',
@@ -178,6 +213,7 @@ export const home: HomeContent = {
           id: 'orientation-2026',
           title: 'Orientation Programme for First-Year Students on 1 July',
           tag: 'Academic',
+          groups: ['student', 'downloads'],
           description: 'The orientation programme for the 2026-27 first-year batch begins at 9:30 am in the Main Auditorium. Parents are welcome to attend.',
           date: '2026-06-24',
           imageUrl: '/images/hero/campus.webp',
@@ -189,6 +225,7 @@ export const home: HomeContent = {
           id: 'english-results-2026',
           title: 'Department of English: Semester Results and Toppers',
           tag: 'Results',
+          groups: ['student', 'downloads'],
           department: 'English',
           description: 'The Department of English congratulates the students who topped the April 2026 semester examinations. The full list is attached.',
           date: '2026-05-20',
@@ -207,6 +244,7 @@ export const home: HomeContent = {
           id: 'computer-science-hackathon',
           title: '24-Hour Hackathon for Computer Science Students',
           tag: 'Competition',
+          groups: ['student'],
           department: 'Computer Science',
           description: 'Teams of three can build a solution to a campus problem in 24 hours. Prizes for the top three teams, and certificates for every participant.',
           date: '2026-02-12',
@@ -216,6 +254,7 @@ export const home: HomeContent = {
           id: 'convocation-2025',
           title: 'Convocation 2025: Graduates to Collect Their Degree Certificates',
           tag: 'Convocation',
+          groups: ['student'],
           description: 'Graduates of the 2025 batch can collect their degree certificates from the examination office on working days, with their hall ticket and an ID proof.',
           date: '2025-12-15',
         },
@@ -223,6 +262,7 @@ export const home: HomeContent = {
           id: 'commerce-industrial-visit-2025',
           title: 'Industrial Visit to a Textile Mill for Second-Year B.Com Students',
           tag: 'Visit',
+          groups: ['student', 'downloads'],
           department: 'Commerce',
           description: 'Second-year B.Com students will visit a textile mill to learn about production, costing and exports. Submit the signed consent form to your class tutor.',
           date: '2025-09-02',
@@ -235,177 +275,160 @@ export const home: HomeContent = {
     noticeboard: {
       title: 'Noticeboard',
       action: { label: 'Full noticeboard', href: '/noticeboard' },
-      categories: [
+      // Any order: the noticeboard lists them newest first.
+      items: [
         {
-          id: 'student',
-          label: 'Student',
-          items: [
-            {
-              id: 'student-exam-timetable',
-              title: 'Semester End Examination Timetable',
-              tag: 'Exam',
-              description: 'The semester end examinations begin on 1 December. Check the timetable for your programme and report to the hall 30 minutes early.',
-              date: '2026-11-11',
-              isNew: true,
-              imageUrl: '/images/examination/exam-hall.jpg',
-              attachments: [
-                { id: 'timetable', name: 'Timetable', url: '/files/notices/exam-timetable.pdf', type: 'pdf', sizeBytes: 327680 },
-              ],
-            },
-            {
-              id: 'student-fee-date',
-              title: 'Last Date for Fee Payment Extended to 30 November',
-              tag: 'Fees',
-              description: 'The last date to pay the semester fee without a late fine is now 30 November. Fees can be paid online or at the college office.',
-              date: '2026-11-09',
-              isNew: true,
-              attachments: [
-                { id: 'fee-structure', name: 'Fee structure', url: '/files/notices/fee-structure.pdf', type: 'pdf', sizeBytes: 245760 },
-              ],
-            },
-            {
-              id: 'student-internal-marks',
-              title: 'Internal Assessment Marks Published',
-              tag: 'Results',
-              description: 'Internal assessment marks for all programmes are published. Report any mistakes to your class teacher within three working days.',
-              date: '2026-11-05',
-              attachments: [
-                { id: 'internal-marks', name: 'Marks list', url: '/files/notices/internal-marks.xlsx', type: 'sheet', sizeBytes: 118784 },
-              ],
-            },
-            {
-              id: 'student-hall-ticket',
-              title: 'How to Download Your Hall Ticket',
-              tag: 'Exam',
-              description: 'Log in to the student portal, open Examinations and choose Hall Ticket. Print it and bring it to every examination.',
-              date: '2026-11-02',
-            },
-            {
-              id: 'student-industrial-visit',
-              title: 'Industrial Visit: Parent Consent Form to Be Submitted',
-              tag: 'Industrial Visit',
-              description: 'Final-year students going on the industrial visit must submit the signed parent consent form to their department by 25 November.',
-              imageUrl: '/images/student-corner/college-bus.jpg',
-              date: '2026-10-27',
-              attachments: [
-                { id: 'consent-form', name: 'Consent form', url: '/files/notices/industrial-visit-consent.docx', type: 'doc', sizeBytes: 66560 },
-              ],
-            },
-            {
-              id: 'student-scholarship-list',
-              title: 'Scholarship Disbursement List for the Previous Semester',
-              tag: 'Scholarship',
-              description: 'The list of students who received the scholarship for the previous semester is published. Contact the office for any queries.',
-              date: '2026-10-22',
-              attachments: [
-                { id: 'disbursement-list', name: 'Disbursement list', url: '/files/notices/scholarship-disbursement.xlsx', type: 'sheet', sizeBytes: 140288 },
-              ],
-            },
+          id: 'student-exam-timetable',
+          title: 'Semester End Examination Timetable',
+          tag: 'Exam',
+          description: 'The semester end examinations begin on 1 December. Check the timetable for your programme and report to the hall 30 minutes early.',
+          date: '2026-11-11',
+          isNew: true,
+          imageUrl: '/images/examination/exam-hall.jpg',
+          attachments: [
+            { id: 'timetable', name: 'Timetable', url: '/files/notices/exam-timetable.pdf', type: 'pdf', sizeBytes: 327680 },
           ],
         },
         {
-          id: 'staff',
-          label: 'Staff',
-          items: [
-            {
-              id: 'staff-curriculum-meeting',
-              title: 'Faculty Meeting on Curriculum Revision',
-              tag: 'Meeting',
-              description: 'All heads of department and faculty members are requested to attend the curriculum revision meeting in the seminar hall. The agenda is attached.',
-              date: '2026-11-10',
-              isNew: true,
-              attachments: [
-                { id: 'meeting-agenda', name: 'Agenda', url: '/files/notices/faculty-meeting-agenda.pdf', type: 'pdf', sizeBytes: 98304 },
-              ],
-            },
-            {
-              id: 'staff-question-papers',
-              title: 'Deadline for Question Paper Submission',
-              tag: 'Exam',
-              description: 'Question papers for the semester end examinations must be submitted to the examination cell in the attached template.',
-              date: '2026-11-07',
-              attachments: [
-                { id: 'paper-template', name: 'Paper template', url: '/files/notices/question-paper-template.docx', type: 'doc', sizeBytes: 81920 },
-              ],
-            },
-            {
-              id: 'staff-invigilation',
-              title: 'Invigilation Duty Roster for Semester End Exams',
-              tag: 'Exam',
-              description: 'The invigilation duty roster for the semester end examinations is published. Please report to the examination cell 30 minutes before each session.',
-              date: '2026-11-04',
-              attachments: [
-                { id: 'duty-roster', name: 'Duty roster', url: '/files/notices/invigilation-roster.xlsx', type: 'sheet', sizeBytes: 109568 },
-              ],
-            },
-            {
-              id: 'staff-leave-format',
-              title: 'New Format for Staff Leave Applications',
-              tag: 'Circular',
-              description: 'From 1 December, all leave applications must be submitted in the new format. The form is attached.',
-              date: '2026-10-30',
-              attachments: [
-                { id: 'leave-form', name: 'Leave form', url: '/files/notices/leave-application.docx', type: 'doc', sizeBytes: 53248 },
-              ],
-            },
-            {
-              id: 'staff-workshop',
-              title: 'Professional Development Workshop for Faculty',
-              tag: 'Workshop',
-              description: 'A two-day workshop on outcome-based education and digital teaching tools for faculty members. See the brochure for the schedule.',
-              imageUrl: '/images/events/career-workshop.jpg',
-              date: '2026-10-24',
-              attachments: [
-                { id: 'workshop-brochure', name: 'Brochure', url: '/files/notices/faculty-workshop.pdf', type: 'pdf', sizeBytes: 778240 },
-              ],
-            },
+          id: 'student-fee-date',
+          title: 'Last Date for Fee Payment Extended to 30 November',
+          tag: 'Fees',
+          description: 'The last date to pay the semester fee without a late fine is now 30 November. Fees can be paid online or at the college office.',
+          date: '2026-11-09',
+          isNew: true,
+          attachments: [
+            { id: 'fee-structure', name: 'Fee structure', url: '/files/notices/fee-structure.pdf', type: 'pdf', sizeBytes: 245760 },
           ],
         },
         {
-          id: 'general',
-          label: 'General',
-          items: [
-            {
-              id: 'general-water-supply',
-              title: 'Water Supply Interrupted on Saturday for Maintenance Work',
-              tag: 'Maintenance',
-              date: '2026-11-12',
-              isNew: true,
-            },
-            {
-              id: 'general-parking',
-              title: 'Updated Visitor and Parking Guidelines',
-              tag: 'Campus',
-              date: '2026-11-08',
-              attachments: [
-                { id: 'parking-guidelines', name: 'Guidelines', url: '/files/notices/parking-guidelines.pdf', type: 'pdf', sizeBytes: 174080 },
-              ],
-            },
-            {
-              id: 'general-lost-found',
-              title: 'Lost and Found: Collected Items are at the Front Office',
-              tag: 'Campus',
-              date: '2026-11-03',
-              attachments: [
-                { id: 'lost-items', name: 'Items photo', url: '/files/notices/lost-and-found.jpg', type: 'image', sizeBytes: 912384 },
-              ],
-            },
-            {
-              id: 'general-anti-ragging',
-              title: 'Anti-Ragging Committee: Contact Details',
-              tag: 'Committee',
-              date: '2026-10-29',
-              attachments: [
-                { id: 'committee-contacts', name: 'Committee members', url: '/files/notices/anti-ragging-committee.pdf', type: 'pdf', sizeBytes: 122880 },
-              ],
-            },
-            {
-              id: 'general-library-renewal',
-              title: 'Library Membership Renewal for the New Academic Year',
-              tag: 'Library',
-              date: '2026-10-18',
-            },
+          id: 'student-internal-marks',
+          title: 'Internal Assessment Marks Published',
+          tag: 'Results',
+          description: 'Internal assessment marks for all programmes are published. Report any mistakes to your class teacher within three working days.',
+          date: '2026-11-05',
+          attachments: [
+            { id: 'internal-marks', name: 'Marks list', url: '/files/notices/internal-marks.xlsx', type: 'sheet', sizeBytes: 118784 },
           ],
+        },
+        {
+          id: 'student-hall-ticket',
+          title: 'How to Download Your Hall Ticket',
+          tag: 'Exam',
+          description: 'Log in to the student portal, open Examinations and choose Hall Ticket. Print it and bring it to every examination.',
+          date: '2026-11-02',
+        },
+        {
+          id: 'student-industrial-visit',
+          title: 'Industrial Visit: Parent Consent Form to Be Submitted',
+          tag: 'Industrial Visit',
+          description: 'Final-year students going on the industrial visit must submit the signed parent consent form to their department by 25 November.',
+          imageUrl: '/images/student-corner/college-bus.jpg',
+          date: '2026-10-27',
+          attachments: [
+            { id: 'consent-form', name: 'Consent form', url: '/files/notices/industrial-visit-consent.docx', type: 'doc', sizeBytes: 66560 },
+          ],
+        },
+        {
+          id: 'student-scholarship-list',
+          title: 'Scholarship Disbursement List for the Previous Semester',
+          tag: 'Scholarship',
+          description: 'The list of students who received the scholarship for the previous semester is published. Contact the office for any queries.',
+          date: '2026-10-22',
+          attachments: [
+            { id: 'disbursement-list', name: 'Disbursement list', url: '/files/notices/scholarship-disbursement.xlsx', type: 'sheet', sizeBytes: 140288 },
+          ],
+        },
+        {
+          id: 'staff-curriculum-meeting',
+          title: 'Faculty Meeting on Curriculum Revision',
+          tag: 'Meeting',
+          description: 'All heads of department and faculty members are requested to attend the curriculum revision meeting in the seminar hall. The agenda is attached.',
+          date: '2026-11-10',
+          isNew: true,
+          attachments: [
+            { id: 'meeting-agenda', name: 'Agenda', url: '/files/notices/faculty-meeting-agenda.pdf', type: 'pdf', sizeBytes: 98304 },
+          ],
+        },
+        {
+          id: 'staff-question-papers',
+          title: 'Deadline for Question Paper Submission',
+          tag: 'Exam',
+          description: 'Question papers for the semester end examinations must be submitted to the examination cell in the attached template.',
+          date: '2026-11-07',
+          attachments: [
+            { id: 'paper-template', name: 'Paper template', url: '/files/notices/question-paper-template.docx', type: 'doc', sizeBytes: 81920 },
+          ],
+        },
+        {
+          id: 'staff-invigilation',
+          title: 'Invigilation Duty Roster for Semester End Exams',
+          tag: 'Exam',
+          description: 'The invigilation duty roster for the semester end examinations is published. Please report to the examination cell 30 minutes before each session.',
+          date: '2026-11-04',
+          attachments: [
+            { id: 'duty-roster', name: 'Duty roster', url: '/files/notices/invigilation-roster.xlsx', type: 'sheet', sizeBytes: 109568 },
+          ],
+        },
+        {
+          id: 'staff-leave-format',
+          title: 'New Format for Staff Leave Applications',
+          tag: 'Circular',
+          description: 'From 1 December, all leave applications must be submitted in the new format. The form is attached.',
+          date: '2026-10-30',
+          attachments: [
+            { id: 'leave-form', name: 'Leave form', url: '/files/notices/leave-application.docx', type: 'doc', sizeBytes: 53248 },
+          ],
+        },
+        {
+          id: 'staff-workshop',
+          title: 'Professional Development Workshop for Faculty',
+          tag: 'Workshop',
+          description: 'A two-day workshop on outcome-based education and digital teaching tools for faculty members. See the brochure for the schedule.',
+          imageUrl: '/images/events/career-workshop.jpg',
+          date: '2026-10-24',
+          attachments: [
+            { id: 'workshop-brochure', name: 'Brochure', url: '/files/notices/faculty-workshop.pdf', type: 'pdf', sizeBytes: 778240 },
+          ],
+        },
+        {
+          id: 'general-water-supply',
+          title: 'Water Supply Interrupted on Saturday for Maintenance Work',
+          tag: 'Maintenance',
+          date: '2026-11-12',
+          isNew: true,
+        },
+        {
+          id: 'general-parking',
+          title: 'Updated Visitor and Parking Guidelines',
+          tag: 'Campus',
+          date: '2026-11-08',
+          attachments: [
+            { id: 'parking-guidelines', name: 'Guidelines', url: '/files/notices/parking-guidelines.pdf', type: 'pdf', sizeBytes: 174080 },
+          ],
+        },
+        {
+          id: 'general-lost-found',
+          title: 'Lost and Found: Collected Items are at the Front Office',
+          tag: 'Campus',
+          date: '2026-11-03',
+          attachments: [
+            { id: 'lost-items', name: 'Items photo', url: '/files/notices/lost-and-found.jpg', type: 'image', sizeBytes: 912384 },
+          ],
+        },
+        {
+          id: 'general-anti-ragging',
+          title: 'Anti-Ragging Committee: Contact Details',
+          tag: 'Committee',
+          date: '2026-10-29',
+          attachments: [
+            { id: 'committee-contacts', name: 'Committee members', url: '/files/notices/anti-ragging-committee.pdf', type: 'pdf', sizeBytes: 122880 },
+          ],
+        },
+        {
+          id: 'general-library-renewal',
+          title: 'Library Membership Renewal for the New Academic Year',
+          tag: 'Library',
+          date: '2026-10-18',
         },
       ],
     },

@@ -16,7 +16,7 @@ interface NoticeItemProps {
   onOpen?: () => void
 }
 
-const rowClass = 'group flex gap-4 border-b border-line px-6 py-4 transition-colors hover:bg-surface/60'
+const rowClass = 'group flex gap-3 border-b border-line px-4 py-3.5 transition-colors hover:bg-surface/60 sm:gap-4 sm:px-6 sm:py-4'
 
 /** How long the mouse must rest on a notice before its preview card opens. */
 const PREVIEW_DELAY_MS = 1000

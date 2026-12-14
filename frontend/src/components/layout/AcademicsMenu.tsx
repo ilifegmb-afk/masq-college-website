@@ -3,7 +3,7 @@ import type { PointerEvent } from 'react'
 import { createPortal } from 'react-dom'
 import { AnimatePresence, motion } from 'motion/react'
 import type { Transition } from 'motion/react'
-import { FiArrowRight, FiArrowUpRight, FiChevronDown, FiX } from 'react-icons/fi'
+import { FiArrowRight, FiArrowUpRight, FiChevronDown, FiSearch, FiX } from 'react-icons/fi'
 import { AppLink } from '@/components/ui'
 import { usePrefersReducedMotion } from '@/hooks'
 import { cn, pillSpring } from '@/lib'
@@ -125,6 +125,8 @@ export function AcademicsMenu({ label, content, className }: AcademicsMenuProps)
   const handlePointerLeave = (event: PointerEvent) => {
     if (event.pointerType !== 'mouse') return
     cancelTimer()
+    // Not while someone is typing in the department search: the mouse drifting off the panel would lose the search.
+    if (document.activeElement?.matches('[data-menu-search]')) return
     if (open) timer.current = window.setTimeout(close, CLOSE_DELAY)
   }
 
@@ -432,63 +434,90 @@ function PillTabs({ baseId, label, items, activeId, onChange }: PillTabsProps) {
   )
 }
 
-/** The first department tab, chosen when the panel opens: every department, whatever its kind. */
-const ALL_DEPARTMENTS = { id: 'all', label: 'All' }
-
 /**
- * Departments by stream (Arts, Science, Languages) in three titled columns, with buttons beside the label: All (the
- * default), or one kind at a time (Aided or Self-Finance). Each column title is a plain label,
- * with the number of departments; the rows fade in again whenever the choice changes.
+ * Departments by stream (Arts, Science, Languages) in three titled columns, with a search box beside the label that
+ * narrows every column to the departments whose name contains what is typed. Each column title is a plain label with
+ * the number of departments shown; a row fades in when it appears, and rows already shown stay still while typing.
  */
 function Departments({ content, onNavigate }: { content: AcademicsPanelContent; onNavigate: () => void }) {
-  const baseId = useId()
-  const filters = content.departmentFilters.length > 0 ? [ALL_DEPARTMENTS, ...content.departmentFilters] : []
-  const [filterId, setFilterId] = useState(filters[0]?.id)
+  const resultsId = useId()
+  const [query, setQuery] = useState('')
+  const term = query.trim().toLowerCase()
   const groups = content.departmentGroups.map((group) => ({
     ...group,
-    items:
-      filterId && filterId !== ALL_DEPARTMENTS.id
-        ? group.items.filter((department) => department.filterId === filterId)
-        : group.items,
+    items: term ? group.items.filter((department) => department.label.toLowerCase().includes(term)) : group.items,
   }))
+  const matches = groups.reduce((total, group) => total + group.items.length, 0)
 
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Tag>{content.departmentsLabel}</Tag>
-        {filterId && filters.length > 1 && (
-          <PillTabs baseId={baseId} label={content.departmentsLabel} items={filters} activeId={filterId} onChange={setFilterId} />
-        )}
+        <div className="relative w-full sm:w-64">
+          <FiSearch aria-hidden className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-sm text-body" />
+          <input
+            type="text"
+            data-menu-search
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            // Esc clears the search first; only an empty box lets it reach the panel and close it.
+            onKeyDown={(event) => {
+              if (event.key === 'Escape' && query) {
+                event.stopPropagation()
+                setQuery('')
+              }
+            }}
+            placeholder="Search departments"
+            aria-label="Search departments"
+            aria-controls={resultsId}
+            autoComplete="off"
+            spellCheck={false}
+            className="h-9 w-full rounded-full bg-white/80 pr-9 pl-9 text-sm text-heading ring-1 ring-line outline-none transition-shadow placeholder:text-body/70 focus:ring-2 focus:ring-primary/50"
+          />
+          {query && (
+            <button
+              type="button"
+              onClick={() => setQuery('')}
+              aria-label="Clear the search"
+              className="absolute top-1/2 right-2 grid h-6 w-6 -translate-y-1/2 place-items-center rounded-full text-sm text-body transition-colors hover:bg-primary/10 hover:text-primary"
+            >
+              <FiX aria-hidden />
+            </button>
+          )}
+        </div>
       </div>
 
-      <div
-        role={filterId ? 'tabpanel' : undefined}
-        id={`${baseId}-panel`}
-        aria-labelledby={filterId ? `${baseId}-${filterId}-tab` : undefined}
-        className="mt-6 grid gap-x-6 gap-y-8 sm:grid-cols-3"
-      >
-        {groups.map((group) => (
-          <div key={group.id}>
-            <h3 className="flex items-center justify-between border-b border-line pb-2.5">
-              <span className="text-xs font-semibold uppercase tracking-[0.14em] text-heading">
-                {group.label}
-              </span>
-              <span className="text-[0.7rem] font-medium text-body">{group.items.length}</span>
-            </h3>
-            <ul key={filterId} className="mt-2 space-y-0.5">
-              {group.items.map((department, index) => (
-                <motion.li
-                  key={department.id}
-                  initial={{ opacity: 0, transform: 'translateY(6px)' }}
-                  animate={{ opacity: 1, transform: 'translateY(0px)', transition: { duration: 0.3, delay: index * 0.04 } }}
-                >
-                  <DepartmentLink department={department} onNavigate={onNavigate} />
-                </motion.li>
-              ))}
-              {group.items.length === 0 && <li className="px-0.5 py-2.5 text-xs text-body/70">No departments</li>}
-            </ul>
+      <div id={resultsId} aria-live="polite" className="mt-6">
+        {matches === 0 ? (
+          <p className="py-6 text-sm text-body">
+            No department matches “{query.trim()}”.
+          </p>
+        ) : (
+          <div className="grid gap-x-6 gap-y-8 sm:grid-cols-3">
+            {groups.map((group) => (
+              <div key={group.id}>
+                <h3 className="flex items-center justify-between border-b border-line pb-2.5">
+                  <span className="text-xs font-semibold uppercase tracking-[0.14em] text-heading">
+                    {group.label}
+                  </span>
+                  <span className="text-[0.7rem] font-medium text-body">{group.items.length}</span>
+                </h3>
+                <ul className="mt-2 space-y-0.5">
+                  {group.items.map((department, index) => (
+                    <motion.li
+                      key={department.id}
+                      initial={{ opacity: 0, transform: 'translateY(6px)' }}
+                      animate={{ opacity: 1, transform: 'translateY(0px)', transition: { duration: 0.3, delay: index * 0.04 } }}
+                    >
+                      <DepartmentLink department={department} onNavigate={onNavigate} />
+                    </motion.li>
+                  ))}
+                  {group.items.length === 0 && <li className="px-0.5 py-2.5 text-xs text-body/70">No departments</li>}
+                </ul>
+              </div>
+            ))}
           </div>
-        ))}
+        )}
       </div>
     </>
   )

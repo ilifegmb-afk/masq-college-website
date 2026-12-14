@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import { FaGraduationCap } from 'react-icons/fa6'
 import { FiAward, FiChevronRight, FiMenu } from 'react-icons/fi'
 import { AppLink, ButtonLink, ScrollProgress } from '@/components/ui'
@@ -8,6 +8,7 @@ import type { HeaderLayout } from '@/types/navigation'
 import { DesktopNav } from './DesktopNav'
 import { HeaderLogos } from './HeaderLogos'
 import { LoginButton } from './LoginButton'
+import { LogoShine } from './LogoShine'
 import { MobileNav } from './MobileNav'
 import { QuickLinks } from './QuickLinks'
 
@@ -39,6 +40,21 @@ export function Header({ layout }: { layout: HeaderLayout }) {
   // as well.
   const shortcuts = layout === 'topbar' ? [] : navigation.topBarLinks.slice(0, 4)
 
+  // The logo is as tall as the name block beside it, so the two line up with the same gap above and below. The name's
+  // height depends on how its lines wrap, so it is measured (and again whenever it changes), before the first paint.
+  const brandRef = useRef<HTMLDivElement>(null)
+  const nameRef = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const brand = brandRef.current
+    const name = nameRef.current
+    if (!brand || !name) return
+    const fit = () => brand.style.setProperty('--logo-size', `${name.offsetHeight}px`)
+    fit()
+    const observer = new ResizeObserver(fit)
+    observer.observe(name)
+    return () => observer.disconnect()
+  }, [])
+
   // The highlighted header button opens in a new tab only if it leads to another website.
   const actionIsExternal = navigation.headerAction.href.startsWith('http')
 
@@ -66,27 +82,25 @@ export function Header({ layout }: { layout: HeaderLayout }) {
           )}
         >
           {/* The college logo, the name and the accreditation logos (NIRF, NAAC), with the same space between each. */}
-          <div className="flex min-w-0 items-center gap-4 sm:gap-8 lg:gap-14">
+          <div ref={brandRef} className="flex min-w-0 items-center gap-4 sm:gap-8 lg:gap-14">
             <AppLink
               href="/"
               aria-label={`${institute.name} home page`}
               className="relative block shrink-0 transition-transform hover:scale-105"
             >
-              <img src={institute.logoUrl} alt="" className="h-12 w-12 object-contain drop-shadow-md sm:h-16 sm:w-16 lg:h-20 lg:w-20" />
-              {/* A band of light sweeps across the logo every few seconds. The logo itself is the mask, so the light
-                  only falls on the logo, never on its transparent corners. Off for visitors who prefer less motion. */}
-              <span
-                aria-hidden
-                className="pointer-events-none absolute inset-0 overflow-hidden mask-contain mask-center mask-no-repeat motion-reduce:hidden"
-                style={{ maskImage: `url(${institute.logoUrl})` }}
-              >
-                <span className="absolute inset-y-0 -left-1/3 w-1/3 -skew-x-12 animate-logo-shine bg-linear-to-r from-transparent via-white/70 to-transparent" />
-              </span>
+              {/* As tall as the name block beside it (--logo-size, see above), so both have the same gap above and
+                  below; within limits, so it never squeezes the name on small screens. */}
+              <img
+                src={institute.logoUrl}
+                alt=""
+                className="block size-(--logo-size) max-h-14 min-h-10 max-w-14 min-w-10 object-contain drop-shadow-md sm:max-h-20 sm:max-w-20 lg:max-h-26 lg:max-w-26"
+              />
+              <LogoShine src={institute.logoUrl} />
             </AppLink>
 
             {/* e.g. MASQ COLLEGE / (Sponsored by ...) / Accredited with ... | Affiliated to ... / (Autonomous) City, State - PIN.
                 The accreditation comes from the admin and may hold several lines; each is shown on its own line. */}
-            <div className={cn('min-w-0', alignLeft ? 'text-left' : 'text-center')}>
+            <div ref={nameRef} className={cn('min-w-0', alignLeft ? 'text-left' : 'text-center')}>
               <p
                 style={nameStyle}
                 className={cn(

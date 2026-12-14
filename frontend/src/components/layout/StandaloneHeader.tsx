@@ -5,6 +5,7 @@ import { FiArrowLeft, FiArrowRight, FiMenu, FiX } from 'react-icons/fi'
 import { AppLink, Container, ScrollProgress } from '@/components/ui'
 import { useSite } from '@/context/site-context'
 import { cn } from '@/lib'
+import { LogoShine } from './LogoShine'
 
 /** A link to one section of the page; the id is the id of a <section> inside <main>. */
 export interface StandaloneLink {
@@ -85,16 +86,9 @@ export function StandaloneHeader({ title, links = [], action }: StandaloneHeader
           className="group flex min-w-0 items-center gap-3 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
         >
           <span className="relative block shrink-0 transition-transform group-hover:scale-105">
-            <img src={institute.logoUrl} alt="" className="h-10 w-10 object-contain lg:h-11 lg:w-11" />
-            {/* The same band of light as on the college header's logo, sweeping across it every few seconds. The logo
-                itself is the mask, so the light only falls on the logo, never on its transparent corners. */}
-            <span
-              aria-hidden
-              className="pointer-events-none absolute inset-0 overflow-hidden mask-contain mask-center mask-no-repeat motion-reduce:hidden"
-              style={{ maskImage: `url(${institute.logoUrl})` }}
-            >
-              <span className="absolute inset-y-0 -left-1/3 w-1/3 -skew-x-12 animate-logo-shine bg-linear-to-r from-transparent via-white/70 to-transparent" />
-            </span>
+            <img src={institute.logoUrl} alt="" className="block h-10 w-10 object-contain lg:h-11 lg:w-11" />
+            {/* The same band of light as on the college header's logo, sweeping across it every few seconds. */}
+            <LogoShine src={institute.logoUrl} />
           </span>
           <span aria-hidden className="hidden h-9 w-px shrink-0 bg-line sm:block" />
           <span className="min-w-0 leading-tight">

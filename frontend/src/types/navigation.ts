@@ -27,8 +27,6 @@ export interface PanelDepartment {
   iconUrl?: string
   /** A short line under the name, e.g. the levels it teaches: "UG · PG · Ph.D." */
   meta?: string
-  /** Which of `departmentFilters` it belongs to, e.g. "aided". */
-  filterId?: string
 }
 
 /** A programme card in the Academics menu. */
@@ -49,8 +47,6 @@ export interface AcademicsPanelContent {
   departmentsLabel: string
   /** Departments in groups, e.g. Arts, Science and Languages. */
   departmentGroups: { id: string; label: string; items: PanelDepartment[] }[]
-  /** Buttons beside the Departments label that show one kind of department at a time, e.g. Aided, Self-Finance. */
-  departmentFilters: { id: string; label: string }[]
   programmesLabel: string
   /** Programmes by degree; each group is one tab, e.g. UG. */
   programmeGroups: { id: string; label: string; items: PanelProgramme[] }[]

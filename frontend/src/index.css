@@ -110,7 +110,12 @@
   /* Also swings the tassels of the graduation caps on the SectionDivider ribbon. */
   --animate-mascot-tassel: mascot-tassel 2.6s ease-in-out infinite;
   --animate-mascot-wiggle: mascot-wiggle 0.7s ease-in-out;
-  /* A band of light that sweeps across the college logo, then rests for a few seconds before the next sweep. */
+  /* A band of light that sweeps across the college logo, then rests for a few seconds before the next sweep (see
+     LogoShine): the window slides across while the white copy of the logo inside it slides back, staying in place.
+     Same length and easing, so the two always cancel out. */
+  --animate-logo-shine-window: logo-shine-window 5s ease-in-out infinite;
+  --animate-logo-shine-hold: logo-shine-hold 5s ease-in-out infinite;
+  /* The same sweep for a plain band a third as wide as its box, e.g. across the Apply button (ApplyButton). */
   --animate-logo-shine: logo-shine 5s ease-in-out infinite;
   /* The sound bars on the "Live now" pill (LiveBadge); each bar gets its own delay inline. */
   --animate-live-bar: live-bar 1.1s ease-in-out infinite;
@@ -255,6 +260,26 @@
     }
   }
 
+  @keyframes logo-shine-window {
+    0% {
+      translate: -100% 0;
+    }
+    30%,
+    100% {
+      translate: 100% 0;
+    }
+  }
+
+  @keyframes logo-shine-hold {
+    0% {
+      translate: 100% 0;
+    }
+    30%,
+    100% {
+      translate: -100% 0;
+    }
+  }
+
   @keyframes live-bar {
     0%,
     100% {
@@ -345,6 +370,12 @@
 
   body {
     @apply bg-white font-sans text-base leading-relaxed text-body antialiased;
+    /* The page never scrolls sideways, even if something pokes out past the screen's edge (rows wider than the screen,
+       like the events reel, are meant to be clipped by their own sections). Set on body, it applies to the window.
+       clip, not hidden: it does not make a scroll container, so sticky elements keep working. Not on html as well:
+       that would stop body's overflow reaching the window, which the menus' scroll lock (body overflow: hidden)
+       relies on. */
+    overflow-x: clip;
   }
 
   h1,

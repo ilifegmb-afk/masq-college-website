@@ -13,7 +13,7 @@ export function Footer() {
   const year = new Date().getFullYear()
 
   return (
-    <footer className="border-t border-line bg-white">
+    <footer className="border-t border-line bg-[#f4f3f3]">
       <Container className="grid grid-cols-2 gap-x-8 gap-y-10 py-14 sm:grid-cols-4 lg:grid-cols-12 lg:py-16">
         {footer.columns.map((column) => (
           <FooterLinks key={column.id} column={column} />

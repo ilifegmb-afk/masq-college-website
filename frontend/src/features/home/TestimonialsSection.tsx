@@ -40,18 +40,9 @@ export function TestimonialsSection({ intro, items, allLink }: TestimonialsSecti
 
   return (
     <Section id="testimonials">
+      {/* Stacked (phones, tablets): the title, then the faces, then the quote. Side by side (wide screens): the quote
+          card moves to the left. */}
       <div className="grid items-center gap-12 lg:grid-cols-2 lg:items-stretch">
-        <BlurFade>
-          <QuoteCard
-            item={active}
-            all={shown}
-            index={activeIndex}
-            panelId={`${baseId}-panel`}
-            labelledBy={`${baseId}-${active.id}-tab`}
-            onStep={(step) => setActiveId(shown[(activeIndex + step + shown.length) % shown.length].id)}
-          />
-        </BlurFade>
-
         {/* The heading and the faces in one column. On wide screens it is as tall as the quote card: the padding matches
             the room around the card, so the title starts at its top edge and the faces end at its bottom edge. */}
         <BlurFade delay={0.1} className="flex flex-col lg:justify-between lg:gap-6 lg:pt-10 lg:pb-3">
@@ -118,6 +109,17 @@ export function TestimonialsSection({ intro, items, allLink }: TestimonialsSecti
               </div>
             )}
           </div>
+        </BlurFade>
+
+        <BlurFade className="lg:order-first">
+          <QuoteCard
+            item={active}
+            all={shown}
+            index={activeIndex}
+            panelId={`${baseId}-panel`}
+            labelledBy={`${baseId}-${active.id}-tab`}
+            onStep={(step) => setActiveId(shown[(activeIndex + step + shown.length) % shown.length].id)}
+          />
         </BlurFade>
       </div>
     </Section>

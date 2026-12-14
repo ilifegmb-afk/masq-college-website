@@ -19,6 +19,11 @@ interface EventCardProps {
   tall?: boolean
   /** A small card (e.g. in a department's Activities tab): a wide, short photo, a smaller title and two lines of description. */
   compact?: boolean
+  /**
+   * A narrow card, two to a phone screen (the home page's events row): smaller badges and calendar on the photo, a
+   * small title and two lines of description, and only the first tag.
+   */
+  small?: boolean
   className?: string
 }
 
@@ -31,11 +36,13 @@ interface EventCardProps {
  * The card itself does not move: lifting it would move it out from under a pointer near its edge, which would close
  * and reopen the preview over and over.
  */
-export function EventCard({ event, skipFocus = false, tall = false, compact = false, className }: EventCardProps) {
+export function EventCard({ event, skipFocus = false, tall = false, compact = false, small = false, className }: EventCardProps) {
   const { dateParts } = useFormatters()
   const { day, month } = dateParts(event.date)
   const soon = countdown(daysUntil(event.date))
   const opensDocument = /\.pdf($|\?)/i.test(event.href)
+  // The label at the photo's top right: Live, a countdown or Completed.
+  const badge = small ? 'right-1.5 top-1.5 gap-1 px-1.5 py-0.5 text-[0.6rem]' : 'right-3 top-3 gap-1.5 px-2.5 py-1 text-[0.7rem]'
 
   // The preview opens where the card is at that moment (its row stops moving while the pointer is on it).
   const [anchor, setAnchor] = useState<{ rect: DOMRect; source: Node } | null>(null)
@@ -83,8 +90,8 @@ export function EventCard({ event, skipFocus = false, tall = false, compact = fa
           className="absolute inset-0 -z-10 rounded-xl bg-linear-to-br from-primary to-secondary opacity-0 transition-opacity duration-500 group-hover:opacity-100"
         />
 
-        <div className="flex flex-1 flex-col rounded-[10.5px] bg-white p-2">
-          <div className={cn('relative overflow-hidden rounded-lg bg-surface', compact ? 'aspect-video' : 'aspect-4/3')}>
+        <div className={cn('flex flex-1 flex-col rounded-[10.5px] bg-white', small ? 'p-1.5' : 'p-2')}>
+          <div className={cn('relative overflow-hidden bg-surface', small ? 'rounded-md' : 'rounded-lg', compact ? 'aspect-video' : 'aspect-4/3')}>
             <img
               src={event.imageUrl}
               alt=""
@@ -99,7 +106,7 @@ export function EventCard({ event, skipFocus = false, tall = false, compact = fa
             />
             {opensDocument && <span className="sr-only">View brochure (PDF)</span>}
             {event.isLive ? (
-              <span className="absolute right-3 top-3 flex items-center gap-1.5 rounded-md bg-red-600 px-2.5 py-1 text-[0.7rem] font-bold tracking-wider text-white uppercase shadow-md">
+              <span className={cn('absolute flex items-center rounded-md bg-red-600 font-bold tracking-wider text-white uppercase shadow-md', badge)}>
                 <span aria-hidden className="relative flex h-2 w-2">
                   <span className="absolute inset-0 animate-ping rounded-full bg-white/80 motion-reduce:animate-none" />
                   <span className="relative h-2 w-2 rounded-full bg-white" />
@@ -107,7 +114,7 @@ export function EventCard({ event, skipFocus = false, tall = false, compact = fa
                 Live
               </span>
             ) : soon ? (
-              <span className="absolute right-3 top-3 flex items-center gap-1.5 rounded-md bg-white px-2.5 py-1 text-[0.7rem] font-semibold text-heading shadow-md">
+              <span className={cn('absolute flex items-center rounded-md bg-white font-semibold text-heading shadow-md', badge)}>
                 <span aria-hidden className="relative flex h-2 w-2">
                   <span className="absolute inset-0 animate-ping rounded-full bg-primary/60 motion-reduce:animate-none" />
                   <span className="relative h-2 w-2 rounded-full bg-primary" />
@@ -116,53 +123,78 @@ export function EventCard({ event, skipFocus = false, tall = false, compact = fa
               </span>
             ) : (
               // A past event (the Events page lists those too).
-              <span className="absolute right-3 top-3 rounded-md bg-white/90 px-2.5 py-1 text-[0.7rem] font-semibold text-body shadow-md">
+              <span className={cn('absolute rounded-md bg-white/90 font-semibold text-body shadow-md', badge)}>
                 Completed
               </span>
             )}
+            {/* On a small card only the play sign: there is no room for two labels side by side. */}
             {event.videoUrl && (
-              <span className="absolute left-3 top-3 flex items-center gap-1.5 rounded-md bg-black/65 px-2.5 py-1 text-[0.7rem] font-semibold text-white">
-                <FiPlay aria-hidden className="text-xs" />
-                Video
+              <span
+                className={cn(
+                  'absolute flex items-center rounded-md bg-black/65 font-semibold text-white',
+                  small ? 'top-1.5 left-1.5 p-1' : 'top-3 left-3 gap-1.5 px-2.5 py-1 text-[0.7rem]',
+                )}
+              >
+                <FiPlay aria-hidden className={small ? 'size-2.5' : 'text-xs'} />
+                {small ? <span className="sr-only">Video</span> : 'Video'}
               </span>
             )}
             {/* The tear-off calendar on the photo's lower right: the month on a gradient strip with two binder rings, the day below. */}
             <time
               dateTime={event.date}
-              className="absolute right-3 bottom-3 z-10 flex w-11 origin-top flex-col rounded-md bg-white text-center leading-none shadow-lg ring-1 ring-heading/10 transition-transform duration-500 ease-smooth group-hover:rotate-6"
+              className={cn(
+                'absolute z-10 flex origin-top flex-col rounded-md bg-white text-center leading-none shadow-lg ring-1 ring-heading/10 transition-transform duration-500 ease-smooth group-hover:rotate-6',
+                small ? 'right-1.5 bottom-1.5 w-8' : 'right-3 bottom-3 w-11',
+              )}
             >
-              <span aria-hidden className="absolute -top-1 left-2.5 h-2 w-[3px] rounded-full bg-heading" />
-              <span aria-hidden className="absolute -top-1 right-2.5 h-2 w-[3px] rounded-full bg-heading" />
-              <span className="rounded-t-md bg-linear-to-r from-primary to-secondary pt-1.5 pb-1 text-[0.55rem] font-bold uppercase tracking-wider text-white">
+              <span aria-hidden className={cn('absolute -top-1 h-2 w-[3px] rounded-full bg-heading', small ? 'left-1.5' : 'left-2.5')} />
+              <span aria-hidden className={cn('absolute -top-1 h-2 w-[3px] rounded-full bg-heading', small ? 'right-1.5' : 'right-2.5')} />
+              <span
+                className={cn(
+                  'rounded-t-md bg-linear-to-r from-primary to-secondary font-bold uppercase text-white',
+                  small ? 'pt-1 pb-0.5 text-[0.5rem] tracking-wide' : 'pt-1.5 pb-1 text-[0.55rem] tracking-wider',
+                )}
+              >
                 {month}
               </span>
-              <span className="py-1.5 text-base font-extrabold text-heading">{day}</span>
+              <span className={cn('font-extrabold text-heading', small ? 'py-1 text-sm' : 'py-1.5 text-base')}>{day}</span>
             </time>
           </div>
 
-          <div className={cn('flex flex-1 flex-col px-2 pb-2', tall ? 'pt-4' : compact ? 'pt-2.5' : 'pt-3')}>
+          <div className={cn('flex flex-1 flex-col', small ? 'px-1 pt-2 pb-1' : 'px-2 pb-2', tall ? 'pt-4' : compact ? 'pt-2.5' : !small && 'pt-3')}>
             <div className="min-w-0">
               <h3
                 className={cn(
                   'font-semibold leading-snug wrap-break-word transition-colors group-hover:text-primary',
-                  tall ? 'text-xl' : compact ? 'line-clamp-2 text-sm' : 'text-base sm:text-lg',
+                  tall ? 'text-xl' : compact ? 'line-clamp-2 text-sm' : small ? 'line-clamp-2 text-[0.8rem]' : 'text-base sm:text-lg',
                 )}
               >
                 {event.title}
               </h3>
               {event.description && (
-                <div className={cn('border-t border-line', tall ? 'mt-3 pt-3' : compact ? 'mt-2 pt-2' : 'mt-2.5 pt-2.5')}>
+                <div className={cn('border-t border-line', tall ? 'mt-3 pt-3' : compact ? 'mt-2 pt-2' : small ? 'mt-1.5 pt-1.5' : 'mt-2.5 pt-2.5')}>
                   {/* The clamp is on its own element: with the padding above, a cut-off line would show through. */}
-                  <p className={cn('text-body', compact ? 'line-clamp-2 text-xs leading-relaxed' : 'line-clamp-3 text-sm leading-relaxed')}>
+                  <p
+                    className={cn(
+                      'text-body',
+                      compact ? 'line-clamp-2 text-xs leading-relaxed' : small ? 'line-clamp-2 text-[0.7rem] leading-normal' : 'line-clamp-3 text-sm leading-relaxed',
+                    )}
+                  >
                     {event.description}
                   </p>
                 </div>
               )}
               {/* The tags as chips in different colours. The place and time are in the hover preview. */}
               {!!event.tags?.length && (
-                <ul className={cn('flex flex-wrap gap-1.5 border-t border-line text-[0.68rem] font-semibold', tall ? 'mt-3 pt-3' : 'mt-2.5 pt-2.5')}>
-                  {event.tags.slice(0, compact ? 2 : 3).map((tag) => (
-                    <li key={tag} className={cn('max-w-full truncate rounded-sm px-2.5 py-0.5 ring-1 ring-inset', chipColour(tag))}>
+                <ul
+                  className={cn(
+                    'flex flex-wrap border-t border-line font-semibold',
+                    small ? 'mt-1.5 gap-1 pt-1.5 text-[0.6rem]' : 'gap-1.5 text-[0.68rem]',
+                    tall ? 'mt-3 pt-3' : !small && 'mt-2.5 pt-2.5',
+                  )}
+                >
+                  {event.tags.slice(0, small ? 1 : compact ? 2 : 3).map((tag) => (
+                    <li key={tag} className={cn('max-w-full truncate rounded-sm py-0.5 ring-1 ring-inset', small ? 'px-2' : 'px-2.5', chipColour(tag))}>
                       {tag}
                     </li>
                   ))}
