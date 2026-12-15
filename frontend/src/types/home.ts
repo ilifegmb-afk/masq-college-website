@@ -76,11 +76,11 @@ export interface NoticesContent {
   newLabel: string
   /** Shown when a list has no notices. */
   emptyLabel: string
-  /** Placeholder of the search box under the Noticeboard title, e.g. "Search notices". */
+  /** Placeholder of the search box under the Announcements title, e.g. "Search announcements". */
   searchLabel: string
-  /** Shown when no notice on the noticeboard matches the search. */
+  /** Shown when no announcement matches the search. */
   noMatchLabel: string
-  /** Text of the link at the bottom left of the noticeboard, e.g. "See more". */
+  /** Text of the link at the bottom right of the card, to the open half's full list, e.g. "View All". */
   seeMoreLabel: string
   /** On phones and touch screens the list shows a few notices at a time: the button under it that shows more, e.g. "Show more". */
   showMoreLabel: string
@@ -99,20 +99,23 @@ export interface NoticesContent {
     emptyLabel: string
     schedules: DaySchedule[]
   }
-  /** The right half of the header. Clicking an announcement opens it in a popup with all its details. */
+  /**
+   * The right half of the header: every announcement, newest first, with a search box. Clicking an announcement opens
+   * it in a popup with all its details.
+   */
   announcements: {
     title: string
-    /** Optional "view all" link shown under the list. */
+    /** Optional "view all" link shown under the list (the Announcements page). */
+    action?: LinkItem
+    items: Notice[]
+  }
+  /** The left half of the header, open at the start: the notices of the chosen group (Student, Staff, Downloads...). */
+  noticeboard: {
+    title: string
+    /** Optional "view all" link shown under the list (the Announcements page's Noticeboard tab). */
     action?: LinkItem
     /** One button each, e.g. Student, Staff and Downloads; the first is chosen at the start. */
     groups: NoticeGroup[]
-    items: Notice[]
-  }
-  /** The left half of the header, open at the start: every notice in one list, newest first, with a search box. */
-  noticeboard: {
-    title: string
-    /** Optional "view all" link shown under the list. */
-    action?: LinkItem
     items: Notice[]
   }
 }

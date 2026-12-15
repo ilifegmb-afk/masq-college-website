@@ -1,11 +1,29 @@
 import { events } from '@/data/events'
 import { home } from '@/data/home'
+import { rememberHeroPhoto } from '@/lib/heroPhoto'
 import type { ListSection } from '@/types/common'
 import type { EventItem, HeroContent, HomeContent } from '@/types/home'
+import { api } from './api'
 
-// For now the hero slides come from the mock data (data/home.ts), not from the backend.
+// GET /api/banners: the admin's switched-on banners (Home Page > Banners), in the admin's order. A banner's name and
+// description, when filled in, come as the slide's title and text and are shown on the photo; without them the slide
+// is a plain photo. A failed request is tried once more; after that the home page shows without the slider rather than
+// the whole site failing.
 export async function getHero(): Promise<HeroContent> {
-  return home.hero
+  let hero: HeroContent
+  try {
+    hero = (await api.get<HeroContent>('/banners')).data
+  } catch {
+    try {
+      hero = (await api.get<HeroContent>('/banners')).data
+    } catch (error) {
+      console.error('Could not load the banners', error)
+      return { slides: [] }
+    }
+  }
+
+  rememberHeroPhoto(hero.slides[0]?.imageUrl)
+  return hero
 }
 
 // For now the events come from the events table (data/events.ts), not from the backend.

@@ -5,7 +5,7 @@ import { FiBell, FiChevronDown, FiClipboard, FiSearch } from 'react-icons/fi'
 import { ArrowLink, AutoScrollArea, BlurFade, NoticeItem, Section } from '@/components/ui'
 import { useSite } from '@/context/site-context'
 import { useFormatters, useMediaQuery } from '@/hooks'
-import { cn, easeSmooth, pillSpring } from '@/lib'
+import { cn, easeSmooth, inNoticeGroup, noticeMatches, pillSpring } from '@/lib'
 // Straight from its file, so the home page does not also load the Announcements page's list.
 import { AnnouncementModal } from '../announcements/AnnouncementModal'
 import type { Notice, NoticeGroup, NoticesContent, VisionContent } from '@/types/home'
@@ -36,30 +36,25 @@ export function NoticesSection({ content, vision }: NoticesSectionProps) {
   )
 }
 
-/** Whether a notice's title, description or file names contain the search text (ignoring case). */
-function matches(notice: Notice, query: string) {
-  const files = notice.attachments?.map((file) => file.name).join(' ') ?? ''
-  return `${notice.title} ${notice.description ?? ''} ${files}`.toLowerCase().includes(query)
-}
-
 /** The two halves of the noticeboard's header. */
 type Half = 'noticeboard' | 'announcements'
 
 /**
- * A card whose coloured header is split in two: the Noticeboard (every notice, newest first, with a search box under
- * its title) and the Announcements (one button per group under its title, e.g. Student, Staff and Downloads). The
+ * A card whose coloured header is split in two: the Noticeboard (one button per group under its title: Student, Staff
+ * and Downloads) and the Announcements (every announcement, newest first, with a search box under its title). The
  * list below shows the open half's notices and scrolls by itself; the footer has today's date and schedule and the
- * open half's "view all" link.
+ * open half's "View All" link, to its tab of the Announcements page.
  *
  * The open half is a white sheet rising out of the coloured header into the white list, like the tab of a file
  * folder: its bottom corners curve outwards into the list and a short brand-coloured bar marks its top. A click or
  * focus anywhere in the other half (its title, search box or buttons) slides the sheet across to it (one shared
  * element, see layoutId), and the list slides in from that side.
  *
- * On phones the halves hold only their titles, like two tabs, and the open half's controls sit in a row under them
- * (a full-width search box, or the group buttons in one row that swipes sideways). On phones and touch screens the
- * list does not scroll by itself in a box of its own: a looping box catches every swipe on it, so the page itself
- * would not scroll. It shows a few notices instead, with a "Show more" button under them.
+ * When the card is narrow (phones, and laptops where it shares the row with Vision & Mission) the halves hold only
+ * their titles, like two tabs, and the open half's controls sit in a row under them: the group buttons, or a
+ * full-width search box. On phones and touch screens the list does not scroll by itself in a box of its own: a
+ * looping box catches every swipe on it, so the page itself would not scroll. It shows a few notices instead, with a
+ * "Show more" button under them.
  */
 function Noticeboard({ content }: { content: NoticesContent }) {
   const { newLabel, emptyLabel, searchLabel, noMatchLabel, seeMoreLabel, showMoreLabel, today, announcements, noticeboard } =
@@ -72,47 +67,50 @@ function Noticeboard({ content }: { content: NoticesContent }) {
   const touch = useMediaQuery('(pointer: coarse)')
   const paged = narrow || touch
 
-  // The noticeboard: newest first, narrowed by the search.
-  const [search, setSearch] = useState('')
-  const query = search.trim().toLowerCase()
-  const notices = [...noticeboard.items]
-    .sort((a, b) => b.date.localeCompare(a.date))
-    .filter((notice) => !query || matches(notice, query))
-
-  // The announcements of the chosen group (Student, Staff, Downloads...). Those that name no group are for everyone:
-  // they are listed under every group, except one marked `namedOnly` (Downloads lists only what is filed under it).
-  const { groups } = announcements
+  // The noticeboard: the chosen group's notices (Student, Staff, Downloads...), newest first.
+  const { groups } = noticeboard
   const [groupId, setGroupId] = useState(groups[0]?.id)
   const group = groups.find((item) => item.id === groupId)
-  const inGroup = ({ id, namedOnly }: NoticeGroup) =>
-    announcements.items.filter((notice) => (notice.groups ? notice.groups.includes(id) : !namedOnly))
+  const notices = noticeboard.items
+    .filter((notice) => !group || inNoticeGroup(notice, group))
+    .sort((a, b) => b.date.localeCompare(a.date))
 
-  const items = onBoard ? notices : group ? inGroup(group) : announcements.items
-  const listLabel = onBoard ? noticeboard.title : [announcements.title, group?.label].filter(Boolean).join(': ')
+  // The announcements: newest first, narrowed by the search.
+  const [search, setSearch] = useState('')
+  const query = search.trim().toLowerCase()
+  const announced = announcements.items
+    .filter((notice) => !query || noticeMatches(notice, query))
+    .sort((a, b) => b.date.localeCompare(a.date))
+
+  const items = onBoard ? notices : announced
+  const listLabel = onBoard ? [noticeboard.title, group?.label].filter(Boolean).join(': ') : announcements.title
   const more = onBoard ? noticeboard.action : announcements.action
 
   // A click on an announcement opens it in a popup with all its details (a notice opens its document instead).
   // It stays here while the popup closes, so the closing animation has content.
   const [popup, setPopup] = useState<{ notice: Notice; open: boolean }>()
 
-  const searchBox = <SearchBox value={search} onChange={setSearch} label={searchLabel} onSheet={onBoard} large={narrow} />
-  const groupButtons = (
+  // The controls are drawn twice: in the header half on a wide card, and in the row under the header on a narrow
+  // one; CSS shows one of them (see HeaderHalf). Each copy has its own sliding pill.
+  const groupButtons = (where: 'half' | 'row') => (
     <GroupButtons
       groups={groups}
       chosenId={group?.id}
       onChoose={setGroupId}
-      count={(item) => inGroup(item).length}
-      label={announcements.title}
+      label={noticeboard.title}
       panelId={panelId}
-      pillId={`${baseId}-pill`}
-      onSheet={!onBoard}
-      row={narrow}
+      pillId={`${baseId}-pill-${where}`}
+      onSheet={onBoard}
+      row={where === 'row'}
     />
+  )
+  const searchBox = (where: 'half' | 'row') => (
+    <SearchBox value={search} onChange={setSearch} label={searchLabel} onSheet={!onBoard} large={where === 'row' && narrow} />
   )
 
   return (
-    // @container: the header sizes itself by the card's own width (the @md: and @xl: classes), not the screen's. The card
-    // is narrow both on phones and on laptops, where it shares the row with Vision & Mission.
+    // @container: the header sizes itself by the card's own width (the @md:, @xl: and @2xl: classes), not the
+    // screen's. The card is narrow both on phones and on laptops, where it shares the row with Vision & Mission.
     <div className="@container flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-sm">
       <h2 className="sr-only">{`${noticeboard.title} & ${announcements.title}`}</h2>
 
@@ -124,12 +122,11 @@ function Noticeboard({ content }: { content: NoticesContent }) {
           onOpen={() => setOpen('noticeboard')}
           icon={<FiClipboard />}
           title={noticeboard.title}
-          count={notices.length}
+          count={noticeboard.items.length}
           panelId={panelId}
           sheetId={`${baseId}-sheet`}
-          compact={narrow}
         >
-          {searchBox}
+          {groupButtons('half')}
         </HeaderHalf>
 
         <HeaderHalf
@@ -140,30 +137,27 @@ function Noticeboard({ content }: { content: NoticesContent }) {
           count={announcements.items.length}
           panelId={panelId}
           sheetId={`${baseId}-sheet`}
-          compact={narrow}
         >
-          {groupButtons}
+          {searchBox('half')}
         </HeaderHalf>
       </div>
 
-      {/* Phones: the open half's controls, under the tabs. They fade in when the other half is opened. */}
-      {narrow && (
-        <motion.div
-          key={open}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.3, ease: easeSmooth }}
-          className="border-b border-line px-4 pt-2 pb-3"
-        >
-          {onBoard ? searchBox : groupButtons}
-        </motion.div>
-      )}
+      {/* A narrow card: the open half's controls, under the tabs. They fade in when the other half is opened. */}
+      <motion.div
+        key={open}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.3, ease: easeSmooth }}
+        className="border-b border-line px-4 pt-2 pb-3 @2xl:hidden"
+      >
+        {onBoard ? groupButtons('row') : searchBox('row')}
+      </motion.div>
 
       <div id={panelId}>
         {/* The key restarts the list at the top, sliding in from the open half's side, whenever the half or the
             group changes (not while typing a search). The transform is dropped once it is in place. */}
         <motion.div
-          key={onBoard ? 'noticeboard' : `announcements-${group?.id}`}
+          key={onBoard ? `noticeboard-${group?.id}` : 'announcements'}
           initial={{ opacity: 0, transform: `translateX(${onBoard ? -24 : 24}px)` }}
           animate={{ opacity: 1, transform: 'translateX(0px)', transitionEnd: { transform: 'none' } }}
           transition={{ duration: 0.35, ease: easeSmooth }}
@@ -172,7 +166,7 @@ function Noticeboard({ content }: { content: NoticesContent }) {
             label={listLabel}
             items={items}
             newLabel={newLabel}
-            emptyLabel={onBoard && query ? noMatchLabel : emptyLabel}
+            emptyLabel={!onBoard && query ? noMatchLabel : emptyLabel}
             onOpen={onBoard ? undefined : (notice) => setPopup({ notice, open: true })}
             paged={paged}
             showMoreLabel={showMoreLabel}
@@ -214,27 +208,22 @@ interface HeaderHalfProps {
   panelId: string
   /** The layoutId of the white sheet, the same in both halves so it slides from one to the other. */
   sheetId: string
-  /** The controls under the title: the search box, or the group buttons. */
+  /** The controls under the title: the group buttons, or the search box. */
   children: ReactNode
-  /** Phones: just the title, centred like a tab; the controls are shown under the header instead. */
-  compact?: boolean
 }
 
 /**
  * One half of the noticeboard's header: an icon, the title and a count, with its controls underneath. On the white
- * sheet while open; on the coloured header, with a faint glass panel on hover, while closed.
+ * sheet while open; on the coloured header, with a faint glass panel on hover, while closed. On a narrow card (below
+ * @2xl) it is just the title, centred like a tab, and the controls are shown under the header instead.
  */
-function HeaderHalf({ open, onOpen, icon, title, count, panelId, sheetId, children, compact }: HeaderHalfProps) {
+function HeaderHalf({ open, onOpen, icon, title, count, panelId, sheetId, children }: HeaderHalfProps) {
   return (
     // A click or focus anywhere in the half (its title, search box or buttons) opens it.
     <div
       onClick={onOpen}
       onFocus={onOpen}
-      className={cn(
-        'group/half relative min-w-0 rounded-t-2xl px-2 pt-3 @md:px-4',
-        compact ? 'pb-3' : 'pb-4',
-        !open && 'cursor-pointer',
-      )}
+      className={cn('group/half relative min-w-0 rounded-t-2xl px-2 pt-3 pb-3 @md:px-4 @2xl:pb-4', !open && 'cursor-pointer')}
     >
       {open ? (
         <motion.span layoutId={sheetId} transition={pillSpring} aria-hidden className="absolute inset-0 z-1 rounded-t-2xl bg-white">
@@ -254,10 +243,7 @@ function HeaderHalf({ open, onOpen, icon, title, count, panelId, sheetId, childr
           type="button"
           aria-pressed={open}
           aria-controls={panelId}
-          className={cn(
-            'flex max-w-full cursor-pointer items-center gap-2.5 rounded-lg text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current',
-            compact && 'w-full justify-center',
-          )}
+          className="flex w-full max-w-full cursor-pointer items-center justify-center gap-2.5 rounded-lg text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current @2xl:w-auto @2xl:justify-start"
         >
           <span
             aria-hidden
@@ -285,7 +271,7 @@ function HeaderHalf({ open, onOpen, icon, title, count, panelId, sheetId, childr
             {count}
           </span>
         </button>
-        {!compact && <div className="mt-3">{children}</div>}
+        <div className="mt-3 hidden @2xl:block">{children}</div>
       </div>
     </div>
   )
@@ -295,8 +281,6 @@ interface GroupButtonsProps {
   groups: NoticeGroup[]
   chosenId?: string
   onChoose: (id: string) => void
-  /** How many announcements a group has, shown on its button. */
-  count: (group: NoticeGroup) => number
   /** Accessible name of the set of buttons. */
   label: string
   /** The list the buttons control. */
@@ -305,12 +289,15 @@ interface GroupButtonsProps {
   pillId: string
   /** On the white sheet (its half is open) rather than on the coloured header. */
   onSheet: boolean
-  /** Phones: one row that swipes sideways when the buttons do not fit, rather than wrapping onto a second line. */
+  /** The row under the header (narrow card): swipes sideways if the buttons ever do not fit, rather than wrapping. */
   row?: boolean
 }
 
-/** The Announcements' group buttons (Student, Staff, Downloads...). */
-function GroupButtons({ groups, chosenId, onChoose, count, label, panelId, pillId, onSheet, row }: GroupButtonsProps) {
+/**
+ * The Noticeboard's group buttons (Student, Staff, Downloads...). They grow to fill the width, so they line up with
+ * the search box in the other half.
+ */
+function GroupButtons({ groups, chosenId, onChoose, label, panelId, pillId, onSheet, row }: GroupButtonsProps) {
   return (
     <div
       role="group"
@@ -331,10 +318,7 @@ function GroupButtons({ groups, chosenId, onChoose, count, label, panelId, pillI
             aria-controls={panelId}
             onClick={() => onChoose(item.id)}
             className={cn(
-              'relative flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-full font-medium transition-colors duration-300',
-              // In the header half they grow to fill it, so when they do not fit in one line they wrap tidily
-              // (two over one), as wide as the search box in the other half.
-              row ? 'px-3.5 text-sm' : 'grow justify-center px-2.5 text-xs @md:px-3 @md:text-sm @xl:px-3.5',
+              'relative flex h-9 shrink-0 grow cursor-pointer items-center justify-center rounded-full px-3.5 text-sm font-medium transition-colors duration-300',
               onSheet
                 ? chosen
                   ? 'text-white'
@@ -358,17 +342,6 @@ function GroupButtons({ groups, chosenId, onChoose, count, label, panelId, pillI
               />
             )}
             <span className="relative z-2">{item.label}</span>
-            {/* Counts only on a wide card (like the titles' counts and icons), so both buttons fit side by side, or
-                in the sideways row on phones, which has room for them. */}
-            <span
-              className={cn(
-                'relative z-2 rounded-full px-1.5 py-0.5 text-[0.65rem] leading-none font-semibold',
-                row ? 'inline' : 'hidden @xl:inline',
-                chosen ? (onSheet ? 'bg-white/25' : 'bg-primary/10') : onSheet ? 'bg-primary/10' : 'bg-white/20',
-              )}
-            >
-              {count(item)}
-            </span>
           </button>
         )
       })}

@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react'
-import { Marquee } from '@/components/ui'
+import { AppLink, Marquee } from '@/components/ui'
 import { cn } from '@/lib'
 import type { FlashNewsContent } from '@/types/home'
 
@@ -27,10 +27,11 @@ export function FlashNewsTicker({ content, className }: FlashNewsTickerProps) {
         {content.items.map((item) => (
           <span key={item.id} className="flex items-center gap-3 whitespace-nowrap text-sm">
             <span aria-hidden className="h-1.5 w-1.5 shrink-0 rounded-full bg-rose-400" />
+            {/* AppLink: a page of this site opens without reloading the whole site. */}
             {item.href ? (
-              <a href={item.href} className="transition-colors hover:text-rose-200">
+              <AppLink href={item.href} className="transition-colors hover:text-rose-200">
                 {item.text}
-              </a>
+              </AppLink>
             ) : (
               item.text
             )}

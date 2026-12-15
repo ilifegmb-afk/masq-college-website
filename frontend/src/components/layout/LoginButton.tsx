@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { motion } from 'motion/react'
 import { FiExternalLink, FiX } from 'react-icons/fi'
 import { Button, Modal } from '@/components/ui'
-import { loginIcons, modalItem } from '@/lib'
+import { DefaultLinkIcon, linkIcons, modalItem } from '@/lib'
 import type { LoginMenu } from '@/types/navigation'
 
 /**
@@ -12,6 +12,8 @@ import type { LoginMenu } from '@/types/navigation'
 export function LoginButton({ login }: { login: LoginMenu }) {
   const [open, setOpen] = useState(false)
   const close = () => setOpen(false)
+
+  if (login.options.length === 0) return null
 
   return (
     <>
@@ -40,7 +42,7 @@ export function LoginButton({ login }: { login: LoginMenu }) {
 
           <ul className="mt-6 space-y-3">
             {login.options.map((option) => {
-              const Icon = loginIcons[option.icon]
+              const Icon = linkIcons[option.icon] ?? DefaultLinkIcon
 
               return (
                 <motion.li key={option.id} variants={modalItem}>

@@ -333,9 +333,10 @@ function Panel({ id, content, geometry, takeFocus, onClose, onPointerEnter, onPo
         >
           <ul className="flex flex-wrap gap-2">
             {content.links.map((link) => (
-              <li key={link.href}>
+              <li key={`${link.label}-${link.href}`}>
                 <AppLink
                   href={link.href}
+                  newTab={link.newTab}
                   onClick={onClose}
                   className="group flex items-center gap-1.5 rounded-full border border-line bg-white/80 px-4 py-2 text-sm font-medium text-heading transition-colors hover:border-primary hover:text-primary"
                 >

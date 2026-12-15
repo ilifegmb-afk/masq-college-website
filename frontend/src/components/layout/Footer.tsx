@@ -50,8 +50,8 @@ export function Footer() {
           </p>
           <ul className="flex flex-wrap justify-center gap-x-6 gap-y-2">
             {footer.bottomLinks.map((link) => (
-              <li key={link.label}>
-                <AppLink href={link.href} className="transition-colors hover:text-primary">
+              <li key={`${link.label}-${link.href}`}>
+                <AppLink href={link.href} newTab={link.newTab} className="transition-colors hover:text-primary">
                   {link.label}
                 </AppLink>
               </li>

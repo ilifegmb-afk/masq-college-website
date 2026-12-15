@@ -88,6 +88,8 @@ function App() {
                 <Route path="iqac/:section?" element={<IqacPage />} />
                 <Route path="events" element={<EventsPage />} />
                 <Route path="announcements/:id?" element={<AnnouncementsPage />} />
+                {/* The Announcements page's second tab. */}
+                <Route path="noticeboard" element={<AnnouncementsPage tab="noticeboard" />} />
                 <Route path="events/:id" element={<EventPage />} />
                 <Route path="videos/:id?" element={<VideosPage />} />
                 <Route path="faculty/:id" element={<FacultyProfilePage />} />

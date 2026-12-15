@@ -33,9 +33,13 @@ export function HomePage() {
     <>
       {/* The hero is photos (some with a short text), so the page's main heading is there for screen readers and search engines. */}
       <h1 className="sr-only">{institute.name}</h1>
-      {/* The flash news strip is laid over the top edge of the hero slider. */}
-      <div className="relative">
-        <FlashNewsTicker content={home.flashNews} className="absolute inset-x-0 top-0 z-10" />
+      {/* The flash news strip is laid over the top edge of the hero slider. With no slides (every banner switched off
+          in the admin) it sits on its own above the noticeboard, on a solid backing, instead of covering it. */}
+      <div className={home.hero.slides.length > 0 ? 'relative' : 'bg-heading'}>
+        <FlashNewsTicker
+          content={home.flashNews}
+          className={home.hero.slides.length > 0 ? 'absolute inset-x-0 top-0 z-10' : undefined}
+        />
         <HeroSlider content={home.hero} />
       </div>
       {/* Built just after the first paint rather than in it (under the loading screen, so nobody sees the difference):

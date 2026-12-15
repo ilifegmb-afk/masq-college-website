@@ -1,19 +1,38 @@
 import type { Request, Response } from "express";
+import type { Types } from "mongoose";
 import { Banner } from "../models/Banner.js";
 
-// GET /api/banners
-const getBanners = async (_req: Request, res: Response) => {
-  // Lowest order number first
-  const banners = await Banner.find({ isActive: true, image: { $ne: "" } }).sort({ order: 1, _id: 1 });
+interface BannerDoc {
+  _id: Types.ObjectId;
+  image?: string | null;
+  name?: string | null;
+  description?: string | null;
+  order?: number | null;
+}
 
-  // Same shape as the hero in frontend/src/data/home.ts, plus the order number
+// GET /api/banners: the switched-on banners, lowest order number first.
+const getBanners = async (_req: Request, res: Response) => {
+  const banners = await Banner.find({ isActive: true, image: { $nin: [null, ""] } })
+    .sort({ order: 1, _id: 1 })
+    .select("image name description order")
+    .lean<BannerDoc[]>();
+
+  // Same shape as HeroSlide in frontend/src/types/home.ts. A banner's name and description are sent only when filled
+  // in: the slider shows them on the photo, and a banner with neither as a plain photo.
   res.json({
-    slides: banners.map((banner) => ({
-      id: banner._id.toString(),
-      order: banner.order,
-      imageUrl: `${process.env.ADMIN_URL}${banner.image}`,
-      alt: "MASQ College banner", // hardcoded
-    })),
+    slides: banners.map((banner) => {
+      const title = banner.name?.trim();
+      const text = banner.description?.trim();
+
+      return {
+        id: banner._id.toString(),
+        order: banner.order ?? 0,
+        imageUrl: `${process.env.ADMIN_URL}${banner.image}`,
+        alt: title || "MASQ College banner",
+        ...(title ? { title } : {}),
+        ...(text ? { text } : {}),
+      };
+    }),
   });
 };
 

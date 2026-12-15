@@ -15,7 +15,8 @@ import type { ScrollState } from './ScrollManager'
 
 /**
  * Page chrome shared by every route; the current page renders in place of the Outlet.
- * It stays mounted while visitors move between pages, so the announcement popup shows once per visit.
+ * It stays mounted while visitors move between pages. The announcement popup shows on the home page only, once per
+ * visit (see AnnouncementPopup), also when coming back from the pages outside this layout (Alumni, Admission).
  */
 export function MainLayout() {
   const { announcement, navigation } = useSite()
@@ -58,7 +59,8 @@ export function MainLayout() {
       <BackToTop />
       {navigation.admissionBadge && <AdmissionBadge content={navigation.admissionBadge} />}
       {navigation.liveBadge && <LiveBadge content={navigation.liveBadge} />}
-      {announcement.enabled && <AnnouncementPopup announcement={announcement} />}
+      {/* Only on the home page (with or without ?header= or a #section), once per visit. */}
+      {announcement.enabled && pathname === '/' && <AnnouncementPopup announcement={announcement} />}
     </>
   )
 }

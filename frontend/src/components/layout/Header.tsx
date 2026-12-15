@@ -55,8 +55,8 @@ export function Header({ layout }: { layout: HeaderLayout }) {
     return () => observer.disconnect()
   }, [])
 
-  // The highlighted header button opens in a new tab only if it leads to another website.
-  const actionIsExternal = navigation.headerAction.href.startsWith('http')
+  // The highlighted header button; the admin may leave it out.
+  const action = navigation.headerAction
 
   return (
     <>
@@ -145,9 +145,10 @@ export function Header({ layout }: { layout: HeaderLayout }) {
             <nav aria-label="Shortcuts" className="hidden xl:block">
               <ul className="grid grid-cols-2 gap-x-7 gap-y-2.5">
                 {shortcuts.map((link) => (
-                  <li key={link.label} className="leading-none">
+                  <li key={`${link.label}-${link.href}`} className="leading-none">
                     <AppLink
                       href={link.href}
+                      newTab={link.newTab}
                       className="group inline-flex items-center gap-2 text-[11px] font-semibold tracking-wide text-heading uppercase transition-colors hover:text-primary"
                     >
                       <FiChevronRight
@@ -171,16 +172,18 @@ export function Header({ layout }: { layout: HeaderLayout }) {
           <div className="flex items-center gap-2 justify-self-end sm:gap-3">
             <QuickLinks menu={navigation.quickLinks} login={navigation.login} />
             {/* Not on phones, leaving room for the college name (the menu and the admission owl lead there too). */}
-            <ButtonLink
-              href={navigation.headerAction.href}
-              size="sm"
-              className="whitespace-nowrap max-sm:hidden"
-              target={actionIsExternal ? '_blank' : undefined}
-              rel={actionIsExternal ? 'noopener noreferrer' : undefined}
-            >
-              <FaGraduationCap aria-hidden className="text-base" />
-              {navigation.headerAction.label}
-            </ButtonLink>
+            {action && (
+              <ButtonLink
+                href={action.href}
+                size="sm"
+                className="whitespace-nowrap max-sm:hidden"
+                target={action.newTab ? '_blank' : undefined}
+                rel={action.newTab ? 'noopener noreferrer' : undefined}
+              >
+                <FaGraduationCap aria-hidden className="text-base" />
+                {action.label}
+              </ButtonLink>
+            )}
           </div>
         </div>
       </header>

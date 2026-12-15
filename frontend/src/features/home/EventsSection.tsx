@@ -9,11 +9,11 @@ import type { ListSection } from '@/types/common'
 import type { EventItem } from '@/types/home'
 
 /**
- * Card widths in the marquee: just under half a phone screen (two small cards side by side, the next one peeking in),
- * under half on tablets, about a fifth on big screens. The space between cards is padding on each card's right (see
+ * Card widths in the marquee: most of a phone screen (one big card at a time, the next one just peeking in), under
+ * half on tablets, about a fifth on big screens. The space between cards is padding on each card's right (see
  * ScrollMarquee).
  */
-const cardSlot = 'w-[46vw] pr-3 sm:w-[44vw] sm:pr-4 md:w-[34vw] md:pr-6 lg:w-[27vw] xl:w-[22vw] 2xl:w-[19vw]'
+const cardSlot = 'w-[86vw] pr-4 sm:w-[44vw] sm:pr-4 md:w-[34vw] md:pr-6 lg:w-[27vw] xl:w-[22vw] 2xl:w-[19vw]'
 
 /** The row's pace: each card takes this many seconds to move its own width along, however many events there are. */
 const SECONDS_PER_CARD = 9
@@ -33,7 +33,7 @@ const filters = [
  * beside "All events" show every event (the default), or only the upcoming or completed ones. The round button after
  * them pauses and restarts the row; on touch screens a finger can also drag it sideways.
  *
- * Phones get small cards, two to a screen; "All events" sits at the right end of the title's row (as on tablets), and
+ * Phones get one big card to a screen; "All events" sits at the right end of the title's row (as on tablets), and
  * the filters are one full-width switch under the line, with the pause button at its end.
  */
 export function EventsSection({ content }: { content: ListSection<EventItem> }) {
@@ -98,7 +98,7 @@ export function EventsSection({ content }: { content: ListSection<EventItem> }) 
       </span>
 
       <Container>
-        {/* Phones: a smaller title, in scale with the small cards. */}
+        {/* Phones: a smaller title. */}
         <SectionHeading
           intro={intro}
           ruled
@@ -139,7 +139,7 @@ export function EventsSection({ content }: { content: ListSection<EventItem> }) 
                   shown.map((event) => (
                     // Only the first copy is for screen readers and the keyboard; the rest repeat it for the loop.
                     <li key={`${copy}-${event.id}`} aria-hidden={copy > 0 || undefined} className={cn('shrink-0', cardSlot)}>
-                      <EventCard event={event} skipFocus={copy > 0} small={phone} />
+                      <EventCard event={event} skipFocus={copy > 0} />
                     </li>
                   ))
                 }

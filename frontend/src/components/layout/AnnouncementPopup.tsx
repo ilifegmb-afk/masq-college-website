@@ -20,6 +20,13 @@ const SIDE_SCALE = 0.9
 const DRAG_DISTANCE = 70
 const DRAG_SPEED = 450
 
+/**
+ * Whether the popup has been shown since the site was opened (or reloaded). Kept outside the component: MainLayout
+ * shows it on the home page only, so each return to the home page (and to the layout itself, from the Alumni and
+ * Admission pages, which have their own) builds it again, and it must not open a second time.
+ */
+let shownThisVisit = false
+
 /** Where a card sits relative to the front one: 0 in front, -1 just before, +1 just after (wrapping round). */
 function slot(index: number, front: number, count: number) {
   let offset = (index - front + count) % count
@@ -28,7 +35,9 @@ function slot(index: number, front: number, count: number) {
 }
 
 /**
- * The latest announcements, shown `delaySeconds` after the page appears (once the loading screen has gone) as a slider of cards over
+ * The latest announcements, shown once per visit on the home page (MainLayout renders it there only), `delaySeconds`
+ * after the page appears (once the loading screen has gone; moving between pages does not bring it back), as a
+ * slider of cards over
  * a dimmed page. The front card moves on to the next by itself after `slideSeconds` (a bar along its bottom shows
  * the time left; it waits while the pointer is on the cards). Visitors can drag or swipe the front card, click a
  * card behind it, use the arrow buttons or the arrow keys. Each card has its own ✕; "Close all" above them (or Esc,
@@ -50,11 +59,14 @@ export function AnnouncementPopup({ announcement }: { announcement: Announcement
   const count = items.length
   const front = count > 0 ? active % count : 0
 
-  // Appear once, `delaySeconds` after the page can be seen (the loading screen has gone; before that the popup
-  // would open behind it). The cards are dealt in during the first moment.
+  // Appear once per visit, `delaySeconds` after the first page can be seen (the loading screen has gone; before that
+  // the popup would open behind it), not again on later pages. The cards are dealt in during the first moment.
   useEffect(() => {
-    if (!splashGone) return
-    const show = window.setTimeout(() => setOpen(true), delaySeconds * 1000)
+    if (!splashGone || shownThisVisit) return
+    const show = window.setTimeout(() => {
+      shownThisVisit = true
+      setOpen(true)
+    }, delaySeconds * 1000)
     const done = window.setTimeout(() => setDealt(true), delaySeconds * 1000 + 1200)
     return () => {
       window.clearTimeout(show)

@@ -16,6 +16,8 @@ export interface NavItem {
    * "academics" opens the Academics panel (see Navigation.academicsPanel).
    */
   panel?: 'academics'
+  /** The site fills the children itself: "departments" lists every department. */
+  source?: 'departments'
 }
 
 /** A department in the Academics menu. */
@@ -56,12 +58,11 @@ export interface AcademicsPanelContent {
   links: LinkItem[]
 }
 
-export type LoginIconName = 'student' | 'staff'
-
 /** One way to sign in, e.g. the student portal. */
 export interface LoginOption extends LinkItem {
   id: string
-  icon: LoginIconName
+  /** An icon key from the admin's icon picker (see linkIcons in lib/icons.ts), e.g. "student". */
+  icon: string
   /** What the portal is for, e.g. "Marks, attendance and fees". */
   description?: string
 }
@@ -72,25 +73,11 @@ export interface LoginMenu {
   options: LoginOption[]
 }
 
-export type QuickLinkIconName =
-  | 'results'
-  | 'hallTicket'
-  | 'calendar'
-  | 'fees'
-  | 'scholarship'
-  | 'library'
-  | 'eResources'
-  | 'placement'
-  | 'hostel'
-  | 'transport'
-  | 'alumni'
-  | 'naac'
-  | 'contact'
-
 /** A shortcut in the Quick Links popup, e.g. Results. */
 export interface QuickLink extends LinkItem {
   id: string
-  icon: QuickLinkIconName
+  /** An icon key from the admin's icon picker (see linkIcons in lib/icons.ts), e.g. "results". */
+  icon: string
 }
 
 /** The Quick Links button in the header and the shortcuts shown in its popup (with the Login choices above them). */
@@ -149,8 +136,8 @@ export interface Navigation {
   admissionBadge?: AdmissionBadgeContent
   /** The floating "Live now" pill above the owl. Leave it out when nothing is live. */
   liveBadge?: LiveBadgeContent
-  /** Highlighted button at the right of the header, e.g. Admission. Links to other websites open in a new tab. */
-  headerAction: LinkItem
+  /** Highlighted button at the right of the header, e.g. Admission. Left out, the button is hidden. */
+  headerAction?: LinkItem
   /** Shortcut links at the right of the slim top bar above the header, e.g. IQAC, NIRF, Alumni, Grievance. */
   topBarLinks: LinkItem[]
   /** Logos shown one at a time in the header. */

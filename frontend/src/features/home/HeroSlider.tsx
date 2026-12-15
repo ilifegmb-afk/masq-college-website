@@ -17,7 +17,7 @@ const SWIPE_PX = 50
  * so on phones (288px tall) and tablets (440px tall) they are drawn wider than the screen; from lg the slider is
  * screen-wide and the photo with it. Phones are given as 580px, a little under the 614px drawn, so a typical phone
  * screen (1.75 pixels per point) takes the 1024 copy, about 5% short of full sharpness, at two thirds the size of the
- * 1280 one. index.html preloads the first photo with the same value: change it there too.
+ * 1280 one. Only used for slides that have a `srcSet` (the admin's banners have none yet).
  */
 const PHOTO_SIZES = '(min-width: 1024px) 100vw, (min-width: 640px) 940px, 580px'
 /**
@@ -171,11 +171,12 @@ export function HeroSlider({ content }: { content: HeroContent }) {
               className="absolute inset-0 h-full w-full object-cover object-top"
             />
 
-            {/* Optional text: on a lightly tinted panel in the bottom-left corner (lined up with the page content, above
-                the dots), the rest of the photo left clear. It rises in as its slide finishes wiping in, and stays put
-                while the slide is being covered. */}
+            {/* Optional text: on a small, lightly tinted panel in the bottom-left corner (lined up with the page content,
+                above the dots), only as wide as its text, so most of the photo stays clear. Phones show the title and
+                one line of the text, larger screens up to two. It rises in as its slide finishes wiping in, and stays
+                put while the slide is being covered. */}
             {(slide.title || slide.text) && (
-              <div className="pointer-events-none absolute inset-x-0 bottom-12 sm:bottom-16 lg:bottom-20">
+              <div className="pointer-events-none absolute inset-x-0 bottom-10 sm:bottom-12 lg:bottom-14">
                 <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                   <motion.div
                     initial={false}
@@ -189,16 +190,16 @@ export function HeroSlider({ content }: { content: HeroContent }) {
                         ? { duration: 0.6, delay: WIPE_S * 0.6, ease: easeSmooth }
                         : { duration: 0 }
                     }
-                    className="max-w-xl rounded-xl bg-heading/40 p-4 text-white sm:p-5 lg:p-6"
+                    className="w-fit max-w-[80%] rounded-lg bg-heading/40 px-3 py-2 text-white sm:max-w-sm sm:px-4 sm:py-3 lg:max-w-md"
                   >
                     {slide.title && (
-                      <p className="text-base leading-snug font-bold sm:text-2xl lg:text-3xl">{slide.title}</p>
+                      <p className="line-clamp-2 text-sm leading-snug font-semibold sm:text-base lg:text-xl">{slide.title}</p>
                     )}
                     {slide.text && (
                       <p
                         className={cn(
-                          'line-clamp-2 text-sm leading-relaxed text-white/90 sm:line-clamp-none sm:text-base',
-                          slide.title && 'mt-1 sm:mt-2',
+                          'line-clamp-1 text-xs leading-relaxed text-white/85 sm:line-clamp-2 sm:text-sm',
+                          slide.title && 'mt-0.5 sm:mt-1',
                         )}
                       >
                         {slide.text}

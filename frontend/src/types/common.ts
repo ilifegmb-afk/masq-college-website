@@ -53,8 +53,9 @@ export interface Notice {
   /** The department it is from, e.g. "Commerce"; left out for college-wide notices. The Department filter of the Announcements page. */
   department?: string
   /**
-   * The home noticeboard's Announcements buttons it is listed under, by their ids, e.g. ['student', 'downloads']. Left
-   * out when it is for everyone: it then shows under every button except Downloads (see NoticeGroup's namedOnly).
+   * The Noticeboard's group buttons it is listed under (on the home page and the Noticeboard tab), by their ids, e.g.
+   * ['student', 'downloads']. Left out when it is for everyone: it then shows under every button except Downloads (see
+   * NoticeGroup's namedOnly).
    */
   groups?: string[]
   /** The notice's document. Its title opens the first one in a new tab; the notice shows one document only. */

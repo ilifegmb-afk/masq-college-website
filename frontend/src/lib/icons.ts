@@ -1,34 +1,61 @@
 import type { IconType } from 'react-icons'
 import { FaChalkboardUser, FaFacebookF, FaInstagram, FaLinkedinIn, FaUserGraduate, FaXTwitter, FaYoutube } from 'react-icons/fa6'
 import {
+  FiActivity,
   FiAward,
   FiBarChart2,
+  FiBell,
   FiBook,
+  FiBookmark,
+  FiBookOpen,
   FiBriefcase,
   FiCalendar,
+  FiCamera,
+  FiClipboard,
+  FiClock,
+  FiCoffee,
   FiCreditCard,
-  FiBookOpen,
+  FiDownload,
+  FiEdit3,
+  FiExternalLink,
   FiFile,
   FiFileText,
+  FiFlag,
   FiGift,
   FiGlobe,
   FiGrid,
   FiHeart,
+  FiHelpCircle,
   FiHome,
   FiImage,
+  FiInfo,
+  FiLayers,
+  FiLink,
+  FiLock,
+  FiMail,
+  FiMap,
+  FiMapPin,
+  FiMessageSquare,
+  FiMic,
   FiMonitor,
   FiPaperclip,
+  FiPercent,
+  FiPhone,
   FiPhoneCall,
+  FiSearch,
+  FiSettings,
   FiShield,
+  FiStar,
+  FiTarget,
+  FiTrendingUp,
   FiTruck,
-  FiLayers,
   FiUserCheck,
   FiUsers,
+  FiVideo,
 } from 'react-icons/fi'
 import type { AttachmentType } from '@/types/common'
 import type { FeatureIconName, StatIconName } from '@/types/home'
 import type { SocialPlatform } from '@/types/institute'
-import type { LoginIconName, QuickLinkIconName } from '@/types/navigation'
 
 /** Maps icon names sent by the backend to components. */
 export const featureIcons: Record<FeatureIconName, IconType> = {
@@ -65,14 +92,9 @@ export const statIcons: Record<StatIconName, IconType> = {
   programmes: FiBookOpen,
 }
 
-/** Icons for the choices in the Login popup. */
-export const loginIcons: Record<LoginIconName, IconType> = {
-  student: FaUserGraduate,
-  staff: FaChalkboardUser,
-}
-
-/** Icons for the shortcuts in the Quick Links popup. */
-export const quickLinkIcons: Record<QuickLinkIconName, IconType> = {
+// Site link icons by the key the admin's icon picker stores. Keep in step with the admin's data/siteLinkIcons.ts.
+// Look up as `linkIcons[key] ?? DefaultLinkIcon`, so an unknown key still shows an icon.
+export const linkIcons: Partial<Record<string, IconType>> = {
   results: FiBarChart2,
   hallTicket: FiFileText,
   calendar: FiCalendar,
@@ -86,4 +108,45 @@ export const quickLinkIcons: Record<QuickLinkIconName, IconType> = {
   alumni: FiUsers,
   naac: FiShield,
   contact: FiPhoneCall,
+  student: FaUserGraduate,
+  staff: FaChalkboardUser,
+  link: FiLink,
+  externalLink: FiExternalLink,
+  download: FiDownload,
+  document: FiFile,
+  bookOpen: FiBookOpen,
+  award: FiAward,
+  userCheck: FiUserCheck,
+  phone: FiPhone,
+  mail: FiMail,
+  location: FiMapPin,
+  map: FiMap,
+  globe: FiGlobe,
+  video: FiVideo,
+  image: FiImage,
+  camera: FiCamera,
+  notice: FiBell,
+  clipboard: FiClipboard,
+  info: FiInfo,
+  help: FiHelpCircle,
+  star: FiStar,
+  clock: FiClock,
+  bookmark: FiBookmark,
+  layers: FiLayers,
+  message: FiMessageSquare,
+  edit: FiEdit3,
+  search: FiSearch,
+  grid: FiGrid,
+  heart: FiHeart,
+  activity: FiActivity,
+  mic: FiMic,
+  settings: FiSettings,
+  lock: FiLock,
+  flag: FiFlag,
+  target: FiTarget,
+  trendingUp: FiTrendingUp,
+  percent: FiPercent,
+  cafeteria: FiCoffee,
 }
+
+export const DefaultLinkIcon: IconType = FiLink

@@ -15,6 +15,10 @@
          site's code, instead of after it has downloaded and started. src/services/api.ts reuses this response; its
          plain fetch matches `as="fetch" crossorigin`. -->
     <link rel="preload" href="%VITE_API_URL%/institute" as="fetch" crossorigin />
+    <!-- The same for the menus, footer and the other link lists (Site Links in the admin), which every page needs too. -->
+    <link rel="preload" href="%VITE_API_URL%/site-links" as="fetch" crossorigin />
+    <!-- And the home page's slider photos (Banners in the admin), which the site's content is loaded with. -->
+    <link rel="preload" href="%VITE_API_URL%/banners" as="fetch" crossorigin />
     <!-- The site font (self-hosted, see the @font-face rules in src/index.css). The loading screen waits for these. -->
     <link rel="preload" href="/fonts/poppins-latin-400.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/poppins-latin-500.woff2" as="font" type="font/woff2" crossorigin />
@@ -22,19 +26,21 @@
     <link rel="preload" href="/fonts/poppins-latin-700.woff2" as="font" type="font/woff2" crossorigin />
     <script>
       // On the home page, starts downloading the first hero photo (the largest thing on its first screen) alongside the
-      // site's code, rather than after the page has been built. A script rather than a <link> so other pages skip it.
-      // Must match the first slide in src/data/home.ts and PHOTO_SIZES in src/features/home/HeroSlider.tsx, or the
-      // browser downloads a second copy.
+      // site's code, rather than after the banners have loaded and the page has been built. The photos come from the
+      // backend, so this is the first one seen on the last visit (src/lib/heroPhoto.ts); a first visit has none yet.
+      // A script rather than a <link> so other pages skip it.
       if (location.pathname === '/') {
-        var hero = document.createElement('link')
-        hero.rel = 'preload'
-        hero.as = 'image'
-        hero.href = '/images/hero/gemini-1.webp'
-        hero.imageSrcset =
-          '/images/hero/gemini-1-768.webp 768w, /images/hero/gemini-1-1024.webp 1024w, /images/hero/gemini-1-1280.webp 1280w, /images/hero/gemini-1.webp 1920w'
-        hero.imageSizes = '(min-width: 1024px) 100vw, (min-width: 640px) 940px, 580px'
-        hero.fetchPriority = 'high'
-        document.head.appendChild(hero)
+        try {
+          var heroPhoto = localStorage.getItem('hero-photo')
+          if (heroPhoto) {
+            var hero = document.createElement('link')
+            hero.rel = 'preload'
+            hero.as = 'image'
+            hero.href = heroPhoto
+            hero.fetchPriority = 'high'
+            document.head.appendChild(hero)
+          }
+        } catch (error) {}
       }
     </script>
 
