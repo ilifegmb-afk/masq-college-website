@@ -1,10 +1,11 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import type { FormEvent, InputHTMLAttributes } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { FiAlertCircle, FiChevronDown, FiSend } from 'react-icons/fi'
 import { BlurFade, Button, TextReveal } from '@/components/ui'
 import { cn, easeSmooth } from '@/lib'
-import { sendEnquiry } from '@/services/contactService'
+import { ApiError } from '@/services/api'
+import { getFormToken, sendEnquiry } from '@/services/contactService'
 import type { ContactContent, Enquiry } from '@/types/contact'
 import { Captcha } from './Captcha'
 import { matchesCaptcha, newCaptchaCode } from './captchaCode'
@@ -12,7 +13,8 @@ import { PaperPlaneTrail } from './PaperPlaneTrail'
 
 type FieldName = keyof Enquiry | 'captcha'
 type Errors = Partial<Record<FieldName, string>>
-type Status = 'idle' | 'sending' | 'sent' | 'failed'
+/** failed: not sent (try again); limited: the backend turned it away after several messages in a short time. */
+type Status = 'idle' | 'sending' | 'sent' | 'failed' | 'limited'
 
 const MESSAGE_MAX = 1000
 const EMPTY: Enquiry = { name: '', email: '', phone: '', subject: '', message: '' }
@@ -23,8 +25,10 @@ function validate(values: Enquiry, answer: string, code: string): Errors {
   const errors: Errors = {}
   const phoneDigits = values.phone.replace(/\D/g, '')
 
+  const email = values.email.trim()
+
   if (values.name.trim().length < 2) errors.name = 'Please enter your name.'
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email.trim())) errors.email = 'Please enter a valid email address.'
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errors.email = 'Please enter a valid email address.'
   if (phoneDigits.length < 10 || phoneDigits.length > 13) errors.phone = 'Please enter a valid phone number.'
   if (!values.subject) errors.subject = 'Please choose a subject.'
   if (values.message.trim().length < 10) errors.message = 'Please write a few words about your enquiry.'
@@ -36,8 +40,12 @@ function validate(values: Enquiry, answer: string, code: string): Errors {
 
 /**
  * The right column of the Contact Us page: name, email, phone, subject and message, a security check, then Send.
- * Problems are shown under each field when Send is pressed (and the first one gets the focus); a field's message
- * goes away as soon as it is edited. While sending, the paper plane beside the title takes off; then a thank-you note
+ * Email is optional (the office replies by phone then). Problems are shown under each field when Send is pressed (and
+ * the first one gets the focus); a field's message goes away as soon as it is edited.
+ *
+ * Against spam, besides the picture code: the form asks the backend for a "ticket" when it appears (the backend can
+ * then tell a message sent seconds later from one a bot sends at once), and it holds a hidden trap box that people
+ * never see but bots fill in. The backend labels each message "genuine" or "spam". While sending, the paper plane beside the title takes off; then a thank-you note
  * with a tick that draws itself takes the form's place.
  */
 export function ContactForm({ content }: { content: ContactContent['form'] }) {
@@ -48,8 +56,24 @@ export function ContactForm({ content }: { content: ContactContent['form'] }) {
   const [errors, setErrors] = useState<Errors>({})
   const [status, setStatus] = useState<Status>('idle')
   const [sentTo, setSentTo] = useState<Enquiry | null>(null)
+  const token = useRef<string | null>(null)
   const sending = status === 'sending'
   const fieldId = (name: FieldName) => `${baseId}-${name}`
+
+  // A new ticket when the form appears, and again before each new try. If the backend cannot be reached there is
+  // none, and pressing Send shows the "could not send" note.
+  const renewToken = useCallback(() => {
+    token.current = null
+    getFormToken()
+      .then((value) => {
+        token.current = value
+      })
+      .catch(() => {})
+  }, [])
+
+  useEffect(() => {
+    renewToken()
+  }, [renewToken])
 
   const update = (name: keyof Enquiry, value: string) => {
     setValues((current) => ({ ...current, [name]: value }))
@@ -91,15 +115,29 @@ export function ContactForm({ content }: { content: ContactContent['form'] }) {
       message: values.message.trim(),
     }
 
+    const ticket = token.current
+    const trap = form.elements.namedItem('homepage')
+    const homepage = trap instanceof HTMLInputElement ? trap.value : ''
+
+    const fail = (next: Status) => {
+      setStatus(next)
+      newCode()
+      renewToken()
+    }
+
+    if (!ticket) {
+      fail('failed')
+      return
+    }
+
     setStatus('sending')
     try {
       // Gives the paper plane time to take off, even when the answer comes back at once.
-      await Promise.all([sendEnquiry(enquiry), new Promise((resolve) => setTimeout(resolve, 900))])
+      await Promise.all([sendEnquiry(enquiry, { token: ticket, homepage }), new Promise((resolve) => setTimeout(resolve, 900))])
       setSentTo(enquiry)
       setStatus('sent')
-    } catch {
-      setStatus('failed')
-      newCode()
+    } catch (error) {
+      fail(error instanceof ApiError && error.code === 'rate' ? 'limited' : 'failed')
     }
   }
 
@@ -108,6 +146,7 @@ export function ContactForm({ content }: { content: ContactContent['form'] }) {
     setErrors({})
     setSentTo(null)
     newCode()
+    renewToken()
     setStatus('idle')
   }
 
@@ -154,6 +193,7 @@ export function ContactForm({ content }: { content: ContactContent['form'] }) {
                   name="email"
                   type="email"
                   label="Email address"
+                  optional
                   autoComplete="email"
                   value={values.email}
                   onValueChange={(value) => update('email', value)}
@@ -188,6 +228,13 @@ export function ContactForm({ content }: { content: ContactContent['form'] }) {
                 error={errors.message}
               />
 
+              {/* A trap for spam bots: people never see it (clipped to nothing, left out for screen readers and the Tab
+                  key), but a bot fills in every box it finds. Its name is one browsers do not fill in themselves. */}
+              <div aria-hidden className="sr-only">
+                <label htmlFor={`${baseId}-homepage`}>Leave this box empty</label>
+                <input id={`${baseId}-homepage`} name="homepage" type="text" tabIndex={-1} autoComplete="off" defaultValue="" />
+              </div>
+
               <Captcha
                 id={fieldId('captcha')}
                 name="captcha"
@@ -198,10 +245,12 @@ export function ContactForm({ content }: { content: ContactContent['form'] }) {
                 error={errors.captcha}
               />
 
-              {status === 'failed' && (
+              {(status === 'failed' || status === 'limited') && (
                 <p role="alert" className="flex items-start gap-2 rounded-md bg-red-50 px-3.5 py-2.5 text-sm text-red-700">
                   <FiAlertCircle aria-hidden className="mt-0.5 shrink-0" />
-                  We could not send your message. Please try again, or call the college office.
+                  {status === 'limited'
+                    ? 'You have sent several messages in a short time. Please try again later, or call the college office.'
+                    : 'We could not send your message. Please try again, or call the college office.'}
                 </p>
               )}
 
@@ -244,10 +293,12 @@ const boxClass = (error?: string) =>
 const labelClass =
   'pointer-events-none absolute left-4 top-2 text-[11px] font-medium text-body transition-all duration-200 peer-focus:top-2 peer-focus:text-[11px] peer-focus:text-primary'
 
-function Label({ htmlFor, text, className }: { htmlFor: string; text: string; className?: string }) {
+/** A field's label: with a red star, or with "(optional)" for a field that may be left empty. */
+function Label({ htmlFor, text, optional, className }: { htmlFor: string; text: string; optional?: boolean; className?: string }) {
   return (
     <label htmlFor={htmlFor} className={cn(labelClass, className)}>
-      {text} <span aria-hidden className="text-red-500">*</span>
+      {text}{' '}
+      {optional ? <span className="font-normal text-body/70">(optional)</span> : <span aria-hidden className="text-red-500">*</span>}
     </label>
   )
 }
@@ -280,9 +331,11 @@ interface TextFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'on
   value: string
   onValueChange: (value: string) => void
   error?: string
+  /** May be left empty: no star, "(optional)" after the label. */
+  optional?: boolean
 }
 
-function TextField({ id, label, value, onValueChange, error, type = 'text', ...rest }: TextFieldProps) {
+function TextField({ id, label, value, onValueChange, error, optional, type = 'text', ...rest }: TextFieldProps) {
   return (
     <div>
       <div className="relative">
@@ -292,12 +345,12 @@ function TextField({ id, label, value, onValueChange, error, type = 'text', ...r
           value={value}
           onChange={(event) => onValueChange(event.target.value)}
           placeholder=" "
-          required
+          required={!optional}
           {...describedBy(id, error)}
           {...rest}
           className={cn(boxClass(error), 'h-14 pt-5 pb-1.5')}
         />
-        <Label htmlFor={id} text={label} className="peer-placeholder-shown:top-[1.1rem] peer-placeholder-shown:text-sm" />
+        <Label htmlFor={id} text={label} optional={optional} className="peer-placeholder-shown:top-[1.1rem] peer-placeholder-shown:text-sm" />
       </div>
       <FieldError id={`${id}-error`} message={error} />
     </div>
@@ -416,7 +469,8 @@ function SentNote({ enquiry, onStartAgain }: { enquiry: Enquiry; onStartAgain: (
       </h3>
       <p className="mt-2 max-w-md text-sm">
         Thank you, {firstName}. We have received your message about <strong className="font-semibold text-heading">{enquiry.subject}</strong>{' '}
-        and will reply to <strong className="font-semibold text-heading">{enquiry.email}</strong>.
+        and will {enquiry.email ? 'reply to' : 'call you on'}{' '}
+        <strong className="font-semibold text-heading">{enquiry.email || enquiry.phone}</strong>.
       </p>
       <Button variant="outline" size="sm" onClick={onStartAgain} className="mt-7">
         Send another message

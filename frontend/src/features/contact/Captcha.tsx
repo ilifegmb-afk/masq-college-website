@@ -20,8 +20,9 @@ interface CaptchaProps {
  * The security check before the contact form's Send button: a code drawn as a slightly distorted picture, a button
  * for a new code (its arrow turns once per click), and a box to type it in. Each new picture fades into focus.
  *
- * It is checked in the browser only, which stops simple spam bots but not a determined one; pair it with a check on
- * the server (or a service such as reCAPTCHA or Turnstile) once the form is connected.
+ * It is checked in the browser only, which stops simple bots that fill in the page. Bots that post straight to the
+ * backend are caught there instead: the form's ticket and hidden trap box, a limit per address and a look at the
+ * message (see ContactForm and backend/src/controllers/enquiry.controller.ts).
  */
 export function Captcha({ id, name, code, onRefresh, value, onChange, error }: CaptchaProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)

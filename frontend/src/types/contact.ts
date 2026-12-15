@@ -52,6 +52,7 @@ export interface ContactContent {
 /** What a visitor sends with the contact form. */
 export interface Enquiry {
   name: string
+  /** Optional: '' when the visitor gave none (the office then replies by phone). */
   email: string
   phone: string
   subject: string
