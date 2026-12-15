@@ -15,8 +15,8 @@ export const leaders: Leader[] = [
     role: 'Principal',
     qualification: 'M.Sc., M.Phil., Ph.D.',
     featured: true,
-    // Same photo as the Principal's Desk card in the home page's campus highlights.
-    photoUrl: '/images/highlights/principals-desk.jpg',
+    // Head and shoulders cut from the Principal's Desk photo in the home page's campus highlights.
+    photoUrl: '/images/leaders/principal.webp',
     message: [
       'Welcome to MASQ College. For over four decades our college has helped young people from every background discover their abilities and build meaningful careers.',
       'We believe education is more than marks. Along with strong academics, we encourage our students to take part in sports, cultural activities, social service and research, so that they leave us as confident and responsible citizens.',

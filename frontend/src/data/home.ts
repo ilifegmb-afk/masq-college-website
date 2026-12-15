@@ -529,7 +529,7 @@ export const home: HomeContent = {
         label: "Principal's Desk",
         title: 'Education That Builds Confident, Responsible Citizens',
         description: 'For over four decades we have helped young people from every background discover their abilities. Read the message from our Principal, Dr. S. Mohamed Rafi.',
-        imageUrl: '/images/highlights/principals-desk.jpg',
+        imageUrl: '/images/highlights/principal.jpg',
         href: '/about/leadership',
         ctaLabel: 'Read the message',
       },
@@ -539,7 +539,7 @@ export const home: HomeContent = {
         title: 'Our College in the News',
         // Placeholder wording: replace it with the real reports once the college has them.
         description: 'Newspapers have reported on our Annual Cultural Fest, the Science Exhibition, university ranks won by our students and our community outreach in the district.',
-        imageUrl: '/images/highlights/media-coverage.jpg',
+        imageUrl: '/images/highlights/award.jpg',
         href: '/media-coverage',
         ctaLabel: 'View coverage',
       },
