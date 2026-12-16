@@ -43,9 +43,11 @@ const slideOut = { duration: 0.3, ease: [0.4, 0, 1, 1] as const }
  * visit, until something else goes live.
  *
  * On phones the card would cover too much of the page, so a small red pill docked at the screen's right edge stands
- * in for both the card and the tab: the moving bars and "Live now", linking straight to what is live. At first it
- * also shows the title; once the visitor starts scrolling down it shrinks to just the label. It fades away while the
- * visitor scrolls down and comes back when they scroll up.
+ * in for it: the moving bars and "Live now", linking straight to what is live. At first it also shows the title; once
+ * the visitor starts scrolling down it shrinks to just the label. Its own round × (on its top-left corner, as the right
+ * side sits against the screen's edge) closes it: it drops away and a small red tab with just the moving bars rises in
+ * its place, bringing the pill back when tapped. Both fade away while the visitor scrolls down and come back when they
+ * scroll up.
  *
  * Smoothness: it is on screen on every page, so only compositor-friendly properties move (transform and opacity).
  * With reduced motion the bars and rings stand still, and the card and tab fade instead of sliding.
@@ -62,6 +64,8 @@ export function LiveBadge({ content }: { content: LiveBadgeContent }) {
   const [touched, setTouched] = useState(false)
   const cardRef = useRef<HTMLDivElement>(null)
   const tabRef = useRef<HTMLButtonElement>(null)
+  const pillRef = useRef<HTMLDivElement>(null)
+  const phoneTabRef = useRef<HTMLButtonElement>(null)
 
   const toggle = (next: boolean) => {
     setClosed(next)
@@ -69,11 +73,17 @@ export function LiveBadge({ content }: { content: LiveBadgeContent }) {
     rememberClosed(content.title, next)
   }
 
-  // Keyboard users carry on from the tab after closing, and from the card after opening it again.
+  // Keyboard users carry on from the tab after closing, and from the card after opening it again. Only the desktop or
+  // the phone one of each is on screen, and focusing a hidden one does nothing, so both are tried.
   useEffect(() => {
     if (!touched) return
-    if (closed) tabRef.current?.focus()
-    else cardRef.current?.querySelector('a')?.focus()
+    if (closed) {
+      tabRef.current?.focus()
+      phoneTabRef.current?.focus()
+    } else {
+      cardRef.current?.querySelector('a')?.focus()
+      pillRef.current?.querySelector('a')?.focus()
+    }
   }, [closed, touched])
 
   const delay = touched ? 0.15 : 1.4
@@ -154,40 +164,80 @@ export function LiveBadge({ content }: { content: LiveBadgeContent }) {
         </motion.button>
       )}
 
-      {splashGone && (
+      {splashGone && !closed && (
         <motion.div
           key="live-pill"
+          ref={pillRef}
           // Phones only. It never moves past the screen's edge (it rises in, and drops away, a little): on iPhones a
           // fixed element out past the right edge lets the whole page scroll sideways.
           initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0, transition: { ...slideIn, delay: 1.4 } }}
+          animate={{ opacity: 1, y: 0, transition: { ...slideIn, delay } }}
           exit={{ opacity: 0, y: 16, transition: slideOut }}
           // Docked to the right edge just above the back-to-top button (bottom-6, 48px tall).
           className="fixed right-0 bottom-21 z-30 md:hidden"
         >
-          <AppLink
-            href={content.href}
-            aria-label={`${content.label}: ${content.title}${content.subtitle ? `, ${content.subtitle}` : ''}. ${content.cta}`}
-            // While the visitor scrolls down it fades and drops a little, out of the way (own classes: Motion sets
-            // the outer box's opacity). Invisible once faded, so it cannot be tapped or tabbed to.
+          {/* While the visitor scrolls down the pill and its × fade and drop a little, out of the way (own box: Motion
+              sets the outer box's opacity). Invisible once faded, so they cannot be tapped or tabbed to. */}
+          <div
             className={cn(
-              'flex items-center rounded-l-full bg-linear-to-br from-red-500 to-rose-600 py-2 pr-3 pl-3.5 text-white shadow-[0_12px_28px_-10px_rgb(220_38_38/0.6)] transition-[translate,opacity,visibility] duration-300 ease-smooth focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
+              'relative transition-[translate,opacity,visibility] duration-300 ease-smooth',
+              scrollingDown && 'invisible translate-y-3 opacity-0',
+            )}
+          >
+            <AppLink
+              href={content.href}
+              aria-label={`${content.label}: ${content.title}${content.subtitle ? `, ${content.subtitle}` : ''}. ${content.cta}`}
+              className="flex items-center rounded-l-full bg-linear-to-br from-red-500 to-rose-600 py-2 pr-3 pl-3.5 text-white shadow-[0_12px_28px_-10px_rgb(220_38_38/0.6)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            >
+              <SoundBars />
+              <span className="ml-2 text-[0.65rem] leading-none font-bold tracking-[0.16em] whitespace-nowrap uppercase">{content.label}</span>
+              <motion.span
+                initial={false}
+                animate={titleShown ? { width: 'auto', opacity: 1 } : { width: 0, opacity: 0 }}
+                transition={{ duration: 0.5, ease: easeSmooth }}
+                className="overflow-hidden"
+              >
+                <span className="block max-w-44 truncate border-l border-white/35 ml-2 pl-2 text-xs leading-none font-medium">
+                  {content.title}
+                </span>
+              </motion.span>
+            </AppLink>
+
+            {/* Outside the link (a button cannot sit inside one), on the pill's top-left corner: its right side sits
+                against the screen's edge. */}
+            <button
+              type="button"
+              onClick={() => toggle(true)}
+              aria-label={`Close ${content.label}`}
+              className="absolute -top-2.5 -left-2.5 flex size-6 cursor-pointer items-center justify-center rounded-full border border-line bg-white text-sm text-heading shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            >
+              <FiX aria-hidden />
+            </button>
+          </div>
+        </motion.div>
+      )}
+
+      {splashGone && closed && (
+        <motion.div
+          key="live-phone-tab"
+          // Phones only, in the pill's place; like the pill it rises in rather than sliding past the screen's edge.
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0, transition: { ...slideIn, delay: touched ? 0.2 : 1.4 } }}
+          exit={{ opacity: 0, y: 16, transition: slideOut }}
+          className="fixed right-0 bottom-21 z-30 md:hidden"
+        >
+          <button
+            ref={phoneTabRef}
+            type="button"
+            onClick={() => toggle(false)}
+            aria-label={`Show ${content.label}: ${content.title}`}
+            className={cn(
+              'flex cursor-pointer items-center rounded-l-full bg-linear-to-br from-red-500 to-rose-600 py-2 pr-3 pl-3.5 text-white shadow-[0_12px_28px_-10px_rgb(220_38_38/0.6)] transition-[translate,opacity,visibility] duration-300 ease-smooth focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
               scrollingDown && 'invisible translate-y-3 opacity-0',
             )}
           >
             <SoundBars />
-            <span className="ml-2 text-[0.65rem] leading-none font-bold tracking-[0.16em] whitespace-nowrap uppercase">{content.label}</span>
-            <motion.span
-              initial={false}
-              animate={titleShown ? { width: 'auto', opacity: 1 } : { width: 0, opacity: 0 }}
-              transition={{ duration: 0.5, ease: easeSmooth }}
-              className="overflow-hidden"
-            >
-              <span className="block max-w-44 truncate border-l border-white/35 ml-2 pl-2 text-xs leading-none font-medium">
-                {content.title}
-              </span>
-            </motion.span>
-          </AppLink>
+          </button>
         </motion.div>
       )}
     </AnimatePresence>

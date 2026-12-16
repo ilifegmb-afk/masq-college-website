@@ -40,4 +40,11 @@ export const api = {
     }
     return { data: (await response.json()) as T }
   },
+
+  /** Reads a file from the backend, e.g. `await api.file('/institute/logo')`. Fails on an error status. */
+  async file(path: string): Promise<Blob> {
+    const response = await fetch(baseURL + path)
+    if (!response.ok) throw new ApiError(`GET ${path} failed with status ${response.status}`, response.status)
+    return response.blob()
+  },
 }

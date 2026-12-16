@@ -38,6 +38,7 @@ export const academicCalendar: AcademicCalendar = {
       id: 'yoga-day',
       title: 'International Yoga Day',
       startDate: '2026-06-21',
+      special: true,
       description: 'Yoga session at 7:00 am on the main ground for NSS and NCC volunteers.',
     },
     { id: 'muharram', title: 'Muharram', startDate: '2026-06-26', holiday: true },
@@ -82,6 +83,7 @@ export const academicCalendar: AcademicCalendar = {
       id: 'independence-day',
       title: 'Independence Day',
       startDate: '2026-08-15',
+      special: true,
       holiday: true,
       description: 'Flag hoisting at 8:30 am on the main ground. All students and staff attend.',
     },
@@ -99,6 +101,7 @@ export const academicCalendar: AcademicCalendar = {
       id: 'teachers-day',
       title: "Teachers' Day",
       startDate: '2026-09-05',
+      special: true,
       description: "Celebrations at 11:00 am in the Main Auditorium, organised by the Students' Union.",
     },
     { id: 'vinayakar-chathurthi', title: 'Vinayakar Chathurthi', startDate: '2026-09-14', holiday: true },
@@ -123,6 +126,7 @@ export const academicCalendar: AcademicCalendar = {
       title: 'Annual Sports Meet',
       startDate: '2026-10-07',
       endDate: '2026-10-08',
+      special: true,
       description: 'From 8:30 am on the main ground.',
     },
     {
@@ -222,6 +226,7 @@ export const academicCalendar: AcademicCalendar = {
       id: 'republic-day',
       title: 'Republic Day',
       startDate: '2027-01-26',
+      special: true,
       holiday: true,
       description: 'Flag hoisting at 8:30 am on the main ground.',
     },
@@ -232,6 +237,7 @@ export const academicCalendar: AcademicCalendar = {
       title: 'Annual Cultural Fest',
       startDate: '2027-02-03',
       endDate: '2027-02-05',
+      special: true,
       description: 'Music, dance, drama and art competitions between the departments, in the Main Auditorium.',
     },
     {
@@ -253,6 +259,7 @@ export const academicCalendar: AcademicCalendar = {
       id: 'graduation-day',
       title: 'Graduation Day',
       startDate: '2027-03-06',
+      special: true,
       description: 'At 10:00 am in the Main Auditorium, for the graduates of 2026 and their families.',
     },
     {
@@ -263,7 +270,7 @@ export const academicCalendar: AcademicCalendar = {
       description: 'Continuous internal assessment, 10:00 to 11:30 am, for all UG and PG classes. No test on the Ramzan holiday.',
     },
     { id: 'ramzan', title: 'Ramzan (Eid-ul-Fitr)', startDate: '2027-03-10', holiday: true },
-    { id: 'college-day', title: 'College Day', startDate: '2027-03-19', description: 'Celebrations at 5:00 pm on the main ground.' },
+    { id: 'college-day', title: 'College Day', startDate: '2027-03-19', special: true, description: 'Celebrations at 5:00 pm on the main ground.' },
     { id: 'good-friday', title: 'Good Friday', startDate: '2027-03-26', holiday: true },
 
     // April 2027

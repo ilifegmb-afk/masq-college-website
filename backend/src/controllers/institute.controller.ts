@@ -62,4 +62,26 @@ const getInstitute = async (_req: Request, res: Response) => {
   });
 };
 
-export default { getInstitute };
+// GET /api/institute/logo: the logo file itself, for pages that draw it into a file (the academic calendar's PDF
+// download). The admin server holds the file but lets only its own sites read it from a script (CORS), so this
+// backend, which every visitor's browser may read, passes it on.
+const getLogo = async (_req: Request, res: Response) => {
+  const institute = await Institute.findOne({ configKey: "main", isActive: true }).select("logo");
+
+  if (!institute?.logo) {
+    res.status(404).json({ message: "No logo saved in the admin." });
+    return;
+  }
+
+  const file = await fetch(process.env.ADMIN_URL + institute.logo);
+  if (!file.ok) {
+    res.status(502).json({ message: "The admin server did not send the logo." });
+    return;
+  }
+
+  res.type(file.headers.get("content-type") ?? "application/octet-stream");
+  res.set("Cache-Control", "public, max-age=3600");
+  res.send(Buffer.from(await file.arrayBuffer()));
+};
+
+export default { getInstitute, getLogo };

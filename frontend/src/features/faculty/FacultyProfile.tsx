@@ -52,12 +52,17 @@ export function FacultyProfile({ member }: { member: StaffProfile }) {
         <BlurFade>
           <div className="group relative isolate p-4">
             <CardFrame />
-            <div className="aspect-4/5 overflow-hidden rounded-xl bg-surface">
-              <Portrait
-                name={member.name}
-                photoUrl={member.photoUrl}
-                className="transition-transform duration-700 ease-smooth motion-safe:group-hover:scale-105"
-              />
+            {/* The photo keeps a passport photo's own size and shape (35 x 45 mm), centred on a soft panel, instead of
+                being stretched to the column's width: the staff photos are passport photos, a few hundred pixels
+                wide, and drawn larger than that they look blurred (on tablets the column is the full page width). */}
+            <div className="grid place-items-center rounded-xl bg-surface py-6">
+              <div className="aspect-7/9 w-44 overflow-hidden rounded-lg bg-white shadow-md ring-4 ring-white">
+                <Portrait
+                  name={member.name}
+                  photoUrl={member.photoUrl}
+                  className="transition-transform duration-700 ease-smooth motion-safe:group-hover:scale-105"
+                />
+              </div>
             </div>
 
             <div className="px-1 pt-4">

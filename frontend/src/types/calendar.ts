@@ -9,8 +9,11 @@ export interface CalendarEntry {
   endDate?: string
   /** What happens that day, shown in the day description. */
   description?: string
-  /** The college is closed: the day is shown in rose, with "Holiday". */
+  /** The college is closed: the day is tinted light green, and the popup says "Holiday". */
   holiday?: boolean
+  /** A special day for the college, e.g. College Day, Graduation Day or Independence Day: shown in soft gold with a
+   * star. It can also be a holiday (Independence Day): the day is then tinted green and the entry is still gold. */
+  special?: boolean
 }
 
 /** The calendar of one academic year (June to May). Every Sunday is a holiday; other holidays are entries. */

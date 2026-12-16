@@ -171,13 +171,14 @@ export function HeroSlider({ content }: { content: HeroContent }) {
               className="absolute inset-0 h-full w-full object-cover object-top"
             />
 
-            {/* Optional text: on a small, lightly tinted panel in the bottom-left corner (lined up with the page content,
-                above the dots), only as wide as its text, so most of the photo stays clear. Phones show the title and
-                one line of the text, larger screens up to two. It rises in as its slide finishes wiping in, and stays
-                put while the slide is being covered. */}
+            {/* Optional text: on a small, lightly tinted panel in the bottom-left corner (above the dots), only as wide
+                as its text, so most of the photo stays clear. On phones and tablets it lines up with the page content;
+                on laptops and desktops with the header's wider bars, a little further left. The whole text always
+                shows (smaller from tablets up). It rises in as its slide finishes wiping in, and stays put while the
+                slide is being covered. */}
             {(slide.title || slide.text) && (
               <div className="pointer-events-none absolute inset-x-0 bottom-10 sm:bottom-12 lg:bottom-14">
-                <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:max-w-360 lg:px-8">
                   <motion.div
                     initial={false}
                     animate={
@@ -190,15 +191,15 @@ export function HeroSlider({ content }: { content: HeroContent }) {
                         ? { duration: 0.6, delay: WIPE_S * 0.6, ease: easeSmooth }
                         : { duration: 0 }
                     }
-                    className="w-fit max-w-[80%] rounded-lg bg-heading/40 px-3 py-2 text-white sm:max-w-sm sm:px-4 sm:py-3 lg:max-w-md"
+                    className="w-fit max-w-[80%] rounded-lg bg-heading/40 px-3 py-2 text-white sm:max-w-xs lg:max-w-sm"
                   >
                     {slide.title && (
-                      <p className="line-clamp-2 text-sm leading-snug font-semibold sm:text-base lg:text-xl">{slide.title}</p>
+                      <p className="line-clamp-2 text-sm leading-snug font-semibold sm:text-[0.8125rem] lg:text-sm">{slide.title}</p>
                     )}
                     {slide.text && (
                       <p
                         className={cn(
-                          'line-clamp-1 text-xs leading-relaxed text-white/85 sm:line-clamp-2 sm:text-sm',
+                          'text-xs leading-relaxed text-white/85 sm:text-[0.6875rem]',
                           slide.title && 'mt-0.5 sm:mt-1',
                         )}
                       >

@@ -17,7 +17,7 @@ interface NoticesSectionProps {
 }
 
 /**
- * Vision & mission beside the noticeboard (the Noticeboard and the Announcements, one half of its header each). As
+ * Vision & mission beside the noticeboard (the Announcements and the Noticeboard, one half of its header each). As
  * wide as the header, so the Vision & Mission panel lines up with the college logo above.
  */
 export function NoticesSection({ content, vision }: NoticesSectionProps) {
@@ -40,10 +40,10 @@ export function NoticesSection({ content, vision }: NoticesSectionProps) {
 type Half = 'noticeboard' | 'announcements'
 
 /**
- * A card whose coloured header is split in two: the Noticeboard (one button per group under its title: Student, Staff
- * and Downloads) and the Announcements (every announcement, newest first, with a search box under its title). The
- * list below shows the open half's notices and scrolls by itself; the footer has today's date and schedule and the
- * open half's "View All" link, to its tab of the Announcements page.
+ * A card whose coloured header is split in two: the Announcements first, open at the start (every announcement, newest
+ * first, with a search box under its title), then the Noticeboard (one button per group under its title: Student,
+ * Staff and Downloads). The list below shows the open half's notices and scrolls by itself; the footer has today's
+ * date and schedule and the open half's "View All" link, to its tab of the Announcements page.
  *
  * The open half is a white sheet rising out of the coloured header into the white list, like the tab of a file
  * folder: its bottom corners curve outwards into the list and a short brand-coloured bar marks its top. A click or
@@ -61,7 +61,7 @@ function Noticeboard({ content }: { content: NoticesContent }) {
     content
   const baseId = useId()
   const panelId = `${baseId}-panel`
-  const [open, setOpen] = useState<Half>('noticeboard')
+  const [open, setOpen] = useState<Half>('announcements')
   const onBoard = open === 'noticeboard'
   const narrow = !useMediaQuery('(min-width: 640px)')
   const touch = useMediaQuery('(pointer: coarse)')
@@ -118,18 +118,6 @@ function Noticeboard({ content }: { content: NoticesContent }) {
           contents (layer 2) stack only within the header, so the sliding sheet passes under the other half's text. */}
       <div className="isolate grid grid-cols-2 gap-2 bg-linear-to-r from-primary to-secondary px-3 pt-3 @md:gap-3">
         <HeaderHalf
-          open={onBoard}
-          onOpen={() => setOpen('noticeboard')}
-          icon={<FiClipboard />}
-          title={noticeboard.title}
-          count={noticeboard.items.length}
-          panelId={panelId}
-          sheetId={`${baseId}-sheet`}
-        >
-          {groupButtons('half')}
-        </HeaderHalf>
-
-        <HeaderHalf
           open={!onBoard}
           onOpen={() => setOpen('announcements')}
           icon={<FiBell />}
@@ -139,6 +127,18 @@ function Noticeboard({ content }: { content: NoticesContent }) {
           sheetId={`${baseId}-sheet`}
         >
           {searchBox('half')}
+        </HeaderHalf>
+
+        <HeaderHalf
+          open={onBoard}
+          onOpen={() => setOpen('noticeboard')}
+          icon={<FiClipboard />}
+          title={noticeboard.title}
+          count={noticeboard.items.length}
+          panelId={panelId}
+          sheetId={`${baseId}-sheet`}
+        >
+          {groupButtons('half')}
         </HeaderHalf>
       </div>
 
@@ -158,7 +158,7 @@ function Noticeboard({ content }: { content: NoticesContent }) {
             group changes (not while typing a search). The transform is dropped once it is in place. */}
         <motion.div
           key={onBoard ? `noticeboard-${group?.id}` : 'announcements'}
-          initial={{ opacity: 0, transform: `translateX(${onBoard ? -24 : 24}px)` }}
+          initial={{ opacity: 0, transform: `translateX(${onBoard ? 24 : -24}px)` }}
           animate={{ opacity: 1, transform: 'translateX(0px)', transitionEnd: { transform: 'none' } }}
           transition={{ duration: 0.35, ease: easeSmooth }}
         >

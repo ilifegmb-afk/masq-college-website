@@ -11,7 +11,7 @@ const SHOW_MS = 2000
 /**
  * Accreditation and ranking logos in the header, right after the college name, shown one at a time in the same spot (NIRF, then NAAC,
  * and round again), each linking to its page. It waits while the mouse or keyboard is on it. Visitors who prefer
- * less motion see them all side by side. Large screens only.
+ * less motion see them all side by side. On phones (smaller) and large screens.
  */
 export function HeaderLogos({ logos }: { logos: HeaderLogo[] }) {
   const reducedMotion = usePrefersReducedMotion()
@@ -24,7 +24,8 @@ export function HeaderLogos({ logos }: { logos: HeaderLogo[] }) {
   if (!current) return null
 
   return (
-    <div className="hidden shrink-0 items-center gap-3 lg:flex">
+    // On phones (small) and large screens; tablets leave the room to the name.
+    <div className="hidden shrink-0 items-center gap-3 max-sm:flex lg:flex">
       {reducedMotion ? (
         logos.map((logo) => <LogoLink key={logo.href} logo={logo} />)
       ) : (
@@ -59,7 +60,7 @@ function LogoLink({ logo }: { logo: HeaderLogo }) {
     <AppLink
       href={logo.href}
       aria-label={logo.label}
-      className="flex h-18 w-18 items-center justify-center transition-transform hover:scale-105"
+      className="flex h-18 w-18 items-center justify-center transition-transform hover:scale-105 max-sm:h-9 max-sm:w-9"
     >
       {logo.imageUrl ? (
         <img src={logo.imageUrl} alt="" className="max-h-full max-w-full object-contain" />

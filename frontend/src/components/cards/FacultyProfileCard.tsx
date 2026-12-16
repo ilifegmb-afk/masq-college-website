@@ -32,7 +32,7 @@ export function FacultyProfileCard({ member, department, detailsHref }: FacultyP
         {department && (
           <AppLink
             href={department.href}
-            className="block text-[0.65rem] leading-snug font-semibold tracking-[0.15em] text-secondary uppercase transition-colors hover:text-primary"
+            className="block text-[0.65rem] leading-snug font-semibold tracking-[0.15em] text-[#8171e6] uppercase transition-colors hover:text-primary"
           >
             {department.name}
           </AppLink>

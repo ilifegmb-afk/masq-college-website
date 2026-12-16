@@ -73,7 +73,7 @@ export function QuickLinks({ menu, login }: QuickLinksProps) {
         aria-controls={panelId}
         aria-label={menu.label}
         onClick={() => setOpen((value) => !value)}
-        className="whitespace-nowrap bg-white"
+        className="whitespace-nowrap bg-white max-sm:px-2.5"
       >
         <FiGrid aria-hidden className="text-base" />
         {/* Phones show just the icon, leaving room for the college name. */}

@@ -12,6 +12,10 @@ import { LogoShine } from './LogoShine'
 import { MobileNav } from './MobileNav'
 import { QuickLinks } from './QuickLinks'
 
+/** Limits of the college name's type size on phones, where it is sized to fit one line (see Header). */
+const PHONE_NAME_MIN = 6
+const PHONE_NAME_MAX = 15
+
 /**
  * Two rows: the college logo and name block, then the shortcut links (IQAC, NIRF, ...), Quick Links and Admission
  * buttons on the right (scrolls away with the page); then the menu bar with the Login button, which stays at the top
@@ -55,6 +59,33 @@ export function Header({ layout }: { layout: HeaderLayout }) {
     return () => observer.disconnect()
   }, [])
 
+  // On phones the name stays on one line: its type is as large as the room beside the logos allows (within limits). It
+  // is measured again whenever that room or the name's width changes (a turned phone, the font arriving).
+  const nameTextRef = useRef<HTMLSpanElement>(null)
+  useLayoutEffect(() => {
+    const box = nameRef.current
+    const text = nameTextRef.current
+    if (!box || !text) return
+    const phone = window.matchMedia('(width < 40rem)')
+    const fit = () => {
+      const width = text.getBoundingClientRect().width
+      if (!phone.matches || !width) return
+      // The name's width grows in step with its type size, so one measurement gives the size that fills the room; 2%
+      // is left over for rounding.
+      const size = (parseFloat(getComputedStyle(text).fontSize) * box.clientWidth * 0.98) / width
+      box.style.setProperty('--name-size', `${Math.min(PHONE_NAME_MAX, Math.max(PHONE_NAME_MIN, size)).toFixed(2)}px`)
+    }
+    fit()
+    const observer = new ResizeObserver(fit)
+    observer.observe(box)
+    observer.observe(text)
+    document.fonts.addEventListener('loadingdone', fit)
+    return () => {
+      observer.disconnect()
+      document.fonts.removeEventListener('loadingdone', fit)
+    }
+  }, [institute.name])
+
   // The highlighted header button; the admin may leave it out.
   const action = navigation.headerAction
 
@@ -77,12 +108,12 @@ export function Header({ layout }: { layout: HeaderLayout }) {
             screens) | buttons. */}
         <div
           className={cn(
-            'mx-auto grid w-full max-w-360 grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-2 sm:gap-6 sm:px-6 sm:py-1 lg:px-8',
+            'mx-auto grid w-full max-w-360 grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-3 py-2 sm:gap-6 sm:px-6 sm:py-1 lg:px-8',
             shortcuts.length > 0 && 'xl:grid-cols-[minmax(0,1fr)_auto_auto]',
           )}
         >
           {/* The college logo, the name and the accreditation logos (NIRF, NAAC), with the same space between each. */}
-          <div ref={brandRef} className="flex min-w-0 items-center gap-4 sm:gap-8 lg:gap-14">
+          <div ref={brandRef} className="flex min-w-0 items-center gap-2 sm:gap-8 lg:gap-14">
             <AppLink
               href="/"
               aria-label={`${institute.name} home page`}
@@ -100,18 +131,22 @@ export function Header({ layout }: { layout: HeaderLayout }) {
 
             {/* e.g. MASQ COLLEGE / (Sponsored by ...) / Accredited with ... | Affiliated to ... / (Autonomous) City, State - PIN.
                 The accreditation comes from the admin and may hold several lines; each is shown on its own line.
-                On phones it is in slightly smaller type, so the name fits on two lines and the address on one. */}
-            <div ref={nameRef} className={cn('min-w-0', alignLeft ? 'text-left' : 'text-center')}>
+                On phones the name is on one line (sized to fit, see above) and the address in the same size (at most
+                11px). */}
+            <div ref={nameRef} className={cn('min-w-0 max-sm:flex-1', alignLeft ? 'text-left' : 'text-center')}>
               <p
                 style={nameStyle}
                 className={cn(
-                  'text-balance text-[13px] leading-tight font-extrabold uppercase tracking-wide text-primary sm:text-xl sm:tracking-wider',
+                  'text-balance text-[13px] leading-tight font-extrabold uppercase tracking-wide text-primary max-sm:text-(length:--name-size,13px) max-sm:tracking-normal max-sm:whitespace-nowrap sm:text-xl sm:tracking-wider',
                   // A size larger only when the shortcut links are not there: the header's width is fixed, so with
                   // them it never has room for the larger name.
                   shortcuts.length === 0 && 'lg:text-2xl',
                 )}
               >
-                {institute.name}
+                {/* Measured on phones (an inline-block, so its width can be watched). */}
+                <span ref={nameTextRef} className="max-sm:inline-block">
+                  {institute.name}
+                </span>
               </p>
               {accreditationLines.length > 0 && (
                 <div style={detailStyle} className="mt-0.5 hidden text-xs font-bold text-secondary sm:block">
@@ -125,7 +160,10 @@ export function Header({ layout }: { layout: HeaderLayout }) {
                 </div>
               )}
               {/* On phones it may wrap after the status or the city, but never inside "State - PIN". */}
-              <p style={detailStyle} className="mt-0.5 text-[11px] font-bold text-secondary sm:text-xs">
+              <p
+                style={detailStyle}
+                className="mt-0.5 text-[11px] font-bold text-secondary max-sm:text-[min(11px,var(--name-size,11px))] sm:text-xs"
+              >
                 {institute.status && `(${institute.status}) `}
                 {institute.address.city}
                 {institute.address.state && ', '}

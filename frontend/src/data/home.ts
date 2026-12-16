@@ -549,7 +549,7 @@ export const home: HomeContent = {
         title: 'Awards, University Ranks and Placements',
         // Placeholder wording: confirm the award and its year with the college before the site goes live.
         description: 'The District Collector presented our college an award for its work under the Swachh Bharat (Clean India) Mission, along with university rank holders, sports and cultural prizes, and students placed with leading companies.',
-        imageUrl: '/images/highlights/achievements.jpg',
+        imageUrl: '/images/highlights/achievements-award.jpg',
         href: '/achievements',
         ctaLabel: 'See achievements',
       },
