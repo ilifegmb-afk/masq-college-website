@@ -40,10 +40,12 @@ export function FacultyProfileCard({ member, department, detailsHref }: FacultyP
         <h3 className="text-base leading-snug">{member.name}</h3>
         <p className="text-sm font-medium text-[#3e4663]">{member.designation}</p>
         <p className="mt-0.5 text-xs">{member.qualification}</p>
-        <p className="mt-0.5 flex items-start gap-1.5 text-xs">
-          <FiAward aria-hidden className="mt-0.5 shrink-0 text-secondary" />
-          {member.specialization}
-        </p>
+        {member.specialization && (
+          <p className="mt-0.5 flex items-start gap-1.5 text-xs">
+            <FiAward aria-hidden className="mt-0.5 shrink-0 text-secondary" />
+            {member.specialization}
+          </p>
+        )}
         {detailsHref && <ViewDetailsButton href={detailsHref} name={member.name} className="mt-2.5 max-sm:hidden" />}
       </div>
 

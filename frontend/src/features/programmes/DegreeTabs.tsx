@@ -1,6 +1,9 @@
+import { useRef } from 'react'
 import { Link } from 'react-router'
 import { motion } from 'motion/react'
 import type { ScrollState } from '@/components/layout'
+import { ScrollHint } from '@/components/ui'
+import { useScrollHint } from '@/hooks'
 import { cn, pillSpring } from '@/lib'
 import type { Degree } from '@/types/academics'
 
@@ -22,9 +25,13 @@ const keepScroll: ScrollState = { keepScroll: true }
  * slides under the chosen one. Switching keeps the scroll position.
  */
 export function DegreeTabs({ degrees, activeId, hrefOf, onSelect, compact = false }: DegreeTabsProps) {
+  // When the tabs do not fit (phones) they scroll sideways: fade the edges with tabs past them and hint at the swipe.
+  const rowRef = useRef<HTMLUListElement>(null)
+  const { more, fade } = useScrollHint(rowRef)
+
   return (
-    <nav aria-label="Level of study" className="border-b border-line">
-      <ul className="-mb-px flex gap-2 overflow-x-auto scrollbar-none sm:gap-8">
+    <nav aria-label="Level of study" className="relative border-b border-line">
+      <ul ref={rowRef} style={fade} className="-mb-px flex gap-2 overflow-x-auto scrollbar-none sm:gap-8">
         {degrees.map((degree) => {
           const active = degree.id === activeId
           return (
@@ -92,6 +99,7 @@ export function DegreeTabs({ degrees, activeId, hrefOf, onSelect, compact = fals
           )
         })}
       </ul>
+      <ScrollHint show={more} />
     </nav>
   )
 }

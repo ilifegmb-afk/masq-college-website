@@ -1,6 +1,6 @@
 import { Link } from 'react-router'
 import { FiArrowDown, FiArrowUpRight, FiClock, FiUsers } from 'react-icons/fi'
-import { formatYears, initialsOf } from '@/lib'
+import { cn, formatYears, initialsOf } from '@/lib'
 import type { Department, DepartmentWithCourses } from '@/types/academics'
 
 /** The id each department's block is reached by from the index (`#programmes-commerce`). */
@@ -33,11 +33,19 @@ interface DepartmentProgrammesProps extends DepartmentWithCourses {
 
 /**
  * One department on the Programmes page as a compact table: a tinted header band with the department's mark, name
- * and a link to it, then one line per course (code, name and programme, duration, seats). Each line is a link.
+ * and a link to it, then one line per course (code, name and programme, duration, seats). Each line is a link. Seats
+ * are optional in the admin: their column shows only when one of the department's courses has them.
  */
 export function DepartmentProgrammes({ department, courses, categoryName }: DepartmentProgrammesProps) {
   const headingId = `${departmentAnchor(department)}-title`
   const href = `/academics/departments/${department.slug}/programmes`
+  const hasSeats = courses.some((course) => course.intake)
+  const columns = hasSeats
+    ? 'grid-cols-[4.5rem_minmax(0,1fr)_6rem_6rem_1.5rem]'
+    : 'grid-cols-[4.5rem_minmax(0,1fr)_6rem_1.5rem]'
+  const rowColumns = hasSeats
+    ? 'md:grid-cols-[4.5rem_minmax(0,1fr)_6rem_6rem_1.5rem]'
+    : 'md:grid-cols-[4.5rem_minmax(0,1fr)_6rem_1.5rem]'
 
   return (
     <section
@@ -73,12 +81,15 @@ export function DepartmentProgrammes({ department, courses, categoryName }: Depa
       {/* Column titles, on larger screens only. */}
       <div
         aria-hidden
-        className="hidden grid-cols-[4.5rem_minmax(0,1fr)_6rem_6rem_1.5rem] gap-4 border-b border-line px-5 py-2 text-[0.7rem] font-semibold tracking-wider text-body/70 uppercase md:grid"
+        className={cn(
+          'hidden gap-4 border-b border-line px-5 py-2 text-[0.7rem] font-semibold tracking-wider text-body/70 uppercase md:grid',
+          columns,
+        )}
       >
         <span>Code</span>
         <span>Course</span>
         <span>Duration</span>
-        <span>Seats</span>
+        {hasSeats && <span>Seats</span>}
         <span />
       </div>
 
@@ -87,7 +98,10 @@ export function DepartmentProgrammes({ department, courses, categoryName }: Depa
           <li key={course.id}>
             <Link
               to={href}
-              className="group grid items-center gap-x-4 gap-y-1 px-4 py-3 text-sm transition-colors duration-200 hover:bg-surface focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary sm:px-5 md:grid-cols-[4.5rem_minmax(0,1fr)_6rem_6rem_1.5rem]"
+              className={cn(
+                'group grid items-center gap-x-4 gap-y-1 px-4 py-3 text-sm transition-colors duration-200 hover:bg-surface focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary sm:px-5',
+                rowColumns,
+              )}
             >
               <span className="w-fit rounded bg-primary/10 px-1.5 py-0.5 text-xs font-semibold text-primary">
                 {course.programme.code}
@@ -96,16 +110,24 @@ export function DepartmentProgrammes({ department, courses, categoryName }: Depa
                 <span className="block font-medium text-heading transition-colors group-hover:text-primary">
                   {course.name}
                 </span>
-                <span className="block text-xs text-heading/60">{course.programme.name}</span>
+                {course.programme.name !== course.name && (
+                  <span className="block text-xs text-heading/60">{course.programme.name}</span>
+                )}
               </span>
               <span className="flex items-center gap-1.5 text-heading/80">
                 <FiClock aria-hidden className="text-primary" />
                 {formatYears(course.durationYears)}
               </span>
-              <span className="flex items-center gap-1.5 text-heading/80">
-                <FiUsers aria-hidden className="text-primary" />
-                {course.intake} seats
-              </span>
+              {hasSeats && (
+                <span className="flex items-center gap-1.5 text-heading/80">
+                  {course.intake ? (
+                    <>
+                      <FiUsers aria-hidden className="text-primary" />
+                      {course.intake} seats
+                    </>
+                  ) : null}
+                </span>
+              )}
               <FiArrowUpRight
                 aria-hidden
                 className="hidden text-body/40 transition-colors group-hover:text-primary md:block"

@@ -29,6 +29,11 @@ export interface Attachment {
   id: string
   name: string
   url: string
+  /**
+   * The same file sent as a download, saved under its own name, e.g. a notice's document from the backend. When given,
+   * the link downloads it rather than opening `url` in a new tab.
+   */
+  downloadUrl?: string
   type: AttachmentType
   /** File size in bytes, shown beside the name when provided. */
   sizeBytes?: number

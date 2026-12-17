@@ -2,10 +2,11 @@ import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import type { Variants } from 'motion/react'
 import { FiMail, FiPhone, FiPhoneCall } from 'react-icons/fi'
-import { AppLink, ButtonLink } from '@/components/ui'
+import { AppLink, ButtonLink, ScrollHint } from '@/components/ui'
 import { useSite } from '@/context/site-context'
-import { usePrefersReducedMotion } from '@/hooks'
+import { usePrefersReducedMotion, useScrollHint } from '@/hooks'
 import { cn, easeSmooth, toTelHref } from '@/lib'
+import type { LinkItem } from '@/types/common'
 
 /**
  * Slim strip above the header on the brand gradient (blue to violet to blue, like the thin strip the other designs
@@ -13,7 +14,7 @@ import { cn, easeSmooth, toTelHref } from '@/lib'
  * NIRF, Alumni, ...) on the right.
  * Below tablet width the email and phone are icons only; the phone icon opens a small popup with the number and a
  * Call button, so a stray tap does not start a call. The links never wrap: when there are more than fit, they scroll
- * sideways, fading at the edges.
+ * sideways, fading at the edges, with a small swipe hint at the right end.
  * It scrolls away with the page.
  * Shown only with the "topbar" header design.
  */
@@ -46,28 +47,43 @@ export function TopBar() {
           <PhonePopup phone={phone} />
         </div>
 
-        {navigation.topBarLinks.length > 0 && (
-          // Bleeds to the screen edge so links that do not fit run off it. The fades are as wide as the padding at
-          // each end, so they only touch text while the row is scrolled part way.
-          <nav
-            aria-label="Shortcuts"
-            className="-mr-4 min-w-0 overflow-x-auto [mask-image:linear-gradient(to_right,transparent,black_0.625rem,black_calc(100%-1rem),transparent)] [scrollbar-width:none] sm:-mr-6 lg:-mr-8 [&::-webkit-scrollbar]:hidden"
-          >
-            <ul className="flex w-max items-center divide-x divide-white/35">
-              {navigation.topBarLinks.map((link) => (
-                <li
-                  key={`${link.label}-${link.href}`}
-                  className="px-2.5 whitespace-nowrap last:pr-4 sm:px-3 sm:last:pr-6 lg:last:pr-8"
-                >
-                  <AppLink href={link.href} newTab={link.newTab} className="font-medium transition-colors hover:text-white/75">
-                    {link.label}
-                  </AppLink>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        )}
+        {navigation.topBarLinks.length > 0 && <ShortcutLinks links={navigation.topBarLinks} />}
       </div>
+    </div>
+  )
+}
+
+/**
+ * The admin's shortcut links. The row bleeds to the screen edge so links that do not fit run off it and scroll
+ * sideways; then an edge with links hidden past it fades out, and a small swipe hint shows at the right end
+ * (ScrollHint).
+ */
+function ShortcutLinks({ links }: { links: LinkItem[] }) {
+  const rowRef = useRef<HTMLElement>(null)
+  const { more, fade } = useScrollHint(rowRef)
+
+  return (
+    <div className="relative -mr-4 min-w-0 sm:-mr-6 lg:-mr-8">
+      <nav
+        ref={rowRef}
+        aria-label="Shortcuts"
+        style={fade}
+        className="overflow-x-auto scrollbar-none [&::-webkit-scrollbar]:hidden"
+      >
+        <ul className="flex w-max items-center divide-x divide-white/35">
+          {links.map((link) => (
+            <li
+              key={`${link.label}-${link.href}`}
+              className="px-2.5 whitespace-nowrap last:pr-4 sm:px-3 sm:last:pr-6 lg:last:pr-8"
+            >
+              <AppLink href={link.href} newTab={link.newTab} className="font-medium transition-colors hover:text-white/75">
+                {link.label}
+              </AppLink>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <ScrollHint show={more} onDark />
     </div>
   )
 }

@@ -1,7 +1,8 @@
-import { departments, faculty } from '@/data/academics'
 import { libraryStaff } from '@/data/library'
 import { placementTeam } from '@/data/placement'
+import type { FacultyWithDepartment } from '@/types/about'
 import type { StaffProfile, StaffUnit } from '@/types/academics'
+import { ApiError, api } from './api'
 
 const libraryUnit: StaffUnit = {
   name: 'Library',
@@ -26,13 +27,18 @@ const placementUnit: StaffUnit = {
 }
 
 // One member of staff (a teacher, library staff or the placement team) with where they work, for their profile page,
-// or null when the id is unknown.
-// Backend later: GET /api/staff/:id
+// or null when the id is unknown. Library and placement staff are still sample data; teachers come from
+// GET /api/faculty/:id.
 export async function getStaffProfile(id: string): Promise<StaffProfile | null> {
-  const teacher = faculty.find((item) => item.id === id)
-  if (teacher) {
-    const department = departments.find((item) => item.id === teacher.departmentId)
-    if (!department) return null
+  const librarian = libraryStaff.find((item) => item.id === id)
+  if (librarian) return { ...librarian, unit: libraryUnit }
+
+  const placementMember = placementTeam.find((item) => item.id === id)
+  if (placementMember) return { ...placementMember, unit: placementUnit }
+
+  try {
+    const { data } = await api.get<FacultyWithDepartment>(`/faculty/${encodeURIComponent(id)}`)
+    const { department, ...teacher } = data
     const departmentHref = `/academics/departments/${department.slug}`
     return {
       ...teacher,
@@ -47,13 +53,8 @@ export async function getStaffProfile(id: string): Promise<StaffProfile | null> 
         imageUrl: department.imageUrl,
       },
     }
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 404) return null
+    throw error
   }
-
-  const librarian = libraryStaff.find((item) => item.id === id)
-  if (librarian) return { ...librarian, unit: libraryUnit }
-
-  const placementMember = placementTeam.find((item) => item.id === id)
-  if (placementMember) return { ...placementMember, unit: placementUnit }
-
-  return null
 }

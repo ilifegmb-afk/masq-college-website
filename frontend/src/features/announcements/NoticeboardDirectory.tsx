@@ -1,13 +1,14 @@
 import { useId, useRef, useState } from 'react'
 import { motion } from 'motion/react'
 import { FiChevronDown, FiSearch, FiX } from 'react-icons/fi'
-import { NoticeItem, Pagination } from '@/components/ui'
-import { usePrefersReducedMotion } from '@/hooks'
+import { NoticeItem, Pagination, ScrollHint } from '@/components/ui'
+import { usePrefersReducedMotion, useScrollHint } from '@/hooks'
 import { cn, easeSmooth, inNoticeGroup, noticeMatches, pillSpring } from '@/lib'
 import type { Notice } from '@/types/common'
 import type { NoticeGroup } from '@/types/home'
 import { announcementSortOrders, sortNotices } from './announcementFilters'
 import type { AnnouncementSortOrder } from './announcementFilters'
+import { AnnouncementModal } from './AnnouncementModal'
 
 interface NoticeboardDirectoryProps {
   notices: Notice[]
@@ -26,7 +27,7 @@ const ALL = ''
  * The Noticeboard tab of the Announcements page: every notice, newest first, under a bar with a search box and the
  * group buttons (All, Student, Staff, Downloads), the same groups as the home page's noticeboard. Under the bar: the
  * number shown and the sort order. The notices are rows in one panel, two to a row on wide screens, twelve to a page;
- * a row opens the notice's document in a new tab.
+ * a row opens the notice in a popup with all its details (AnnouncementModal), where its document downloads.
  */
 export function NoticeboardDirectory({ notices, groups, newLabel }: NoticeboardDirectoryProps) {
   const still = usePrefersReducedMotion()
@@ -46,6 +47,8 @@ export function NoticeboardDirectory({ notices, groups, newLabel }: NoticeboardD
   const listKey = JSON.stringify([term, groupId, order])
   const [paging, setPaging] = useState({ key: '', page: 1 })
   const listTop = useRef<HTMLDivElement>(null)
+  const groupRow = useRef<HTMLDivElement>(null)
+  const groupHint = useScrollHint(groupRow)
   const pageCount = Math.max(1, Math.ceil(shown.length / PAGE_SIZE))
   const page = Math.min(paging.key === listKey ? paging.page : 1, pageCount)
   const onPage = shown.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
@@ -53,6 +56,9 @@ export function NoticeboardDirectory({ notices, groups, newLabel }: NoticeboardD
     setPaging({ key: listKey, page: next })
     listTop.current?.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' })
   }
+
+  // The notice open in the popup. It stays here while the popup closes, so the closing animation has content.
+  const [popup, setPopup] = useState<{ notice: Notice; open: boolean }>()
 
   const filtered = Boolean(term) || Boolean(group)
   const clearAll = () => {
@@ -96,37 +102,43 @@ export function NoticeboardDirectory({ notices, groups, newLabel }: NoticeboardD
             />
           </div>
 
-          {/* One row; on a narrow phone it swipes sideways rather than wrapping. */}
-          <div
-            role="group"
-            aria-label="Notices for"
-            className="isolate -mx-4 flex gap-1.5 overflow-x-auto px-4 [scrollbar-width:none] md:mx-0 md:px-0 [&::-webkit-scrollbar]:hidden"
-          >
-            {buttons.map((item) => {
-              const chosen = item.id === groupId
-              return (
-                <button
-                  key={item.id || 'all'}
-                  type="button"
-                  aria-pressed={chosen}
-                  onClick={() => setGroupId(item.id)}
-                  className={cn(
-                    'relative flex h-10 shrink-0 grow cursor-pointer items-center justify-center rounded-full px-4 text-sm font-medium transition-colors duration-300 md:grow-0',
-                    chosen ? 'text-white' : 'bg-primary/8 text-primary hover:bg-primary/15',
-                  )}
-                >
-                  {chosen && (
-                    <motion.span
-                      layoutId={pillId}
-                      transition={pillSpring}
-                      aria-hidden
-                      className="absolute inset-0 -z-10 rounded-full bg-linear-to-r from-primary to-secondary shadow-md shadow-primary/30"
-                    />
-                  )}
-                  {item.label}
-                </button>
-              )
-            })}
+          {/* One row; on a narrow phone it swipes sideways rather than wrapping, with a swipe hint while buttons are
+              hidden past the right edge. */}
+          <div className="relative -mx-4 md:mx-0">
+            <div
+              ref={groupRow}
+              role="group"
+              aria-label="Notices for"
+              style={groupHint.fade}
+              className="isolate flex gap-1.5 overflow-x-auto px-4 [scrollbar-width:none] md:px-0 [&::-webkit-scrollbar]:hidden"
+            >
+              {buttons.map((item) => {
+                const chosen = item.id === groupId
+                return (
+                  <button
+                    key={item.id || 'all'}
+                    type="button"
+                    aria-pressed={chosen}
+                    onClick={() => setGroupId(item.id)}
+                    className={cn(
+                      'relative flex h-10 shrink-0 grow cursor-pointer items-center justify-center rounded-full px-4 text-sm font-medium transition-colors duration-300 md:grow-0',
+                      chosen ? 'text-white' : 'bg-primary/8 text-primary hover:bg-primary/15',
+                    )}
+                  >
+                    {chosen && (
+                      <motion.span
+                        layoutId={pillId}
+                        transition={pillSpring}
+                        aria-hidden
+                        className="absolute inset-0 -z-10 rounded-full bg-linear-to-r from-primary to-secondary shadow-md shadow-primary/30"
+                      />
+                    )}
+                    {item.label}
+                  </button>
+                )
+              })}
+            </div>
+            <ScrollHint show={groupHint.more} />
           </div>
         </div>
       </div>
@@ -186,13 +198,22 @@ export function NoticeboardDirectory({ notices, groups, newLabel }: NoticeboardD
             <ul className="-mb-px grid lg:grid-cols-2">
               {onPage.map((notice) => (
                 <li key={notice.id} className="min-w-0 border-line lg:odd:border-r">
-                  <NoticeItem notice={notice} newLabel={newLabel} />
+                  <NoticeItem notice={notice} newLabel={newLabel} onOpen={() => setPopup({ notice, open: true })} />
                 </li>
               ))}
             </ul>
           </motion.div>
           <Pagination page={page} pageCount={pageCount} onChange={goToPage} label="Notice pages" className="mt-10" />
         </>
+      )}
+
+      {popup && (
+        <AnnouncementModal
+          notice={popup.notice}
+          open={popup.open}
+          onClose={() => setPopup((current) => current && { ...current, open: false })}
+          newLabel={newLabel}
+        />
       )}
     </div>
   )

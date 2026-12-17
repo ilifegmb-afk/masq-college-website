@@ -16,6 +16,7 @@
     "@tailwindcss/vite": "^4.3.5",
     "axios": "^1.21.1",
     "cobe": "^0.6.5",
+    "dompurify": "^3.5.1",
     "jspdf": "^4.2.1",
     "motion": "^14.14.0",
     "react": "^19.3.1",

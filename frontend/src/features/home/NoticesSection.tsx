@@ -1,11 +1,11 @@
-import { useId, useState } from 'react'
+import { useId, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { motion } from 'motion/react'
 import { FiBell, FiChevronDown, FiClipboard, FiSearch } from 'react-icons/fi'
-import { ArrowLink, AutoScrollArea, BlurFade, NoticeItem, Section } from '@/components/ui'
+import { ArrowLink, AutoScrollArea, BlurFade, NoticeItem, ScrollHint, Section } from '@/components/ui'
 import { useSite } from '@/context/site-context'
-import { useFormatters, useMediaQuery } from '@/hooks'
-import { cn, easeSmooth, inNoticeGroup, noticeMatches, pillSpring } from '@/lib'
+import { useAnnouncementSearch, useFormatters, useMediaQuery, useScrollHint } from '@/hooks'
+import { cn, easeSmooth, inNoticeGroup, pillSpring } from '@/lib'
 // Straight from its file, so the home page does not also load the Announcements page's list.
 import { AnnouncementModal } from '../announcements/AnnouncementModal'
 import type { Notice, NoticeGroup, NoticesContent, VisionContent } from '@/types/home'
@@ -75,18 +75,18 @@ function Noticeboard({ content }: { content: NoticesContent }) {
     .filter((notice) => !group || inNoticeGroup(notice, group))
     .sort((a, b) => b.date.localeCompare(a.date))
 
-  // The announcements: newest first, narrowed by the search.
+  // The announcements: newest first, narrowed by the search, which the backend answers once the typing pauses (among
+  // the home page's announcements).
   const [search, setSearch] = useState('')
   const query = search.trim().toLowerCase()
-  const announced = announcements.items
-    .filter((notice) => !query || noticeMatches(notice, query))
-    .sort((a, b) => b.date.localeCompare(a.date))
+  const { items: matching } = useAnnouncementSearch(search, 'home', announcements.items)
+  const announced = [...matching].sort((a, b) => b.date.localeCompare(a.date))
 
   const items = onBoard ? notices : announced
   const listLabel = onBoard ? [noticeboard.title, group?.label].filter(Boolean).join(': ') : announcements.title
   const more = onBoard ? noticeboard.action : announcements.action
 
-  // A click on an announcement opens it in a popup with all its details (a notice opens its document instead).
+  // A click on an announcement or a notice opens it in a popup with all its details, where its document downloads.
   // It stays here while the popup closes, so the closing animation has content.
   const [popup, setPopup] = useState<{ notice: Notice; open: boolean }>()
 
@@ -167,7 +167,7 @@ function Noticeboard({ content }: { content: NoticesContent }) {
             items={items}
             newLabel={newLabel}
             emptyLabel={!onBoard && query ? noMatchLabel : emptyLabel}
-            onOpen={onBoard ? undefined : (notice) => setPopup({ notice, open: true })}
+            onOpen={(notice) => setPopup({ notice, open: true })}
             paged={paged}
             showMoreLabel={showMoreLabel}
           />
@@ -298,14 +298,20 @@ interface GroupButtonsProps {
  * the search box in the other half.
  */
 function GroupButtons({ groups, chosenId, onChoose, label, panelId, pillId, onSheet, row }: GroupButtonsProps) {
-  return (
+  const rowRef = useRef<HTMLDivElement>(null)
+  const hint = useScrollHint(rowRef)
+
+  const buttons = (
     <div
+      ref={rowRef}
       role="group"
       aria-label={label}
+      style={row ? hint.fade : undefined}
       className={cn(
         'isolate flex',
-        // Edge to edge, so the row swipes under the card's sides; no scrollbar, the cut-off button shows there is more.
-        row ? '-mx-4 gap-2 overflow-x-auto px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden' : 'flex-wrap gap-1.5',
+        // Edge to edge, so the row swipes under the card's sides; no scrollbar. While buttons are hidden past an edge
+        // it fades out, and a swipe hint shows at the right end.
+        row ? 'gap-2 overflow-x-auto px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden' : 'flex-wrap gap-1.5',
       )}
     >
       {groups.map((item) => {
@@ -345,6 +351,14 @@ function GroupButtons({ groups, chosenId, onChoose, label, panelId, pillId, onSh
           </button>
         )
       })}
+    </div>
+  )
+
+  if (!row) return buttons
+  return (
+    <div className="relative -mx-4">
+      {buttons}
+      <ScrollHint show={hint.more} onDark={!onSheet} />
     </div>
   )
 }

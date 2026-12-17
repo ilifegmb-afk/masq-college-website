@@ -21,8 +21,8 @@ export function FacultyCard({ member, detailsHref }: { member: StaffMember; deta
         <MetaList
           className="mt-3 border-t border-line pt-3"
           items={[
-            { icon: FiAward, label: member.specialization },
-            { icon: FiBriefcase, label: `${member.experienceYears} years experience` },
+            ...(member.specialization ? [{ icon: FiAward, label: member.specialization }] : []),
+            ...(member.experienceYears > 0 ? [{ icon: FiBriefcase, label: `${member.experienceYears} years experience` }] : []),
           ]}
         />
         <a

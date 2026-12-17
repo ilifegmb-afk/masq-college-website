@@ -21,6 +21,7 @@ export function DepartmentFaculty({
       member.designation,
       member.qualification,
       member.specialization,
+      ...(member.subjects ?? []),
     ].some((text) => text?.toLowerCase().includes(term));
   const head = department.faculty.find((member) => member.isHead);
   const shownHead = head && matches(head) ? head : undefined;

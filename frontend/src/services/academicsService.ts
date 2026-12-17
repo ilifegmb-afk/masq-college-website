@@ -1,8 +1,18 @@
-import { academicCalendar, courses, degrees, departments, faculty, programmes } from '@/data/academics'
-import type { CourseDetail, DegreeId, DepartmentDetail, DepartmentWithCourses } from '@/types/academics'
+import { academicCalendar, courses, degrees, programmes } from '@/data/academics'
+import type {
+  Course,
+  CourseDetail,
+  DegreeId,
+  Department,
+  DepartmentDetail,
+  DepartmentWithCourses,
+  Programme,
+} from '@/types/academics'
 import type { AcademicCalendar } from '@/types/calendar'
+import { ApiError, api } from './api'
 
-// Mock-only helper: a department's courses, each with its programme and degree attached.
+// Mock-only helper: a department's courses, each with its programme and degree attached. Still used by the pages that
+// show the sample departments (admissions).
 export function coursesOf(departmentId: string): CourseDetail[] {
   return courses
     .filter((course) => course.departmentId === departmentId)
@@ -13,36 +23,39 @@ export function coursesOf(departmentId: string): CourseDetail[] {
     })
 }
 
-// One department with its faculty and courses, or null when the slug is unknown.
-// Backend later: GET /api/departments/:slug
+/** A course as the backend sends it: with its programme, but not its degree (added here, from data/academics). */
+type CourseFromApi = Course & { programme: Programme }
+
+/** Attaches each course's degree (UG, PG or Ph.D.); a course at a degree the site does not list is left out. */
+const withDegrees = (list: CourseFromApi[]): CourseDetail[] =>
+  list.flatMap((course) => {
+    const degree = degrees.find((item) => item.id === course.programme.degreeId)
+    return degree ? [{ ...course, degree }] : []
+  })
+
+// GET /api/departments: the admin's switched-on departments, A-Z, each with its switched-on programmes (UG first).
+export async function getDepartments(): Promise<DepartmentWithCourses[]> {
+  const { data } = await api.get<{ items: { department: Department; courses: CourseFromApi[] }[] }>('/departments')
+  return data.items.map((item) => ({ department: item.department, courses: withDegrees(item.courses) }))
+}
+
+// GET /api/departments/:slug: one department with its programmes, for its page; null when there is no such department.
 export async function getDepartment(slug: string): Promise<DepartmentDetail | null> {
-  const department = departments.find((item) => item.slug === slug)
-  if (!department) return null
-
-  const teachers = faculty.filter((member) => member.departmentId === department.id)
-
-  return {
-    ...department,
-    // Mock only: a sample subject and author for e-content that has none; the
-    // backend will send the real ones.
-    eLearning: department.eLearning.map((resource, index) => ({
-      ...resource,
-      subject: resource.subject ?? department.name,
-      author: resource.author ?? teachers[index % teachers.length]?.name ?? `${department.name} faculty`,
-    })),
-    faculty: teachers,
-    courses: coursesOf(department.id),
+  try {
+    const { data } = await api.get<Omit<DepartmentDetail, 'courses'> & { courses: CourseFromApi[] }>(
+      `/departments/${encodeURIComponent(slug)}`,
+    )
+    return { ...data, courses: withDegrees(data.courses) }
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 404) return null
+    throw error
   }
 }
 
 // Every department that offers courses at the given degree (UG, PG or Ph.D.), with those courses.
-// Backend later: GET /api/courses?degree=ug
 export async function getCoursesByDegree(degreeId: DegreeId): Promise<DepartmentWithCourses[]> {
-  return departments
-    .map((department) => ({
-      department,
-      courses: coursesOf(department.id).filter((course) => course.degree.id === degreeId),
-    }))
+  return (await getDepartments())
+    .map((item) => ({ ...item, courses: item.courses.filter((course) => course.degree.id === degreeId) }))
     .filter((item) => item.courses.length > 0)
 }
 

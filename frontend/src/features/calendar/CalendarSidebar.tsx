@@ -1,7 +1,8 @@
 import { useEffect, useRef } from 'react'
 import { motion } from 'motion/react'
 import { FiArrowRight, FiCalendar } from 'react-icons/fi'
-import { useFormatters, usePrefersReducedMotion } from '@/hooks'
+import { ScrollHint } from '@/components/ui'
+import { useFormatters, usePrefersReducedMotion, useScrollHint } from '@/hooks'
 import { cn, easeSmooth, pillSpring } from '@/lib'
 
 interface CalendarSidebarProps {
@@ -26,6 +27,8 @@ export function CalendarSidebar({ year, months, activeMonth, currentMonth, onSel
   const { dateAs } = useFormatters()
   const reducedMotion = usePrefersReducedMotion()
   const listRef = useRef<HTMLUListElement>(null)
+  // Phones: the months are a row that scrolls sideways; fade the edges with months past them and hint at the swipe.
+  const { more, fade } = useScrollHint(listRef)
 
   // On phones the months are a row you swipe through: keep the open one centred. Only the row scrolls, never the page.
   // On desktop the list does not scroll, so this does nothing there.
@@ -70,6 +73,7 @@ export function CalendarSidebar({ year, months, activeMonth, currentMonth, onSel
       {/* isolate: the highlight (layer 1) and the labels (layer 2) stack only within this list. */}
       <ul
         ref={listRef}
+        style={fade}
         className="isolate flex gap-1 overflow-x-auto scrollbar-none lg:flex-col lg:overflow-visible [&::-webkit-scrollbar]:hidden"
       >
         {months.map((month) => {
@@ -150,6 +154,7 @@ export function CalendarSidebar({ year, months, activeMonth, currentMonth, onSel
           )
         })}
       </ul>
+      <ScrollHint show={more} onDark className="lg:hidden" />
     </nav>
   )
 }

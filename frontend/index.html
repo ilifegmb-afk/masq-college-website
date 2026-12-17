@@ -17,8 +17,12 @@
     <link rel="preload" href="%VITE_API_URL%/institute" as="fetch" crossorigin />
     <!-- The same for the menus, footer and the other link lists (Site Links in the admin), which every page needs too. -->
     <link rel="preload" href="%VITE_API_URL%/site-links" as="fetch" crossorigin />
+    <!-- And the departments with their programmes (Departments in the admin), for the Academics menu. -->
+    <link rel="preload" href="%VITE_API_URL%/departments" as="fetch" crossorigin />
     <!-- And the home page's slider photos (Banners in the admin), which the site's content is loaded with. -->
     <link rel="preload" href="%VITE_API_URL%/banners" as="fetch" crossorigin />
+    <!-- And the home noticeboard's announcements and notices (Announcements and Noticeboard in the admin). -->
+    <link rel="preload" href="%VITE_API_URL%/notices/home" as="fetch" crossorigin />
     <!-- The site font (self-hosted, see the @font-face rules in src/index.css). The loading screen waits for these. -->
     <link rel="preload" href="/fonts/poppins-latin-400.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/poppins-latin-500.woff2" as="font" type="font/woff2" crossorigin />

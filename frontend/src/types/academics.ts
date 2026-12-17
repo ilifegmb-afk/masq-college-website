@@ -44,9 +44,11 @@ export interface Course {
   programmeId: string
   departmentId: string
   durationYears: number
-  /** Number of seats. */
-  intake: number
-  eligibility: string
+  /** Number of seats; optional in the admin, so shown only when given. */
+  intake?: number
+  eligibility?: string
+  /** A line or two about it. */
+  description?: string
 }
 
 /**
@@ -58,7 +60,8 @@ export interface StaffMember {
   name: string
   designation: string
   qualification: string
-  specialization: string
+  /** Main subject area; the admin does not record it. */
+  specialization?: string
   experienceYears: number
   email: string
   /** Optional portrait; the initials are shown without one. */
@@ -77,6 +80,8 @@ export interface StaffMember {
   publications?: Publication[]
   /** Awards, honours and other achievements. */
   achievements?: string[]
+  /** Their CV (usually a PDF). */
+  resumeUrl?: string
 }
 
 /** Where a member of staff works, as their profile page names it: a department, the library or the placement cell. */
@@ -106,7 +111,7 @@ export interface StaffProfile extends StaffMember {
 /** A degree in a teacher's education, e.g. Ph.D. from Bharathidasan University, 2008. */
 export interface EducationEntry {
   degree: string
-  institution: string
+  institution?: string
   year?: number
 }
 
@@ -114,8 +119,10 @@ export interface EducationEntry {
 export interface Publication {
   title: string
   /** Where it appeared, e.g. "Indian Journal of Finance". */
-  venue: string
-  year: number
+  venue?: string
+  year?: number
+  /** Where it can be read online. */
+  url?: string
 }
 
 /** A teacher in a department. */
@@ -153,19 +160,22 @@ export interface Department {
   name: string
   /** Full heading, e.g. "PG & Research Department of Commerce". */
   title: string
-  category: DepartmentCategoryId
+  /** Aided or Self-Finance; the admin does not record it yet. */
+  category?: DepartmentCategoryId
   /** Stream (subject group), used to arrange the departments in the Academics menu. */
-  stream: StreamId
-  imageUrl: string
+  stream?: StreamId
+  imageUrl?: string
   /** Small icon (PNG) shown beside the name in the Academics menu. */
   iconUrl?: string
-  established: number
+  established?: number
   /** About text, one entry per paragraph. */
-  about: string[]
-  vision: string
-  mission: string[]
-  eLearning: ELearningResource[]
-  infrastructure: Facility[]
+  about?: string[]
+  /** About text written in the admin's editor, as HTML; cleaned before it is shown (see RichText). */
+  descriptionHtml?: string
+  vision?: string
+  mission?: string[]
+  eLearning?: ELearningResource[]
+  infrastructure?: Facility[]
 }
 
 /** A course with its programme and degree attached. */
@@ -180,8 +190,10 @@ export interface DepartmentWithCourses {
   courses: CourseDetail[]
 }
 
-/** Everything the department page shows: the department plus its faculty and courses. */
+/** Everything the department page shows: the department plus its faculty, courses and the lists of its tabs. */
 export interface DepartmentDetail extends Department {
+  eLearning: ELearningResource[]
+  infrastructure: Facility[]
   faculty: Faculty[]
   courses: CourseDetail[]
 }

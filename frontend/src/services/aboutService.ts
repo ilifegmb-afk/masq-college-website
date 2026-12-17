@@ -1,16 +1,11 @@
 import { aboutContent, founders, foundingFacts, leaders, milestones } from '@/data/about'
-import { departments, faculty } from '@/data/academics'
-import type { AboutDetail } from '@/types/about'
+import type { AboutDetail, FacultyWithDepartment } from '@/types/about'
+import { api } from './api'
 
-// The About text, the management and officers, and every teacher with their department (heads first).
-// Backend later: GET /api/about
+// The About text, the management and officers (still sample data), and every teacher with their department
+// (departments A-Z, each with its head first) from GET /api/faculty.
 export async function getAbout(): Promise<AboutDetail> {
-  const allFaculty = departments.flatMap((department) =>
-    faculty
-      .filter((member) => member.departmentId === department.id)
-      .sort((a, b) => Number(b.isHead ?? false) - Number(a.isHead ?? false))
-      .map((member) => ({ ...member, department })),
-  )
+  const { data } = await api.get<{ items: FacultyWithDepartment[] }>('/faculty')
 
-  return { content: aboutContent, founders, foundingFacts, milestones, leaders, faculty: allFaculty }
+  return { content: aboutContent, founders, foundingFacts, milestones, leaders, faculty: data.items }
 }

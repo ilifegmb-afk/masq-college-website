@@ -5,8 +5,9 @@ import type { IconType } from 'react-icons'
 import { FiArrowRight } from 'react-icons/fi'
 import { Link } from 'react-router'
 import type { ScrollState } from '@/components/layout'
-import { usePrefersReducedMotion, useSplashGone } from '@/hooks'
+import { usePrefersReducedMotion, useScrollHint, useSplashGone } from '@/hooks'
 import { cn, easeSmooth, pillSpring } from '@/lib'
+import { ScrollHint } from './ScrollHint'
 
 export interface SideNavItem {
   /** Last part of the address, e.g. "faculty" in /academics/departments/commerce/faculty */
@@ -38,6 +39,8 @@ interface SideNavLayoutProps {
 export function SideNavLayout({ label, basePath, items, activeId, children }: SideNavLayoutProps) {
   const panelRef = useRef<HTMLDivElement>(null)
   const listRef = useRef<HTMLUListElement>(null)
+  // Phones: the buttons are a row that scrolls sideways; fade the edges with buttons past them and hint at the swipe.
+  const { more, fade } = useScrollHint(listRef)
   const keepScroll: ScrollState = { keepScroll: true }
   const splashGone = useSplashGone()
   const reducedMotion = usePrefersReducedMotion()
@@ -94,7 +97,7 @@ export function SideNavLayout({ label, basePath, items, activeId, children }: Si
           </div>
 
           {/* isolate: the highlight (layer 1) and the labels (layer 2) stack only within this list. */}
-          <ul ref={listRef} className="isolate flex gap-1 overflow-x-auto scrollbar-none lg:flex-col lg:overflow-visible [&::-webkit-scrollbar]:hidden">
+          <ul ref={listRef} style={fade} className="isolate flex gap-1 overflow-x-auto scrollbar-none lg:flex-col lg:overflow-visible [&::-webkit-scrollbar]:hidden">
             {items.map(({ id, label: itemLabel, icon: Icon }, index) => {
               const active = index === activeIndex
               const href = index === 0 ? basePath : `${basePath}/${id}`
@@ -146,6 +149,7 @@ export function SideNavLayout({ label, basePath, items, activeId, children }: Si
               )
             })}
           </ul>
+          <ScrollHint show={more} onDark className="lg:hidden" />
         </nav>
       </aside>
 

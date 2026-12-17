@@ -122,11 +122,11 @@ export function NoticeItem({notice, newLabel, onOpen}: NoticeItemProps) {
                   {notice.tag}
                 </span>
               )}
-              {/* The document's type and the "opens in a new tab" arrow, as one chip. */}
+              {/* The document's type, as one chip, with the "opens in a new tab" arrow when the row opens it (not a popup). */}
               {document && (
                 <span className="flex shrink-0 items-center gap-1 rounded-sm bg-surface px-1.5 py-0.5 text-[0.6rem] font-semibold uppercase leading-none text-body ring-1 ring-line ring-inset">
                   {attachmentTypes[document.type].label}
-                  <FiExternalLink aria-hidden className="shrink-0" />
+                  {!onOpen && <FiExternalLink aria-hidden className="shrink-0" />}
                 </span>
               )}
             </div>

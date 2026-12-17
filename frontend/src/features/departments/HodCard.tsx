@@ -59,16 +59,22 @@ export function HodCard({
         <p className="mt-1 text-base font-medium text-[#3e4663]">{member.designation}</p>
         <p className="mt-0.5 text-sm text-gray-600">{member.qualification}</p>
 
-        <ul className="mt-4 flex flex-wrap gap-2 text-sm text-gray-700">
-          <li className="flex items-center gap-1.5 rounded-full border border-gray-200 bg-white/80 px-3 py-1.5 backdrop-blur">
-            <FiAward aria-hidden className="text-primary" />
-            {member.specialization}
-          </li>
-          <li className="flex items-center gap-1.5 rounded-full border border-gray-200 bg-white/80 px-3 py-1.5 backdrop-blur">
-            <FiBriefcase aria-hidden className="text-primary" />
-            {member.experienceYears} years experience
-          </li>
-        </ul>
+        {(member.specialization || member.experienceYears > 0) && (
+          <ul className="mt-4 flex flex-wrap gap-2 text-sm text-gray-700">
+            {member.specialization && (
+              <li className="flex items-center gap-1.5 rounded-full border border-gray-200 bg-white/80 px-3 py-1.5 backdrop-blur">
+                <FiAward aria-hidden className="text-primary" />
+                {member.specialization}
+              </li>
+            )}
+            {member.experienceYears > 0 && (
+              <li className="flex items-center gap-1.5 rounded-full border border-gray-200 bg-white/80 px-3 py-1.5 backdrop-blur">
+                <FiBriefcase aria-hidden className="text-primary" />
+                {member.experienceYears} years experience
+              </li>
+            )}
+          </ul>
+        )}
 
         <div className="mt-5 flex flex-wrap gap-2.5 text-sm font-semibold">
           <AppLink

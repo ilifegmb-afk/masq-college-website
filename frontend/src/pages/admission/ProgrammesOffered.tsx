@@ -26,8 +26,8 @@ function summarise(courses: AdmissionCourse[]): CourseSummary[] {
   const byName = new Map<string, CourseSummary>()
   for (const course of courses) {
     const seen = byName.get(course.name)
-    if (seen) seen.seats += course.intake
-    else byName.set(course.name, { name: course.name, durationYears: course.durationYears, seats: course.intake })
+    if (seen) seen.seats += course.intake ?? 0
+    else byName.set(course.name, { name: course.name, durationYears: course.durationYears, seats: course.intake ?? 0 })
   }
   return [...byName.values()]
 }

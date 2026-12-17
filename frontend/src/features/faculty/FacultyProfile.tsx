@@ -7,6 +7,8 @@ import {
   FiBriefcase,
   FiCalendar,
   FiCheckCircle,
+  FiDownload,
+  FiExternalLink,
   FiFileText,
   FiLayers,
   FiMail,
@@ -19,7 +21,7 @@ import type { StaffProfile } from '@/types/academics'
 
 /**
  * Everything about one teacher. On the left: the photo, designation,
- * qualification, department (or the library or placement cell), email and phone buttons, and the key facts. On the right: an introduction, then
+ * qualification, department (or the library or placement cell), email, phone and CV buttons, and the key facts. On the right: an introduction, then
  * education as a timeline, subjects taught and research interests as chips, publications and achievements. Sections
  * without data are left out; without an "about" text, a sentence is made from the basic details.
  */
@@ -28,13 +30,17 @@ export function FacultyProfile({ member }: { member: StaffProfile }) {
   const about = member.about?.length
     ? member.about
     : [
-        `${member.name} is ${member.designation} in the ${unit.title}, specialising in ${member.specialization}, with ${member.experienceYears} years of experience.`,
+        `${member.name} is ${member.designation} in the ${unit.title}` +
+          (member.specialization ? `, specialising in ${member.specialization}` : '') +
+          (member.experienceYears > 0 ? `, with ${member.experienceYears} years of experience.` : '.'),
       ]
 
   const facts: { icon: IconType; label: string; value: ReactNode }[] = [
-    { icon: FiBriefcase, label: 'Experience', value: `${member.experienceYears} years` },
+    ...(member.experienceYears > 0
+      ? [{ icon: FiBriefcase, label: 'Experience', value: `${member.experienceYears} years` }]
+      : []),
     ...(member.joinedYear ? [{ icon: FiCalendar, label: 'With the college since', value: String(member.joinedYear) }] : []),
-    { icon: FiAward, label: 'Specialisation', value: member.specialization },
+    ...(member.specialization ? [{ icon: FiAward, label: 'Specialisation', value: member.specialization }] : []),
     {
       icon: FiLayers,
       label: unit.kind,
@@ -85,6 +91,17 @@ export function FacultyProfile({ member }: { member: StaffProfile }) {
                   >
                     <FiPhone aria-hidden />
                     {member.phone}
+                  </a>
+                )}
+                {member.resumeUrl && (
+                  <a
+                    href={member.resumeUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex h-10 items-center justify-center gap-2 rounded-full border border-line px-4 text-sm font-semibold text-heading transition-colors hover:border-primary hover:text-primary"
+                  >
+                    <FiDownload aria-hidden />
+                    View CV
                   </a>
                 )}
               </div>
@@ -140,10 +157,17 @@ export function FacultyProfile({ member }: { member: StaffProfile }) {
                     className="absolute top-1.5 -left-[1.95rem] size-3 rounded-full bg-linear-to-br from-primary to-secondary ring-4 ring-white"
                   />
                   <p className="font-semibold text-heading">{entry.degree}</p>
-                  <p className="text-sm">
-                    {entry.institution}
-                    {entry.year && <span className="text-body/80"> · {entry.year}</span>}
-                  </p>
+                  {(entry.institution || entry.year) && (
+                    <p className="text-sm">
+                      {entry.institution}
+                      {entry.year && (
+                        <span className="text-body/80">
+                          {entry.institution && ' · '}
+                          {entry.year}
+                        </span>
+                      )}
+                    </p>
+                  )}
                 </li>
               ))}
             </ol>
@@ -169,10 +193,28 @@ export function FacultyProfile({ member }: { member: StaffProfile }) {
                 <li key={publication.title} className="flex gap-4 py-3.5 first:pt-0 last:pb-0">
                   <span className="w-6 shrink-0 text-sm font-semibold text-primary">{String(index + 1).padStart(2, '0')}</span>
                   <div className="min-w-0">
-                    <p className="font-medium text-heading">{publication.title}</p>
-                    <p className="mt-0.5 text-sm">
-                      <span className="italic">{publication.venue}</span> · {publication.year}
+                    <p className="font-medium text-heading">
+                      {publication.url ? (
+                        <a
+                          href={publication.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-start gap-1.5 transition-colors hover:text-primary"
+                        >
+                          {publication.title}
+                          <FiExternalLink aria-hidden className="mt-1 shrink-0 text-sm text-primary" />
+                        </a>
+                      ) : (
+                        publication.title
+                      )}
                     </p>
+                    {(publication.venue || publication.year) && (
+                      <p className="mt-0.5 text-sm">
+                        {publication.venue && <span className="italic">{publication.venue}</span>}
+                        {publication.venue && publication.year && ' · '}
+                        {publication.year}
+                      </p>
+                    )}
                   </div>
                 </li>
               ))}

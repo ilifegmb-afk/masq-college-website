@@ -10,7 +10,7 @@ import { NotFoundPage } from './NotFoundPage'
  * /events/:id - one event (GET /api/events/:id), in the detail page frame (see DetailPage, shared with an alumni
  * chapter's page): an "All Events" back button and the event banner, then the video and the description and, beside
  * them on desktop, a feed of the other events; then the photos from the event in a gallery that runs sideways as the
- * page scrolls.
+ * page scrolls. On smaller screens the other events come last, after the gallery.
  */
 export function EventPage() {
   const { id = '' } = useParams()

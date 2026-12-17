@@ -19,7 +19,8 @@ const TITLE_ID = 'announcement-modal-title'
 /**
  * A large popup in the middle of the page with every detail of one announcement: its photo at the left (on top on
  * phones), then the date, tag, "new" badge, title, department, the whole description, its documents and its link.
- * The Announcements page opens it when a card is clicked, and the home noticeboard when an announcement is clicked.
+ * The Announcements page opens it when a card or a notice is clicked, and the home noticeboard when an announcement or
+ * a notice is clicked. A document from the backend downloads from here (see AttachmentList).
  */
 export function AnnouncementModal({ notice, open, onClose, newLabel }: AnnouncementModalProps) {
   const { date } = useFormatters()

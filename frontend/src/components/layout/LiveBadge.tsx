@@ -43,8 +43,7 @@ const slideOut = { duration: 0.3, ease: [0.4, 0, 1, 1] as const }
  * visit, until something else goes live.
  *
  * On phones the card would cover too much of the page, so a small red pill docked at the screen's right edge stands
- * in for it: the moving bars and "Live now", linking straight to what is live. At first it also shows the title; once
- * the visitor starts scrolling down it shrinks to just the label. Its own round × (on its top-left corner, as the right
+ * in for it: just the moving bars and "Live now" (no title), linking straight to what is live. Its own round × (on its top-left corner, as the right
  * side sits against the screen's edge) closes it: it drops away and a small red tab with just the moving bars rises in
  * its place, bringing the pill back when tapped. Both fade away while the visitor scrolls down and come back when they
  * scroll up.
@@ -55,10 +54,6 @@ const slideOut = { duration: 0.3, ease: [0.4, 0, 1, 1] as const }
 export function LiveBadge({ content }: { content: LiveBadgeContent }) {
   const splashGone = useSplashGone()
   const scrollingDown = useScrollingDown()
-  // The phone pill shows the title until the visitor first scrolls down (not on a timer: on a first visit the
-  // announcement popup covers the page for a while), then stays shrunk to the label for the rest of the visit.
-  const [titleShown, setTitleShown] = useState(true)
-  if (titleShown && scrollingDown) setTitleShown(false)
   const [closed, setClosed] = useState(() => wasClosed(content.title))
   // After the visitor has closed or opened it once, things come in straight away (not after the page's opening delay).
   const [touched, setTouched] = useState(false)
@@ -191,16 +186,6 @@ export function LiveBadge({ content }: { content: LiveBadgeContent }) {
             >
               <SoundBars />
               <span className="ml-2 text-[0.65rem] leading-none font-bold tracking-[0.16em] whitespace-nowrap uppercase">{content.label}</span>
-              <motion.span
-                initial={false}
-                animate={titleShown ? { width: 'auto', opacity: 1 } : { width: 0, opacity: 0 }}
-                transition={{ duration: 0.5, ease: easeSmooth }}
-                className="overflow-hidden"
-              >
-                <span className="block max-w-44 truncate border-l border-white/35 ml-2 pl-2 text-xs leading-none font-medium">
-                  {content.title}
-                </span>
-              </motion.span>
             </AppLink>
 
             {/* Outside the link (a button cannot sit inside one), on the pill's top-left corner: its right side sits

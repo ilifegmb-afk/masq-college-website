@@ -5,15 +5,17 @@ import { PageHeader, Section } from '@/components/ui'
 import { useSite } from '@/context/site-context'
 import { AnnouncementDirectory, NoticeboardDirectory, NoticeTabs } from '@/features/announcements'
 import type { NoticeTab, NoticeTabId } from '@/features/announcements'
-import { useDocumentTitle, usePrefersReducedMotion } from '@/hooks'
+import { useDocumentTitle, useNotices, usePrefersReducedMotion } from '@/hooks'
 import { easeSmooth } from '@/lib'
 
 /**
  * /announcements and /noticeboard - one page with two tabs, the two halves of the home page's noticeboard card (whose
  * "View All" links open them):
+ * Each tab lists every switched-on entry of its list in the admin, expired ones too (the home page leaves those out).
  * - Announcements: every announcement as a small card, newest first, under a filter bar (search, academic year,
  *   department, category, date) like the Events page's filters. /announcements/:id opens it at that announcement.
- * - Noticeboard: every notice as a row, under a search box and the group buttons (All, Student, Staff, Downloads).
+ * - Noticeboard: every notice as a row, under a search box and the group buttons (All, Student, Staff, Downloads). A
+ *   row opens the notice in the same popup as an announcement.
  * The banner's title follows the tab.
  */
 export function AnnouncementsPage({ tab = 'announcements' }: { tab?: NoticeTabId }) {
@@ -26,6 +28,7 @@ export function AnnouncementsPage({ tab = 'announcements' }: { tab?: NoticeTabId
     { id: 'noticeboard', label: noticeboard.title, href: '/noticeboard', icon: FiClipboard },
   ]
   const title = tab === 'noticeboard' ? noticeboard.title : announcements.title
+  const { data: items, error, loading } = useNotices(tab)
   useDocumentTitle(`${title} | ${institute.name}`)
 
   return (
@@ -42,11 +45,14 @@ export function AnnouncementsPage({ tab = 'announcements' }: { tab?: NoticeTabId
           transition={{ duration: 0.4, ease: easeSmooth }}
           className="mt-8 sm:mt-10"
         >
-          {tab === 'noticeboard' ? (
-            <NoticeboardDirectory notices={noticeboard.items} groups={noticeboard.groups} newLabel={newLabel} />
-          ) : (
-            <AnnouncementDirectory announcements={announcements.items} newLabel={newLabel} focusId={id} />
-          )}
+          {loading && <p>Loading...</p>}
+          {error && <p>We could not load the {title.toLowerCase()}. Please try again.</p>}
+          {items &&
+            (tab === 'noticeboard' ? (
+              <NoticeboardDirectory notices={items} groups={noticeboard.groups} newLabel={newLabel} />
+            ) : (
+              <AnnouncementDirectory announcements={items} newLabel={newLabel} focusId={id} />
+            ))}
         </motion.div>
       </Section>
     </>

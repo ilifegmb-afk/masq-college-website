@@ -46,12 +46,17 @@ export function ProgrammesPage() {
     })
     .filter((item) => item.courses.length > 0)
   const courseCount = departments.reduce((total, item) => total + item.courses.length, 0)
-  const categoryName = (id: string) => departmentCategories.find((item) => item.id === id)?.name
+  const categoryName = (id?: string) => departmentCategories.find((item) => item.id === id)?.name
 
   const categoryQuery = category ? `?category=${category.id}` : ''
+  // Only the categories some department here has (the admin does not record Aided / Self-Finance yet), and the one in
+  // the address; without any, no switch.
+  const shownCategories = departmentCategories.filter(
+    (item) => item.id === category?.id || (data ?? []).some((entry) => entry.department.category === item.id),
+  )
   const categoryOptions: CategoryOption[] = [
     { id: 'all', label: 'All', to: `${BASE_PATH}/${degree.id}`, active: !category },
-    ...departmentCategories.map((item) => ({
+    ...shownCategories.map((item) => ({
       id: item.id,
       label: item.name,
       to: `${BASE_PATH}/${degree.id}?category=${item.id}`,
@@ -83,7 +88,7 @@ export function ProgrammesPage() {
                 </>
               )}
             </p>
-            <CategorySwitch options={categoryOptions} />
+            {shownCategories.length > 0 && <CategorySwitch options={categoryOptions} />}
           </div>
 
           <div className="relative mt-5">

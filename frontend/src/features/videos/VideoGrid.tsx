@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import type { IconType } from 'react-icons'
 import { FiArrowLeft, FiGrid, FiPlay, FiRadio, FiSearch, FiTag, FiX } from 'react-icons/fi'
-import { AppLink, BlurFade } from '@/components/ui'
+import { AppLink, BlurFade, ScrollHint } from '@/components/ui'
+import { useScrollHint } from '@/hooks'
 import { cn } from '@/lib'
 import type { Video } from '@/types/video'
 import { VideoCard } from './VideoCard'
@@ -24,6 +25,8 @@ export function VideoGrid({ videos, initialFilter = 'all' }: { videos: Video[]; 
   const [filter, setFilter] = useState<VideoFilter>(initialFilter)
   const [category, setCategory] = useState('')
   const [query, setQuery] = useState('')
+  const categoryRow = useRef<HTMLDivElement>(null)
+  const categoryHint = useScrollHint(categoryRow)
 
   const term = query.trim().toLowerCase()
   const inFilter = (video: Video) => (filter === 'live' ? video.isLive : filter === 'videos' ? !video.isLive : true)
@@ -106,22 +109,30 @@ export function VideoGrid({ videos, initialFilter = 'all' }: { videos: Video[]; 
             <>
               <span aria-hidden className="hidden lg:my-3 lg:block lg:h-px lg:bg-line" />
               <p className="hidden px-4 pb-1 text-xs font-semibold tracking-wider text-body uppercase lg:block">Categories</p>
-              {/* Small screens: edge to edge (out to the page's side padding), with no scrollbar; the chip cut off at
-                  the edge shows there is more. */}
-              <div className="-mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:-mx-6 sm:px-6 lg:mx-0 lg:mt-0 lg:flex-col lg:gap-1 lg:overflow-visible lg:px-0 lg:pb-0 [&::-webkit-scrollbar]:hidden">
-                {categories.map(({ name, count: total }) => (
-                  <button
-                    key={name}
-                    type="button"
-                    aria-pressed={category === name}
-                    onClick={() => setCategory(category === name ? '' : name)}
-                    className={categoryClass(category === name)}
-                  >
-                    <FiTag aria-hidden className="size-3.5 shrink-0 lg:size-4" />
-                    <span>{name}</span>
-                    <span className="opacity-60 lg:ml-auto lg:text-xs">{total}</span>
-                  </button>
-                ))}
+              {/* Small screens: edge to edge (out to the page's side padding), with no scrollbar; while chips are
+                  hidden past an edge it fades out, and a swipe hint shows at the right end. */}
+              <div className="relative -mx-4 mt-3 sm:-mx-6 lg:mx-0 lg:mt-0">
+                <div
+                  ref={categoryRow}
+                  style={categoryHint.fade}
+                  className="flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:px-6 lg:flex-col lg:gap-1 lg:overflow-visible lg:px-0 lg:pb-0 [&::-webkit-scrollbar]:hidden"
+                >
+                  {categories.map(({ name, count: total }) => (
+                    <button
+                      key={name}
+                      type="button"
+                      aria-pressed={category === name}
+                      onClick={() => setCategory(category === name ? '' : name)}
+                      className={categoryClass(category === name)}
+                    >
+                      <FiTag aria-hidden className="size-3.5 shrink-0 lg:size-4" />
+                      <span>{name}</span>
+                      <span className="opacity-60 lg:ml-auto lg:text-xs">{total}</span>
+                    </button>
+                  ))}
+                </div>
+                {/* pb-1 under the chips: centred on the chips rather than the row's box. */}
+                <ScrollHint show={categoryHint.more} className="-mt-0.5 lg:hidden" />
               </div>
             </>
           )}

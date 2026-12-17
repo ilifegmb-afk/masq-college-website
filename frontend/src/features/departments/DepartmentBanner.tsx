@@ -11,8 +11,8 @@ import type { DepartmentDetail } from '@/types/academics'
  * The banner at the top of a department page: the department's photo under a deep violet wash (dept-banner-overlay
  * in index.css) that thins out to the right so the photo shows clearly there, with faint dashed sprigs in the corners.
  * On it: the title in two parts ("PG & Research Department of" small, "COMMERCE" large) and the founding year and
- * category as glassy chips; along the bottom, the department's totals (programmes, courses, faculty and seats) on a
- * see-through dark panel, and an admission button.
+ * category as glassy chips, when known; along the bottom, the department's totals (programmes, faculty and seats, each
+ * only when there is any) on a see-through dark panel, and an admission button.
  * As the page opens, the photo settles from a slight zoom and the text rises into place.
  */
 export function DepartmentBanner({ department }: { department: DepartmentDetail }) {
@@ -26,29 +26,31 @@ export function DepartmentBanner({ department }: { department: DepartmentDetail 
     : 'Department of'
 
   const facts: { icon: IconType; text: string }[] = [
-    { icon: FiCalendar, text: `Since ${department.established}` },
+    ...(department.established ? [{ icon: FiCalendar, text: `Since ${department.established}` }] : []),
     ...(category ? [{ icon: FiAward, text: category }] : []),
   ]
 
+  // Each programme in the admin is one course of the department, so they are counted once. Seats are optional there.
   const totals = [
-    { label: 'Programmes', value: new Set(department.courses.map((course) => course.programme.id)).size },
-    { label: 'Courses', value: department.courses.length },
+    { label: 'Programmes', value: department.courses.length },
     { label: 'Faculty', value: department.faculty.length },
-    { label: 'Seats', value: department.courses.reduce((sum, course) => sum + course.intake, 0) },
+    { label: 'Seats', value: department.courses.reduce((sum, course) => sum + (course.intake ?? 0), 0) },
   ].filter((total) => total.value > 0)
 
   return (
     <section className="relative isolate overflow-hidden rounded-2xl bg-[rgb(30_14_80)] shadow-[0_30px_60px_-28px_rgb(30_14_80/0.7)]">
-      <motion.img
-        src={department.imageUrl}
-        alt=""
-        // A whole `transform` string, so the browser runs the zoom on the graphics card while the page is still busy
-        // opening; MotionConfig's reduced-motion setting does not cover it, hence the check.
-        initial={{ transform: reducedMotion ? 'scale(1)' : 'scale(1.1)' }}
-        animate={splashGone ? { transform: 'scale(1)' } : undefined}
-        transition={{ duration: 1.2, ease: easeSmooth }}
-        className="absolute inset-0 -z-20 h-full w-full object-cover"
-      />
+      {department.imageUrl && (
+        <motion.img
+          src={department.imageUrl}
+          alt=""
+          // A whole `transform` string, so the browser runs the zoom on the graphics card while the page is still
+          // busy opening; MotionConfig's reduced-motion setting does not cover it, hence the check.
+          initial={{ transform: reducedMotion ? 'scale(1)' : 'scale(1.1)' }}
+          animate={splashGone ? { transform: 'scale(1)' } : undefined}
+          transition={{ duration: 1.2, ease: easeSmooth }}
+          className="absolute inset-0 -z-20 h-full w-full object-cover"
+        />
+      )}
       <div aria-hidden className="dept-banner-overlay absolute inset-0 -z-10" />
       <Sprig className="absolute top-3 -left-2 hidden h-44 text-white/20 sm:block" />
       <Sprig className="absolute top-3 right-3 hidden h-44 -scale-x-100 text-white/20 md:block" />
@@ -64,19 +66,21 @@ export function DepartmentBanner({ department }: { department: DepartmentDetail 
             </span>
           </h1>
 
-          <BlurFade inView={false} delay={0.25}>
-            <ul className="mt-6 flex flex-wrap gap-2">
-              {facts.map(({ icon: Icon, text }) => (
-                <li
-                  key={text}
-                  className="flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1.5 text-sm text-white/90 ring-1 ring-white/20 backdrop-blur-sm"
-                >
-                  <Icon aria-hidden className="text-violet-200" />
-                  {text}
-                </li>
-              ))}
-            </ul>
-          </BlurFade>
+          {facts.length > 0 && (
+            <BlurFade inView={false} delay={0.25}>
+              <ul className="mt-6 flex flex-wrap gap-2">
+                {facts.map(({ icon: Icon, text }) => (
+                  <li
+                    key={text}
+                    className="flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1.5 text-sm text-white/90 ring-1 ring-white/20 backdrop-blur-sm"
+                  >
+                    <Icon aria-hidden className="text-violet-200" />
+                    {text}
+                  </li>
+                ))}
+              </ul>
+            </BlurFade>
+          )}
         </div>
 
         <BlurFade inView={false} delay={0.35}>

@@ -16,9 +16,14 @@ export function FacultyDirectory({ faculty }: { faculty: FacultyWithDepartment[]
   const term = query.trim().toLowerCase()
   const shown = term
     ? faculty.filter((member) =>
-        [member.name, member.designation, member.qualification, member.specialization, member.department.name].some((text) =>
-          text.toLowerCase().includes(term),
-        ),
+        [
+          member.name,
+          member.designation,
+          member.qualification,
+          member.specialization,
+          ...(member.subjects ?? []),
+          member.department.name,
+        ].some((text) => text?.toLowerCase().includes(term)),
       )
     : faculty
 

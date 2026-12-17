@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { FiChevronDown, FiX } from 'react-icons/fi'
 import { BlurFade, Pagination } from '@/components/ui'
 import { useSite } from '@/context/site-context'
-import { useFormatters, usePrefersReducedMotion } from '@/hooks'
+import { useAnnouncementSearch, useFormatters, usePrefersReducedMotion } from '@/hooks'
 import { academicYearOf, easeSmooth } from '@/lib'
 import type { Notice } from '@/types/common'
 import type { FacetGroup, FacetOption } from '../events/EventFilterPanel'
@@ -32,8 +32,9 @@ const PAGE_SIZE = 12
  * Every announcement, newest first, under a filter bar across the page with the Events page's filters (see
  * AnnouncementFilterBar): search, academic year, department, category and date, each choice with its number of
  * announcements. Under the bar: the number shown, the sort order, and the choices in force as chips that remove
- * themselves when clicked. Then the announcements as small cards, four to a row on wide screens, twelve to a page. A
- * click on a card opens a popup with all its details (AnnouncementModal).
+ * themselves when clicked. The search text is matched by the backend once the typing pauses (useAnnouncementSearch);
+ * the filters here, on its matches. Then the announcements as small cards, four to a row on wide screens, twelve to a
+ * page. A click on a card opens a popup with all its details (AnnouncementModal).
  */
 export function AnnouncementDirectory({ announcements, newLabel, focusId }: AnnouncementDirectoryProps) {
   const { date: formatDate } = useFormatters()
@@ -62,8 +63,10 @@ export function AnnouncementDirectory({ announcements, newLabel, focusId }: Anno
   }, [focusId, still])
 
   const term = query.trim().toLowerCase()
+  // The announcements matching the search, from the backend; all of them without one. The filters are applied here.
+  const { items: matching, searching } = useAnnouncementSearch(query, 'all', announcements)
   const shown = sortNotices(
-    announcements.filter((notice) => matchesNotice(notice, filters, term)),
+    matching.filter((notice) => matchesNotice(notice, filters, '')),
     order,
   )
 
@@ -82,7 +85,7 @@ export function AnnouncementDirectory({ announcements, newLabel, focusId }: Anno
   }
 
   // Each group's choices, counted against the other groups' choices.
-  const others = (skip: FilterGroupKey) => announcements.filter((notice) => matchesNotice(notice, filters, term, skip))
+  const others = (skip: FilterGroupKey) => matching.filter((notice) => matchesNotice(notice, filters, '', skip))
   const unique = (values: string[]) => [...new Set(values)]
 
   const categoryCounts = countBy(others('categories'), categoryOfNotice)
@@ -162,7 +165,9 @@ export function AnnouncementDirectory({ announcements, newLabel, focusId }: Anno
       {/* scroll-mt-28: a new page scrolls back to here, clear of the sticky menu bar. */}
       <div ref={listTop} className="mt-6 flex scroll-mt-28 flex-wrap items-center gap-3">
         <p aria-live="polite" className="text-sm">
-          {filtered ? (
+          {searching ? (
+            'Searching...'
+          ) : filtered ? (
             <>
               Showing <span className="font-semibold text-heading">{shown.length}</span> of {announcements.length} announcements
             </>

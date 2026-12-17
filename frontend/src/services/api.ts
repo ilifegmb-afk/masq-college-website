@@ -1,6 +1,9 @@
 // The website backend, set by VITE_API_URL in frontend/.env.
 const baseURL: string = import.meta.env.VITE_API_URL
 
+/** The full address of a backend path, for a link the browser opens itself, e.g. a file download. */
+export const apiUrl = (path: string) => baseURL + path
+
 /** A failed request: the HTTP status, and the backend's `code` when it sent one (e.g. "rate" for too many messages). */
 export class ApiError extends Error {
   status: number
