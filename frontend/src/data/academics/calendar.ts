@@ -1,10 +1,11 @@
 import type { AcademicCalendar } from '@/types/calendar'
+import { academicCalendar2025 } from './calendar2025'
 
 // Placeholder academic calendar for 2026-27: the backend will supply the real one. Festival holidays follow the usual
 // Tamil Nadu list; the dates of the moon-sighted festivals (Muharram, Milad-un-Nabi, Ramzan, Bakrid) are estimates.
 // Sundays need no entry: the page shows every Sunday as a holiday. Each entry is a title, its date (or first and last
 // date), an optional description, and `holiday: true` when the college is closed.
-export const academicCalendar: AcademicCalendar = {
+const academicCalendar2026: AcademicCalendar = {
   year: '2026-2027',
   firstMonth: '2026-06',
   note: 'Dates may change. Any change is announced on the noticeboard.',
@@ -323,3 +324,6 @@ export const academicCalendar: AcademicCalendar = {
     },
   ],
 }
+
+/** Every academic year with a calendar, the latest first. */
+export const academicCalendars: AcademicCalendar[] = [academicCalendar2026, academicCalendar2025]

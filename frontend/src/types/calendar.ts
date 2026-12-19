@@ -26,3 +26,6 @@ export interface AcademicCalendar {
   note?: string
   entries: CalendarEntry[]
 }
+
+/** An academic year that has a calendar, as offered in the year switcher. */
+export type AcademicYear = Pick<AcademicCalendar, 'year' | 'firstMonth'>

@@ -144,6 +144,23 @@ export interface ELearningResource {
   author?: string
 }
 
+/** A student honoured for a rank, a medal, a prize or another achievement (a department's Student Awardees). */
+export interface StudentAwardee {
+  id: string
+  name: string
+  /** What the student won, e.g. "University Rank I & Gold Medal". */
+  award: string
+  /** The year of the award, e.g. 2025. */
+  year: number
+  /** The student's department, e.g. "Department of English". */
+  department: string
+  /** The student's programme, e.g. "BA English". */
+  programme?: string
+  /** What the award was for, in a sentence or two. */
+  description: string
+  photoUrl?: string
+}
+
 /** A lab, classroom or other facility of the department. */
 export interface Facility {
   id: string

@@ -3,6 +3,7 @@ import { FiDownload, FiLoader } from 'react-icons/fi'
 import { Button } from '@/components/ui'
 import { useSite } from '@/context/site-context'
 import { useFormatters } from '@/hooks'
+import { cn } from '@/lib'
 import type { AcademicCalendar } from '@/types/calendar'
 
 interface CalendarDownloadProps {
@@ -11,6 +12,8 @@ interface CalendarDownloadProps {
   months: string[]
   /** The month open on the page. */
   month: string
+  /** Where the label and buttons line up from tablets up: at the right (under the calendar) or the left (in a panel). */
+  align?: 'start' | 'end'
 }
 
 /** Loads the PDF maker (and its library) only when it is needed: on the first download, or just before it. */
@@ -21,7 +24,7 @@ const loadPdf = () => import('./calendarPdf')
  * whole academic year (a page a month). The PDF maker loads when the pointer or focus reaches the buttons, so the
  * click itself is quick.
  */
-export function CalendarDownload({ calendar, months, month }: CalendarDownloadProps) {
+export function CalendarDownload({ calendar, months, month, align = 'end' }: CalendarDownloadProps) {
   const { institute } = useSite()
   const { dateAs } = useFormatters()
   const [busy, setBusy] = useState<'month' | 'year'>()
@@ -46,10 +49,10 @@ export function CalendarDownload({ calendar, months, month }: CalendarDownloadPr
 
   // The label over the two buttons: side by side from tablets up, one under the other (full width) on phones.
   return (
-    <div className="flex flex-col gap-2 sm:items-end">
+    <div className={cn('flex flex-col gap-2', align === 'end' && 'sm:items-end')}>
       <p className="text-sm font-semibold text-heading">Download as PDF (A4)</p>
       <div
-        className="grid grid-cols-1 gap-2 sm:flex sm:flex-wrap sm:justify-end"
+        className={cn('grid grid-cols-1 gap-2 sm:flex sm:flex-wrap', align === 'end' && 'sm:justify-end')}
         onPointerEnter={() => void loadPdf()}
         onFocus={() => void loadPdf()}
       >

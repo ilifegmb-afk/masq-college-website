@@ -1,4 +1,4 @@
-import { academicCalendar, courses, degrees, programmes } from '@/data/academics'
+import { academicCalendars, courses, degrees, programmes, sampleAwardees } from '@/data/academics'
 import type {
   Course,
   CourseDetail,
@@ -7,8 +7,9 @@ import type {
   DepartmentDetail,
   DepartmentWithCourses,
   Programme,
+  StudentAwardee,
 } from '@/types/academics'
-import type { AcademicCalendar } from '@/types/calendar'
+import type { AcademicCalendar, AcademicYear } from '@/types/calendar'
 import { ApiError, api } from './api'
 
 // Mock-only helper: a department's courses, each with its programme and degree attached. Still used by the pages that
@@ -59,8 +60,27 @@ export async function getCoursesByDegree(degreeId: DegreeId): Promise<Department
     .filter((item) => item.courses.length > 0)
 }
 
-// The academic calendar of the current year: holidays, exams, meetings and events.
-// Backend later: GET /api/academic-calendar
-export async function getAcademicCalendar(): Promise<AcademicCalendar> {
-  return academicCalendar
+// A department's student awardees (ranks, medals, prizes), the latest first.
+// Backend later: GET /api/departments/:slug/awardees. Until then every department shows the same sample students, with
+// its own name and one of its own programmes (UG or PG, as each sample student's level says).
+export async function getDepartmentAwardees(department: DepartmentDetail): Promise<StudentAwardee[]> {
+  const programmeAt = (level: DegreeId) =>
+    department.courses.find((course) => course.degree.id === level)?.name ?? department.courses[0]?.name
+  return sampleAwardees.map(({ level, ...awardee }) => ({
+    ...awardee,
+    department: department.title,
+    programme: programmeAt(level),
+  }))
+}
+
+// The academic years that have a calendar, the latest first: just their names and first months, for the year switcher.
+// Backend later: GET /api/academic-calendar/years
+export async function getAcademicYears(): Promise<AcademicYear[]> {
+  return academicCalendars.map(({ year, firstMonth }) => ({ year, firstMonth }))
+}
+
+// One academic year's calendar (e.g. "2026-2027"): holidays, exams, meetings and events. Null if it has none.
+// Backend later: GET /api/academic-calendar/:year
+export async function getAcademicCalendar(year: string): Promise<AcademicCalendar | null> {
+  return academicCalendars.find((calendar) => calendar.year === year) ?? null
 }

@@ -1,4 +1,4 @@
-import type { CalendarEntry } from '@/types/calendar'
+import type { AcademicYear, CalendarEntry } from '@/types/calendar'
 
 /*
  * Dates are yyyy-mm-dd strings and months yyyy-mm strings throughout: they compare correctly as text, and working in
@@ -30,6 +30,19 @@ export const isSunday = (isoDate: string) => weekdayOf(isoDate) === 0
 export function monthsFrom(first: string, count: number): string[] {
   const [year, month] = first.split('-').map(Number)
   return Array.from({ length: count }, (_, index) => isoOf(new Date(Date.UTC(year, month - 1 + index, 1))).slice(0, 7))
+}
+
+/**
+ * The academic year to open: the one today falls in, otherwise the latest that has begun, otherwise the earliest
+ * (`years` latest first).
+ */
+export function currentAcademicYear(years: AcademicYear[], today: string): AcademicYear | undefined {
+  const month = today.slice(0, 7)
+  return (
+    years.find((year) => monthsFrom(year.firstMonth, 12).includes(month)) ??
+    years.find((year) => year.firstMonth <= month) ??
+    years[years.length - 1]
+  )
 }
 
 /** Every date of a month, in order. */

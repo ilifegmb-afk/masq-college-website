@@ -18,6 +18,8 @@ interface CalendarMonthProps {
   today: string
   /** The day the keyboard is on: Tab reaches the month on this day, and the arrow keys move it. */
   selected: string
+  /** Whether the selected day is shown in a day panel beside the calendar, so it is ringed (and a click shows it there). */
+  markSelected: boolean
   /** 1 when moving to a later month (the page flips up), -1 to an earlier one (the earlier page flips down). */
   direction: 1 | -1
   canGoBack: boolean
@@ -41,9 +43,6 @@ const TURNED_UP = 'rotateX(100deg)'
 /** Every month is drawn as six weeks, so the page keeps the same height from month to month. */
 const WEEKS = 6
 
-/** The most entries a day lists (on larger screens); any more are counted as "+N more". */
-const MAX_SHOWN = 2
-
 /** Arrow keys move the selected day: a day to either side, or a week up or down. */
 const keySteps: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }
 
@@ -52,17 +51,18 @@ const keySteps: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp
  * below. The page has the month's name with Today / previous / next buttons on a brand-gradient band, the days of the
  * week (Sunday first) and a box for each day, then a legend. Changing month turns the page over the spiral.
  *
- * The days form one grid divided by thin lines, and each day reads on its own: its date at the top left with a word
- * beside it when it matters ("Holiday", "Today"), then what is on, written out in plain text, each entry with a thin
- * coloured rule on its left: brand blue, green for a holiday, gold with a star for a special day (College Day,
- * Graduation Day...). Sundays are grey and holidays tinted light green. Phones, too narrow for titles, show a short
- * coloured line per entry under the date. Clicking a day opens its description in a popup.
+ * The days form one compact grid divided by thin lines: each day its date in the middle and a short coloured mark under
+ * it for each thing on (brand blue, green for a holiday, gold for a special day). Today is filled with the brand
+ * gradient, a band of light sweeping across it now and then (as across the logo in the header); Sundays are grey and
+ * holidays tinted light green. Clicking a day shows what is on in the day panel beside the calendar (the day is ringed),
+ * or in a popup where there is no panel.
  */
 export function CalendarMonth({
   month,
   byDate,
   today,
   selected,
+  markSelected,
   direction,
   canGoBack,
   canGoForward,
@@ -136,13 +136,14 @@ export function CalendarMonth({
 
   return (
     // Room above the page for the spiral, and below it for the pad's next sheets.
-    <div className="relative isolate pt-4 pb-3">
+    // Grows to the height it is given (the page fills the screen), its six weeks sharing the room equally.
+    <div className="relative isolate flex min-h-0 flex-1 flex-col pt-4 pb-3">
       <span aria-hidden className="absolute inset-x-2 top-6 bottom-1.5 -z-10 rounded-2xl border border-line bg-white shadow-sm sm:inset-x-3" />
       <span aria-hidden className="absolute inset-x-4 top-8 bottom-0 -z-20 rounded-2xl border border-line bg-surface sm:inset-x-6" />
       <Spiral />
 
       {/* A long perspective: the page tilts towards the viewer only a little as it turns, staying within its column. */}
-      <div className="relative" style={{ perspective: '4500px' }}>
+      <div className="relative flex min-h-0 flex-1 flex-col" style={{ perspective: '4500px' }}>
         <AnimatePresence mode="popLayout" initial={false} custom={direction}>
           <motion.div
             key={month}
@@ -153,18 +154,18 @@ export function CalendarMonth({
             exit="exit"
             // Hinged along its top edge, under the spiral.
             style={{ transformOrigin: '50% 0%', backfaceVisibility: 'hidden' }}
-            className="w-full overflow-hidden rounded-2xl border border-line bg-white shadow-lg shadow-heading/10"
+            className="flex min-h-0 w-full flex-1 flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-lg shadow-heading/10"
           >
             {/* The page's top band, under the spiral: the month, with Today / previous / next. */}
-            <div className="flex items-center justify-between gap-3 bg-linear-to-r from-primary to-secondary px-4 pt-8 pb-4 sm:px-6">
-              <h2 className="text-lg text-white sm:text-2xl">{dateAs(month, { month: 'long', year: 'numeric' })}</h2>
+            <div className="flex items-center justify-between gap-3 bg-linear-to-r from-primary to-secondary px-4 pt-7 pb-2.5 sm:px-6">
+              <h2 className="text-lg text-white">{dateAs(month, { month: 'long', year: 'numeric' })}</h2>
               <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
                 {onToday && (
                   <button
                     type="button"
                     onClick={onToday}
                     disabled={today.startsWith(month)}
-                    className="h-9 rounded-full border border-white/45 px-3 text-sm font-semibold text-white transition-colors hover:bg-white hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:pointer-events-none disabled:opacity-50 sm:px-4"
+                    className="h-8 rounded-full border border-white/45 px-3 text-sm font-semibold text-white transition-colors hover:bg-white hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:pointer-events-none disabled:opacity-50 sm:px-4"
                   >
                     Today
                   </button>
@@ -178,13 +179,13 @@ export function CalendarMonth({
               </div>
             </div>
 
-            <div className="p-2 sm:p-4">
+            <div className="flex min-h-0 flex-1 flex-col p-1.5 sm:p-2.5">
               <div
                 ref={gridRef}
                 role="group"
                 aria-label={dateAs(month, { month: 'long', year: 'numeric' })}
                 onKeyDown={onKeyDown}
-                className="overflow-hidden rounded-xl border border-line"
+                className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-line"
               >
                 {/* The days of the week, as the grid's top row: centred on phones, lined up with the dates from sm. */}
                 <div aria-hidden className="grid grid-cols-7 bg-surface/70">
@@ -192,7 +193,7 @@ export function CalendarMonth({
                     <span
                       key={weekday}
                       className={cn(
-                        'py-2 text-center text-[0.7rem] font-semibold tracking-wider uppercase sm:px-3 sm:text-left',
+                        'py-1.5 text-center text-[0.7rem] font-semibold tracking-wider uppercase',
                         index === 0 ? 'text-slate-400' : 'text-body',
                       )}
                     >
@@ -203,7 +204,7 @@ export function CalendarMonth({
                 </div>
 
                 {weeks.map((week) => (
-                  <div key={week[0]} className="grid grid-cols-7 border-t border-line">
+                  <div key={week[0]} className="grid min-h-0 flex-1 grid-cols-7 grid-rows-1 border-t border-line">
                     {week.map((day) =>
                       day.startsWith(month) ? (
                         <DayBox
@@ -211,6 +212,7 @@ export function CalendarMonth({
                           day={day}
                           entries={byDate.get(day) ?? []}
                           isToday={day === today}
+                          isShown={markSelected && day === selected}
                           tabbable={day === focusDay}
                           onSelect={onSelect}
                         />
@@ -227,9 +229,9 @@ export function CalendarMonth({
             {/* What the colours mean. */}
             <ul
               aria-label="Legend"
-              className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-line bg-surface/60 px-4 py-3 text-xs font-medium text-body sm:px-6"
+              className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-line bg-surface/60 px-4 py-2 text-xs font-medium text-body sm:px-6"
             >
-              <LegendItem swatch="rounded-full bg-primary">Today</LegendItem>
+              <LegendItem swatch="rounded-[4px] bg-linear-to-br from-primary to-secondary shadow-sm shadow-primary/40">Today</LegendItem>
               <LegendItem swatch="rounded border border-slate-200 bg-slate-50">Sunday</LegendItem>
               <LegendItem swatch="rounded border border-emerald-200 bg-emerald-50">Holiday</LegendItem>
               <li className="inline-flex items-center gap-1.5">
@@ -264,55 +266,63 @@ function Spiral() {
   )
 }
 
-/** A day's size: on larger screens, room for its date line and two entries of up to two lines each. */
-const DAY_SIZE = 'min-h-14 p-1 sm:min-h-28 sm:p-2'
-const DATE_SIZE = 'grid size-6 shrink-0 place-items-center rounded-full text-sm font-semibold sm:size-7'
+/** A day's least size. The weeks share whatever height the screen gives the month (from sm), so most days are taller. */
+const DAY_SIZE = 'min-h-14 p-1 sm:min-h-12'
 
 interface DayBoxProps {
   day: string
   entries: CalendarEntry[]
   isToday: boolean
+  /** The day shown in the day panel beside the calendar (ringed); false where there is no panel. */
+  isShown: boolean
   tabbable: boolean
   onSelect: (date: string, open?: boolean) => void
 }
 
-/** A day's background, by kind of day: light green for a holiday, grey for a Sunday, a faint blue for today, else white. */
+/**
+ * A day's background and date colour, by kind of day: light green for a holiday, grey for a Sunday, else white. Today
+ * (whatever else it is) stays white around its own gradient tile (see DayBox).
+ */
 const surfaces = {
+  today: 'bg-white',
   holiday: 'bg-emerald-50/70 hover:bg-emerald-50',
   sunday: 'bg-slate-50/80 hover:bg-slate-100/70',
-  today: 'bg-primary/5 hover:bg-primary/8',
   plain: 'bg-white hover:bg-primary/4',
 }
-/** The colour of its date (today's is white, in the brand-coloured circle). */
-const dateColours = { holiday: 'text-emerald-700', sunday: 'text-slate-400', today: '', plain: 'text-heading' }
-
-/** Each kind of entry: its rule and text on larger screens, and its short line on phones. */
-const entryStyles: Record<EntryTone, { rule: string; text: string; line: string }> = {
-  event: { rule: 'border-primary/60', text: 'text-heading', line: 'bg-primary/50' },
-  holiday: { rule: 'border-emerald-500', text: 'text-emerald-800', line: 'bg-emerald-400' },
-  special: { rule: 'border-amber-400', text: 'text-amber-900', line: 'bg-amber-400' },
+const dateColours = {
+  today: 'text-white',
+  holiday: 'text-emerald-700',
+  sunday: 'text-slate-400',
+  plain: 'text-heading',
 }
 
+/** Each kind of entry's short mark under the date (white on today's gradient). */
+const marks: Record<EntryTone, string> = { event: 'bg-primary/55', holiday: 'bg-emerald-400', special: 'bg-amber-400' }
+
+/** The most marks a day shows; days hardly ever have more. */
+const MAX_MARKS = 3
+
 /**
- * One day of the grid, readable on its own: the date at the top left with "Holiday" or "Today" beside it (on wide
- * screens), then up to two of its entries written out (two lines each at most), a special day's with a gold star, and
- * "+N more" when there are others. Phones show a short coloured line per entry under the date instead.
+ * One day of the grid, kept small: its date in the middle, and under it a short coloured mark for each thing on that
+ * day (brand blue, green for a holiday, gold for a special day, which also gets a small star in its corner). What the
+ * marks stand for is told in the day panel beside the calendar, or in a popup where there is no panel.
+ *
+ * Today sits on a raised tile inside its cell: the brand gradient with a soft glow and a light corner, a band of light
+ * sweeping across it now and then (as across the college logo in the header), and its date large and bold in white.
  */
-function DayBox({ day, entries, isToday, tabbable, onSelect }: DayBoxProps) {
+function DayBox({ day, entries, isToday, isShown, tabbable, onSelect }: DayBoxProps) {
   const { dateAs } = useFormatters()
   const sunday = isSunday(day)
   const holiday = entries.some((entry) => entry.holiday)
-  const tone = holiday ? 'holiday' : sunday ? 'sunday' : isToday ? 'today' : 'plain'
-  const word = holiday ? 'Holiday' : isToday ? 'Today' : null
-  const shown = entries.slice(0, MAX_SHOWN)
-  const more = entries.length - shown.length
+  const special = entries.some((entry) => entry.special)
+  const tone = isToday ? 'today' : holiday ? 'holiday' : sunday ? 'sunday' : 'plain'
 
   // What the day shows, in words, for screen readers.
   const label = [
     dateAs(day, { weekday: 'long', day: 'numeric', month: 'long' }),
     isToday && 'today',
-    sunday && !holiday && 'Sunday holiday',
-    entries.some((entry) => entry.special) && 'special day',
+    holiday ? 'holiday' : sunday && 'Sunday holiday',
+    special && 'special day',
     ...entries.map((entry) => entry.title),
   ]
     .filter(Boolean)
@@ -324,58 +334,59 @@ function DayBox({ day, entries, isToday, tabbable, onSelect }: DayBoxProps) {
       data-date={day}
       tabIndex={tabbable ? 0 : -1}
       onClick={() => onSelect(day, true)}
-      aria-haspopup="dialog"
+      aria-haspopup={isShown ? undefined : 'dialog'}
       aria-current={isToday ? 'date' : undefined}
       aria-label={label}
+      title={entries.map((entry) => entry.title).join('\n') || undefined}
       className={cn(
-        'flex min-w-0 cursor-pointer flex-col border-l border-line text-left transition-colors duration-200 first:border-l-0 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary',
+        'group relative isolate flex min-w-0 cursor-pointer flex-col items-center justify-center gap-1.5 overflow-hidden border-l border-line transition duration-200 first:border-l-0 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary',
         DAY_SIZE,
         surfaces[tone],
       )}
     >
-      <span aria-hidden className="flex items-center justify-center gap-1 sm:justify-between">
-        <span className={cn(DATE_SIZE, isToday ? 'bg-primary text-white' : dateColours[tone])}>{Number(day.slice(8))}</span>
-        {word && (
-          <span className={cn('hidden truncate text-[0.62rem] font-semibold tracking-wide uppercase lg:inline', holiday ? 'text-emerald-700' : 'text-primary')}>
-            {word}
-          </span>
+      {/* Today's tile, behind the date. When it is the day open in the day panel, a thin ring around it. */}
+      {isToday && (
+        <span
+          aria-hidden
+          className={cn(
+            'pointer-events-none absolute inset-1 -z-10 overflow-hidden rounded-xl bg-linear-to-br from-primary to-secondary shadow-lg shadow-primary/35 transition duration-200 group-hover:brightness-110',
+            isShown && 'ring-2 ring-primary/40 ring-offset-2 ring-offset-white',
+          )}
+        >
+          {/* A soft light in the top corner, for depth. */}
+          <span className="absolute inset-0 bg-[radial-gradient(circle_at_15%_0%,rgb(255_255_255/0.28),transparent_55%)]" />
+          {/* The band of light, as across the college logo in the header. */}
+          <span className="absolute inset-y-0 -left-1/3 w-1/3 -skew-x-12 animate-logo-shine bg-linear-to-r from-transparent via-white/35 to-transparent motion-reduce:hidden" />
+        </span>
+      )}
+
+      {/* Any other day open in the day panel: a ring inside its edge. */}
+      {isShown && !isToday && <span aria-hidden className="pointer-events-none absolute inset-1 rounded-lg ring-2 ring-primary/70" />}
+
+      {special && (
+        <FiStar
+          aria-hidden
+          className={cn('absolute top-1.5 right-1.5 size-3', isToday ? 'fill-amber-300 text-amber-200' : 'fill-amber-400 text-amber-500')}
+        />
+      )}
+
+      <span
+        aria-hidden
+        className={cn(
+          'grid place-items-center',
+          isToday ? 'text-lg leading-none font-bold sm:text-2xl' : 'text-sm font-semibold sm:text-base',
+          dateColours[tone],
         )}
+      >
+        {Number(day.slice(8))}
       </span>
 
-      {/* Phones: a short coloured line for each entry (up to three). */}
-      {entries.length > 0 && (
-        <span aria-hidden className="mt-1 flex flex-col items-center gap-0.5 sm:hidden">
-          {entries.slice(0, 3).map((entry) => (
-            <span key={entry.id} className={cn('h-1 w-5 rounded-full', entryStyles[entryTone(entry)].line)} />
-          ))}
-        </span>
-      )}
-
-      {/* Larger screens: the entries written out, each with a thin coloured rule on its left. */}
-      {entries.length > 0 && (
-        <span aria-hidden className="mt-1.5 hidden flex-col gap-1 sm:flex">
-          {shown.map((entry) => {
-            const style = entryStyles[entryTone(entry)]
-            return (
-              // A special day's star follows its title, in the line of text, so the title keeps the full width; long
-              // words are hyphenated if they must break, never cut anywhere.
-              <span
-                key={entry.id}
-                lang="en"
-                className={cn(
-                  'line-clamp-2 border-l-2 pl-1.5 text-[0.72rem] leading-snug font-medium hyphens-auto lg:text-[0.78rem]',
-                  style.rule,
-                  style.text,
-                )}
-              >
-                {entry.title}
-                {entry.special && <FiStar className="ml-1 inline size-3 -translate-y-px fill-amber-400 text-amber-500" />}
-              </span>
-            )
-          })}
-          {more > 0 && <span className="pl-2 text-[0.68rem] font-semibold text-body">+{more} more</span>}
-        </span>
-      )}
+      {/* A short mark for each entry (always a little room for them, so the dates line up). */}
+      <span aria-hidden className="flex h-1 items-center gap-1">
+        {entries.slice(0, MAX_MARKS).map((entry) => (
+          <span key={entry.id} className={cn('h-1 w-3 rounded-full sm:w-4', isToday ? 'bg-white/85' : marks[entryTone(entry)])} />
+        ))}
+      </span>
     </button>
   )
 }
@@ -383,8 +394,9 @@ function DayBox({ day, entries, isToday, tabbable, onSelect }: DayBoxProps) {
 /** A day of the month before or after: faint and not clickable, filling the six weeks. */
 function OtherMonthDay({ day }: { day: string }) {
   return (
-    <span aria-hidden className={cn('flex flex-col items-center border-l border-line bg-surface/40 first:border-l-0 sm:items-start', DAY_SIZE)}>
-      <span className={cn(DATE_SIZE, 'text-body/35')}>{Number(day.slice(8))}</span>
+    <span aria-hidden className={cn('flex flex-col items-center justify-center gap-1.5 border-l border-line bg-surface/40 first:border-l-0', DAY_SIZE)}>
+      <span className="text-sm font-semibold text-body/35 sm:text-base">{Number(day.slice(8))}</span>
+      <span className="h-1" />
     </span>
   )
 }
@@ -396,7 +408,7 @@ function RoundButton({ label, disabled, onClick, children }: { label: string; di
       aria-label={label}
       disabled={disabled}
       onClick={onClick}
-      className="grid size-9 place-items-center rounded-full bg-white/15 text-lg text-white transition-colors hover:bg-white hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:pointer-events-none disabled:opacity-35"
+      className="grid size-8 place-items-center rounded-full bg-white/15 text-lg text-white transition-colors hover:bg-white hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:pointer-events-none disabled:opacity-35"
     >
       {children}
     </button>

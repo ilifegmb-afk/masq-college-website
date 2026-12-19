@@ -1,9 +1,10 @@
 import type { ComponentType } from 'react'
 import type { IconType } from 'react-icons'
-import { FiActivity, FiBookOpen, FiInfo, FiLayers, FiMonitor, FiUsers } from 'react-icons/fi'
+import { FiActivity, FiAward, FiBookOpen, FiInfo, FiLayers, FiMonitor, FiUsers } from 'react-icons/fi'
 import type { DepartmentDetail } from '@/types/academics'
 import { DepartmentAbout } from './DepartmentAbout'
 import { DepartmentActivities } from './DepartmentActivities'
+import { DepartmentAwardees } from './DepartmentAwardees'
 import { DepartmentELearning } from './DepartmentELearning'
 import { DepartmentFaculty } from './DepartmentFaculty'
 import { DepartmentInfrastructure } from './DepartmentInfrastructure'
@@ -27,5 +28,6 @@ export const departmentSections: DepartmentSection[] = [
   { id: 'programmes', label: 'Programmes', icon: FiBookOpen, view: DepartmentProgrammes },
   { id: 'e-learning', label: 'E-Learning', icon: FiMonitor, view: DepartmentELearning },
   { id: 'activities', label: 'Activities', icon: FiActivity, view: DepartmentActivities },
+  { id: 'awardees', label: 'Student Awardees', icon: FiAward, view: DepartmentAwardees },
   { id: 'infrastructure', label: 'Infrastructure', icon: FiLayers, view: DepartmentInfrastructure },
 ]
