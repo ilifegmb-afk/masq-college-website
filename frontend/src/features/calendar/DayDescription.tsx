@@ -30,7 +30,7 @@ export function DayDescription({ date, entries, today, open, onClose }: DayDescr
     <Modal open={open} onClose={onClose} labelledBy={TITLE_ID} size="lg">
       {/* Scrolls inside when a day has more than the screen holds. */}
       <div className="max-h-[calc(100svh-2rem)] overflow-y-auto">
-        <motion.div variants={modalItem} className="flex items-center justify-between gap-3 border-b border-line px-5 py-3 sm:px-6">
+        <motion.div variants={modalItem} className="flex items-center justify-between gap-3 border-b border-line px-4 py-2">
           <PanelLabel />
           <button
             type="button"
@@ -49,7 +49,7 @@ export function DayDescription({ date, entries, today, open, onClose }: DayDescr
 
 /** "Day description", over the popup and the day panel. */
 export function PanelLabel() {
-  return <p className="text-[0.7rem] font-semibold tracking-[0.16em] text-primary uppercase">Day description</p>
+  return <p className="text-[0.65rem] font-semibold tracking-[0.16em] text-primary uppercase">Day description</p>
 }
 
 interface DayDetailsProps {
@@ -84,7 +84,7 @@ const headerTints = {
  * One day described, in the popup or in the panel beside the calendar. A header, softly tinted by the kind of day: the
  * date in a coloured tile (gradient for today, light green for a holiday, soft gold for a special day, grey for a
  * Sunday) beside the weekday and the full date, then small labels: Today, Working day / Holiday / Sunday holiday, and
- * Special day. Under it, "What's on": each entry as a card with an icon for its kind, its title, its dates when it runs
+ * Special day. Under it, each entry as a card with an icon for its kind, its title, its dates when it runs
  * over several days, and its description; a day with nothing on says what kind of day it is.
  */
 export function DayDetails({ date, entries, today, titleId, className }: DayDetailsProps) {
@@ -103,21 +103,21 @@ export function DayDetails({ date, entries, today, titleId, className }: DayDeta
 
   return (
     <div className={className}>
-      <motion.div variants={modalItem} className={cn('border-b border-line bg-linear-to-br px-5 py-5 sm:px-6', headerTints[tone])}>
-        <div className="flex items-center gap-4">
-          <div aria-hidden className={cn('grid size-16 shrink-0 place-content-center rounded-2xl text-center', tileStyles[tone])}>
-            <span className="text-2xl leading-none font-bold">{Number(date.slice(8))}</span>
-            <span className="mt-1 text-[0.65rem] font-semibold tracking-wider uppercase">{dateAs(date, { month: 'short' })}</span>
+      <motion.div variants={modalItem} className={cn('flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-line bg-linear-to-br px-4 py-2.5', headerTints[tone])}>
+        <div className="flex items-center gap-3">
+          <div aria-hidden className={cn('grid size-11 shrink-0 place-content-center rounded-xl text-center', tileStyles[tone])}>
+            <span className="text-base leading-none font-bold">{Number(date.slice(8))}</span>
+            <span className="mt-0.5 text-[0.55rem] leading-none font-semibold tracking-wider uppercase">{dateAs(date, { month: 'short' })}</span>
           </div>
           <div className="min-w-0">
-            <p className="text-sm font-semibold text-primary">{dateAs(date, { weekday: 'long' })}</p>
-            <h2 id={titleId} className="text-xl leading-tight sm:text-2xl">
+            <p className="text-xs font-semibold text-primary">{dateAs(date, { weekday: 'long' })}</p>
+            <h2 id={titleId} className="text-base leading-tight">
               {dateAs(date, { day: 'numeric', month: 'long', year: 'numeric' })}
             </h2>
           </div>
         </div>
 
-        <p className="mt-4 flex flex-wrap items-center gap-1.5">
+        <p className="flex flex-wrap items-center gap-1.5 sm:ml-auto">
           {isToday && <Chip className="bg-linear-to-r from-primary to-secondary text-white">Today</Chip>}
           <Chip className={status.className}>{status.label}</Chip>
           {special && (
@@ -129,10 +129,9 @@ export function DayDetails({ date, entries, today, titleId, className }: DayDeta
         </p>
       </motion.div>
 
-      <motion.div variants={modalItem} className="px-5 py-5 sm:px-6">
-        <h3 className="text-[0.7rem] font-semibold tracking-[0.16em] text-body uppercase">What&rsquo;s on</h3>
+      <motion.div variants={modalItem} className="px-4 py-3">
         {entries.length > 0 ? (
-          <ul className="mt-3 space-y-2.5">
+          <ul className="space-y-2">
             {entries.map((entry) => (
               <EntryItem key={entry.id} entry={entry} />
             ))}
@@ -147,7 +146,7 @@ export function DayDetails({ date, entries, today, titleId, className }: DayDeta
 
 function Chip({ className, children }: { className: string; children: ReactNode }) {
   return (
-    <span className={cn('inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[0.7rem] leading-none font-semibold', className)}>
+    <span className={cn('inline-flex items-center gap-1 rounded-full px-2 py-1 text-[0.65rem] leading-none font-semibold', className)}>
       {children}
     </span>
   )
@@ -177,19 +176,19 @@ function EntryItem({ entry }: { entry: CalendarEntry }) {
       : null
 
   return (
-    <li className={cn('flex gap-3.5 rounded-xl border p-3.5 shadow-xs', style.card)}>
-      <span aria-hidden className={cn('grid size-9 shrink-0 place-items-center rounded-lg text-base', style.iconTile)}>
+    <li className={cn('flex gap-2.5 rounded-lg border p-2.5 shadow-xs', style.card)}>
+      <span aria-hidden className={cn('grid size-7 shrink-0 place-items-center rounded-md text-sm', style.iconTile)}>
         <Icon />
       </span>
       <div className="min-w-0 flex-1">
-        <p className="leading-snug font-semibold text-heading">{entry.title}</p>
+        <p className="text-sm leading-snug font-semibold text-heading">{entry.title}</p>
         {range && (
-          <p className="mt-1 flex items-center gap-1.5 text-xs font-medium text-body">
+          <p className="mt-0.5 flex items-center gap-1.5 text-[0.7rem] font-medium text-body">
             <FiCalendar aria-hidden className="size-3 shrink-0" />
             {range}
           </p>
         )}
-        {entry.description && <p className="mt-1.5 text-sm leading-relaxed text-body">{entry.description}</p>}
+        {entry.description && <p className="mt-1 text-xs leading-normal text-body">{entry.description}</p>}
       </div>
     </li>
   )
@@ -199,12 +198,12 @@ function EntryItem({ entry }: { entry: CalendarEntry }) {
 function NothingOn({ sunday }: { sunday: boolean }) {
   const Icon = sunday ? FiCoffee : FiBookOpen
   return (
-    <div className="mt-3 flex flex-col items-center rounded-xl border border-dashed border-line px-6 py-7 text-center">
-      <span aria-hidden className={cn('grid size-11 place-items-center rounded-full text-lg', sunday ? 'bg-slate-100 text-slate-500' : 'bg-primary/8 text-primary')}>
+    <div className="flex flex-col items-center rounded-lg border border-dashed border-line px-4 py-4 text-center">
+      <span aria-hidden className={cn('grid size-8 place-items-center rounded-full text-sm', sunday ? 'bg-slate-100 text-slate-500' : 'bg-primary/8 text-primary')}>
         <Icon />
       </span>
-      <p className="mt-3 font-semibold text-heading">{sunday ? 'Weekly holiday' : 'Regular working day'}</p>
-      <p className="mt-1 max-w-64 text-sm text-body">
+      <p className="mt-2 text-sm font-semibold text-heading">{sunday ? 'Weekly holiday' : 'Regular working day'}</p>
+      <p className="mt-0.5 text-xs text-body">
         {sunday ? 'The college is closed on Sundays.' : 'Classes as per the timetable. No exams, meetings or events.'}
       </p>
     </div>

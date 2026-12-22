@@ -7,7 +7,6 @@ import { useMediaQuery } from '@/hooks'
 import type { AcademicCalendar, AcademicYear } from '@/types/calendar'
 import { CalendarDownload } from './CalendarDownload'
 import { CalendarMonth } from './CalendarMonth'
-import { CalendarSidebar } from './CalendarSidebar'
 import { DayDescription, DayDetails, PanelLabel } from './DayDescription'
 import { addDays, daysOf, entriesByDate, entriesOfMonth, monthsFrom, todayIso } from './dates'
 
@@ -26,11 +25,11 @@ interface AcademicCalendarViewProps {
 }
 
 /**
- * The academic year's calendar, as the whole page, sized to end at the bottom of the screen so nothing needs scrolling:
- * the academic year and its months (June to May) on the left (a row on top on smaller screens), the open month as a
- * compact calendar, and on wide screens a day panel on the right with what is on the selected day (today at first) and
- * the PDF downloads. A click on a day shows it in the panel; where there is no panel, it opens in a popup, and the
- * downloads sit under the calendar. It opens on the current month (or on the first month, when today is outside this
+ * The academic year's calendar, as the whole page, sized to end at the bottom of the screen: the open month as a wall
+ * calendar, with the month and the academic year chosen in its top band, and on wide screens a day panel on the right
+ * with what is on the selected day (today at first) and the PDF downloads. The panel never scrolls inside: on a very
+ * short screen the row grows with it instead. A click on a day shows it in the panel; where there is no panel, it opens
+ * in a popup, and the downloads sit under the calendar. It opens on the current month (or on the first month, when today is outside this
  * academic year): give it a new key for each year, so another year opens afresh.
  */
 export function AcademicCalendarView({ calendar, years, year, onYearChange }: AcademicCalendarViewProps) {
@@ -99,7 +98,7 @@ export function AcademicCalendarView({ calendar, years, year, onYearChange }: Ac
   const downloads = (
     <>
       {calendar.note && (
-        <p className="flex items-center gap-2 text-xs text-body">
+        <p className="flex items-center gap-1.5 text-[0.7rem] leading-snug text-body">
           <FiInfo aria-hidden className="shrink-0 text-primary" />
           {calendar.note}
         </p>
@@ -113,29 +112,20 @@ export function AcademicCalendarView({ calendar, years, year, onYearChange }: Ac
       {/* Measured here, outside BlurFade, whose fade-in moves its content a little. */}
       <div ref={fitRef} style={fitHeight ? ({ '--calendar-fit': `${fitHeight}px` } as CSSProperties) : undefined}>
         <BlurFade inView={false} delay={0.15}>
-          {/* The page's title; the month list shows it, but hides it from screen readers. */}
+          {/* The page's title, for screen readers: the calendar's top band shows the month and year. */}
           <h1 className="sr-only">{calendar.year} Academic Calendar</h1>
 
-          {/* The month list, the calendar and the day panel take exactly the rest of the screen (from small tablets
-              up), so the page does not scroll to see them; on a very short screen they keep a least height (28rem).
-              min-w-0 lets the columns shrink on narrow screens instead of widening the page. */}
-          <div className="flex flex-col gap-3 sm:h-(--calendar-fit) sm:min-h-112 lg:flex-row lg:gap-5">
-            {/* On desktop a size container: the month list fits itself to the height it is given. */}
-            <aside className="min-w-0 lg:w-64 lg:shrink-0 lg:[container-type:size]">
-              <CalendarSidebar
+          {/* The calendar and the day panel take the rest of the screen (from small tablets up), and at least 28rem or
+              what the day panel needs. min-w-0 lets the calendar shrink on narrow screens instead of widening the page. */}
+          <div className="flex gap-5 sm:min-h-[max(28rem,var(--calendar-fit,0px))]">
+            {/* The calendar takes three parts of the room, the day panel two. */}
+            <div className="flex min-w-0 flex-3 flex-col">
+              <CalendarMonth
                 years={years}
                 year={year}
                 onYearChange={onYearChange}
                 months={months}
-                activeMonth={month}
-                currentMonth={currentMonth}
-                onSelect={(next) => openMonth(next)}
-              />
-            </aside>
-
-            {/* The calendar takes three parts of the room left, the day panel two. */}
-            <div className="flex min-h-0 min-w-0 flex-1 flex-col lg:flex-3">
-              <CalendarMonth
+                onMonthChange={(next) => openMonth(next)}
                 month={month}
                 byDate={byDate}
                 today={today}
@@ -154,10 +144,10 @@ export function AcademicCalendarView({ calendar, years, year, onYearChange }: Ac
             {hasPanel && (
               <section
                 aria-label="Selected day"
-                className="mt-4 mb-3 flex min-h-0 min-w-72 flex-2 flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-lg shadow-heading/10"
+                className="mt-4 mb-3 flex min-w-72 flex-2 flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-lg shadow-heading/10"
               >
                 {/* Stays while the day below changes, so the buttons keep their focus. */}
-                <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-2.5 sm:px-6">
+                <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-1.5">
                   <PanelLabel />
                   <div className="flex items-center gap-1.5">
                     <StepButton label="Previous day" disabled={selected <= firstDay} onClick={() => stepDay(-1)}>
@@ -175,12 +165,12 @@ export function AcademicCalendarView({ calendar, years, year, onYearChange }: Ac
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -6 }}
                     transition={{ duration: 0.2 }}
-                    className="min-h-0 flex-1 overflow-y-auto"
+                    className="flex-1"
                   >
                     <DayDetails date={selected} entries={byDate.get(selected) ?? []} today={today} titleId="day-panel-title" />
                   </motion.div>
                 </AnimatePresence>
-                <div className="space-y-3 border-t border-line bg-surface/60 px-5 py-4">{downloads}</div>
+                <div className="space-y-1.5 border-t border-line bg-surface/60 px-4 py-2">{downloads}</div>
               </section>
             )}
           </div>
@@ -215,7 +205,7 @@ function StepButton({ label, disabled, onClick, children }: { label: string; dis
       aria-label={label}
       disabled={disabled}
       onClick={onClick}
-      className="grid size-8 cursor-pointer place-items-center rounded-full border border-line bg-white text-heading transition-colors hover:border-primary hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:pointer-events-none disabled:opacity-40"
+      className="grid size-7 cursor-pointer place-items-center rounded-full border border-line bg-white text-heading transition-colors hover:border-primary hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:pointer-events-none disabled:opacity-40"
     >
       {children}
     </button>

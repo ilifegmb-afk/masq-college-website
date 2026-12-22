@@ -1,4 +1,4 @@
-import { useState, useSyncExternalStore } from 'react'
+import { useMemo, useState, useSyncExternalStore } from 'react'
 import type { FocusEvent } from 'react'
 import { motion } from 'motion/react'
 import { FiChevronDown, FiChevronRight } from 'react-icons/fi'
@@ -7,6 +7,7 @@ import { AppLink } from '@/components/ui'
 import { cn, pillSpring } from '@/lib'
 import type { AcademicsPanelContent, NavItem } from '@/types/navigation'
 import { AcademicsMenu } from './AcademicsMenu'
+import { activeNavItems } from './activeNavItems'
 import { NavBadge } from './NavBadge'
 import { NavSearchInput } from './NavSearchInput'
 
@@ -29,7 +30,8 @@ interface DesktopNavProps {
 
 export function DesktopNav({ items, academicsPanel }: DesktopNavProps) {
   // Re-mounting the list on every page change closes any dropdown that was left open.
-  const { pathname } = useLocation()
+  const { pathname, search, hash } = useLocation()
+  const activeItems = useMemo(() => activeNavItems(items, { pathname, search, hash }), [items, pathname, search, hash])
   const wide = useSyncExternalStore(subscribeWide, isWide, () => true)
 
   // Below xl the menu is hidden anyway, so it is not built at all: some 300 elements less for a phone to build.
@@ -45,6 +47,7 @@ export function DesktopNav({ items, academicsPanel }: DesktopNavProps) {
           <DesktopNavItem
             key={item.id}
             item={item}
+            activeItems={activeItems}
             level={0}
             alignRight={index >= items.length / 2}
             academicsPanel={academicsPanel}
@@ -57,6 +60,8 @@ export function DesktopNav({ items, academicsPanel }: DesktopNavProps) {
 
 interface DesktopNavItemProps {
   item: NavItem
+  /** The entries of the open page, which keep the hover colours. */
+  activeItems: Set<NavItem>
   level: number
   /** Position inside its dropdown, used to stagger the items as the dropdown opens. */
   index?: number
@@ -74,6 +79,7 @@ interface DesktopNavItemProps {
  */
 function DesktopNavItem({
   item,
+  activeItems,
   level,
   index = 0,
   parentOpen = true,
@@ -85,6 +91,7 @@ function DesktopNavItem({
   const children = item.children ?? []
   const hasChildren = children.length > 0
   const isRoot = level === 0
+  const active = activeItems.has(item)
 
   // Entries marked "searchable" (e.g. Departments) only list the children that match the search box.
   const visibleChildren = children.filter((child) => child.label.toLowerCase().includes(search.trim().toLowerCase()))
@@ -93,9 +100,14 @@ function DesktopNavItem({
     if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false)
   }
 
-  const linkClass = isRoot
-    ? 'relative isolate flex items-center gap-1 whitespace-nowrap rounded-md px-1.5 py-1.5 text-[13px] font-medium text-heading transition-colors hover:text-primary'
-    : 'group/link flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm text-body transition-colors hover:bg-primary/5 hover:text-primary'
+  const linkClass = cn(
+    isRoot
+      ? 'relative isolate flex items-center gap-1 whitespace-nowrap rounded-md px-1.5 py-1.5 text-[13px] font-medium text-heading transition-colors hover:text-primary'
+      : 'group/link flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm text-body transition-colors hover:bg-primary/5 hover:text-primary',
+    // The open page's entry; the gliding highlight takes over its background while the mouse is on it.
+    active && 'text-primary',
+    active && !(isRoot && open) && 'bg-primary/10',
+  )
 
   // Top-level entries share one soft highlight (layoutId), which glides along the bar to the entry under the mouse.
   const hoverHighlight = isRoot && open && (
@@ -150,7 +162,7 @@ function DesktopNavItem({
           )}
         </button>
       ) : (
-        <AppLink href={item.href ?? '#'} {...(item.newTab && { target: '_blank', rel: 'noopener noreferrer' })} className={linkClass}>
+        <AppLink href={item.href ?? '#'} {...(item.newTab && { target: '_blank', rel: 'noopener noreferrer' })} aria-current={active ? 'page' : undefined} className={linkClass}>
           {hoverHighlight}
           <span>{item.label}</span>
           {item.badge && <NavBadge>{item.badge}</NavBadge>}
@@ -180,6 +192,7 @@ function DesktopNavItem({
             <DesktopNavItem
               key={child.id}
               item={child}
+              activeItems={activeItems}
               level={level + 1}
               index={childIndex}
               parentOpen={open}

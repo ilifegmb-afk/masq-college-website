@@ -7,10 +7,11 @@ import { useMediaQuery, usePrefersReducedMotion } from '@/hooks'
 import { cn, daysUntil, easeSmooth, pillSpring } from '@/lib'
 import type { ListSection } from '@/types/common'
 import type { EventItem } from '@/types/home'
+import { EventsSlider } from './EventsSlider'
 
 /**
- * Card widths in the marquee: most of a phone screen (one big card at a time, the next one just peeking in), under
- * half on tablets, about a fifth on big screens. The space between cards is padding on each card's right (see
+ * Card widths in the marquee: most of a phone screen (phones only get the marquee with reduced motion, see
+ * EventsSection), under half on tablets, about a fifth on big screens. The space between cards is padding on each card's right (see
  * ScrollMarquee).
  */
 const cardSlot = 'w-[86vw] pr-4 sm:w-[44vw] sm:pr-4 md:w-[34vw] md:pr-6 lg:w-[27vw] xl:w-[22vw] 2xl:w-[19vw]'
@@ -33,7 +34,7 @@ const filters = [
  * beside "All events" show every event (the default), or only the upcoming or completed ones. The round button after
  * them pauses and restarts the row; on touch screens a finger can also drag it sideways.
  *
- * Phones get one big card to a screen; "All events" sits at the right end of the title's row (as on tablets), and
+ * Phones show one event at a time instead, each holding for a few seconds before the next one comes (see EventsSlider); "All events" sits at the right end of the title's row (as on tablets), and
  * the filters are one full-width switch under the line, with the pause button at its end.
  */
 export function EventsSection({ content }: { content: ListSection<EventItem> }) {
@@ -127,7 +128,9 @@ export function EventsSection({ content }: { content: ListSection<EventItem> }) 
             transition={{ duration: 0.35, ease: easeSmooth }}
           >
             {/* Padding above and below leaves room for the cards' hover shadow. */}
-            {shown.length > 0 ? (
+            {shown.length > 0 && phone && !still ? (
+              <EventsSlider events={shown} paused={paused} />
+            ) : shown.length > 0 ? (
               <ScrollMarquee
                 itemCount={shown.length}
                 secondsPerItem={SECONDS_PER_CARD}

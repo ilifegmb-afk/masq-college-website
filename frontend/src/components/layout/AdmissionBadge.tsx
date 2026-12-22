@@ -4,29 +4,12 @@ import type { TargetAndTransition } from 'motion/react'
 import { FiArrowRight, FiX } from 'react-icons/fi'
 import { useLocation } from 'react-router'
 import { AppLink } from '@/components/ui'
-import { usePrefersReducedMotion, useScrollingDown, useSplashGone } from '@/hooks'
+import { useFloatingBadge, usePrefersReducedMotion, useScrollingDown, useSplashGone } from '@/hooks'
 import { cn, easeSmooth } from '@/lib'
 import type { AdmissionBadgeContent } from '@/types/navigation'
 
-/** Remembers, for the rest of the visit (this browser tab), that the visitor tucked the owl away. */
+/** Remembers, for the rest of the visit (this browser tab), that the visitor tucked the owl away on the home page. */
 const CLOSED_KEY = 'admission-badge-closed'
-
-function wasClosed() {
-  try {
-    return sessionStorage.getItem(CLOSED_KEY) === '1'
-  } catch {
-    return false
-  }
-}
-
-function rememberClosed(closed: boolean) {
-  try {
-    if (closed) sessionStorage.setItem(CLOSED_KEY, '1')
-    else sessionStorage.removeItem(CLOSED_KEY)
-  } catch {
-    // Storage can be blocked (private mode); the owl then simply stands up again on the next page load.
-  }
-}
 
 /**
  * A pose of the whole owl: how far it has sunk (in % of its own height), its tilt, and its squash or stretch
@@ -63,8 +46,8 @@ const leap: TargetAndTransition = {
  *
  * The round × on its cap's corner tucks it away: the owl gives a startled hop and ducks below the screen's bottom edge,
  * leaving just its cap and eyes peeking out (still blinking). Hovering the peeking owl lifts it a little; a click
- * makes it crouch and leap back up, and the "Apply Now" bubble pops up for a moment as it lands. A tucked-away owl
- * stays tucked away for the rest of the visit. With reduced motion nothing moves: the owl fades between its places.
+ * makes it crouch and leap back up, and the "Apply Now" bubble pops up for a moment as it lands. It stands on
+ * the home page only and starts tucked away on every other page (see useFloatingBadge). With reduced motion nothing moves: the owl fades between its places.
  *
  * On phones it is smaller, and it gets out of the way while the visitor reads down the page: scrolling down, it sinks
  * to the same peek (its × fading away), and scrolling back up, it rises again.
@@ -78,9 +61,9 @@ export function AdmissionBadge({ content }: { content: AdmissionBadgeContent }) 
   const { pathname } = useLocation()
   const splashGone = useSplashGone()
   const reducedMotion = usePrefersReducedMotion()
-  const [closed, setClosed] = useState(wasClosed)
-  // After the visitor has closed or opened it once, it moves straight away (not after the page's opening delay).
-  const [touched, setTouched] = useState(false)
+  const { closed, movedBy, setMovedBy, toggle: setTucked } = useFloatingBadge(CLOSED_KEY)
+  // Once it has been closed or opened, it moves straight away (not after the page's opening delay).
+  const touched = movedBy !== 'load'
   // The "Apply Now" bubble: normally on hover, but kept away while the owl leaps back up (the pointer is still on it
   // after the click) and then shown by itself for a moment as it lands.
   const [bubble, setBubble] = useState<'hover' | 'hidden' | 'shown'>('hover')
@@ -96,21 +79,20 @@ export function AdmissionBadge({ content }: { content: AdmissionBadgeContent }) 
   const [wasHidden, setWasHidden] = useState(hidden)
   if (hidden !== wasHidden) {
     setWasHidden(hidden)
-    if (hidden) setTouched(false)
+    setMovedBy('load')
   }
 
   const toggle = (next: boolean) => {
-    setClosed(next)
-    setTouched(true)
-    rememberClosed(next)
+    setTucked(next)
     if (!next) setBubble('hidden')
   }
 
   // Keyboard users carry on from the peeking owl after closing, and from the owl's link after opening it again.
+  // Not when a move to another page did it: that must not take the focus.
   useEffect(() => {
-    if (!touched) return
+    if (movedBy !== 'visitor') return
     boxRef.current?.querySelector<HTMLElement>(closed ? '[data-owl-peek]' : 'a')?.focus()
-  }, [closed, touched])
+  }, [closed, movedBy])
 
   // The greeting bubble, as the owl lands from its leap; then back to showing on hover.
   useEffect(() => {

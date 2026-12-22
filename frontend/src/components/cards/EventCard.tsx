@@ -19,6 +19,8 @@ interface EventCardProps {
   tall?: boolean
   /** A small card (e.g. in a department's Activities tab): a wide, short photo, a smaller title and two lines of description. */
   compact?: boolean
+  /** Leaves the photo out for now, e.g. on a hidden card, so it is not downloaded before it is needed. */
+  skipPhoto?: boolean
   className?: string
 }
 
@@ -31,7 +33,7 @@ interface EventCardProps {
  * The card itself does not move: lifting it would move it out from under a pointer near its edge, which would close
  * and reopen the preview over and over.
  */
-export function EventCard({ event, skipFocus = false, tall = false, compact = false, className }: EventCardProps) {
+export function EventCard({ event, skipFocus = false, tall = false, compact = false, skipPhoto = false, className }: EventCardProps) {
   const { dateParts } = useFormatters()
   const { day, month } = dateParts(event.date)
   const soon = countdown(daysUntil(event.date))
@@ -87,13 +89,16 @@ export function EventCard({ event, skipFocus = false, tall = false, compact = fa
 
         <div className="flex flex-1 flex-col rounded-[10.5px] bg-white p-2">
           <div className={cn('relative overflow-hidden rounded-lg bg-surface', compact ? 'aspect-video' : 'aspect-4/3')}>
-            <img
-              src={event.imageUrl}
-              alt=""
-              loading="lazy"
-              draggable={false}
-              className="h-full w-full object-cover transition-transform duration-700 ease-smooth group-hover:scale-110"
-            />
+            {!skipPhoto && (
+              <img
+                src={event.imageUrl}
+                alt=""
+                loading="lazy"
+                decoding="async"
+                draggable={false}
+                className="h-full w-full object-cover transition-transform duration-700 ease-smooth group-hover:scale-110"
+              />
+            )}
             {/* A band of light that crosses the photo once on hover. */}
             <span
               aria-hidden

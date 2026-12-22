@@ -8,7 +8,7 @@ import { academicCalendar2025 } from './calendar2025'
 const academicCalendar2026: AcademicCalendar = {
   year: '2026-2027',
   firstMonth: '2026-06',
-  note: 'Dates may change. Any change is announced on the noticeboard.',
+  note: '',
   entries: [
     // June 2026
     {

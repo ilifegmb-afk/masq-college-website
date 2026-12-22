@@ -12,7 +12,8 @@ interface CalendarDownloadProps {
   months: string[]
   /** The month open on the page. */
   month: string
-  /** Where the label and buttons line up from tablets up: at the right (under the calendar) or the left (in a panel). */
+  /** Where the label and buttons line up from tablets up: at the right (under the calendar) or the left, small and
+   *  on one line (in the day panel). */
   align?: 'start' | 'end'
 }
 
@@ -47,10 +48,13 @@ export function CalendarDownload({ calendar, months, month, align = 'end' }: Cal
   const icon = (which: 'month' | 'year') =>
     busy === which ? <FiLoader aria-hidden className="animate-spin" /> : <FiDownload aria-hidden />
 
-  // The label over the two buttons: side by side from tablets up, one under the other (full width) on phones.
+  const compact = align === 'start'
+  const buttonStyle = cn('disabled:pointer-events-none disabled:opacity-60', compact && 'px-3! py-1.5! text-xs!')
+
+  // The label over (in the day panel, beside) the two buttons: side by side from tablets up, one under the other (full width) on phones.
   return (
-    <div className={cn('flex flex-col gap-2', align === 'end' && 'sm:items-end')}>
-      <p className="text-sm font-semibold text-heading">Download as PDF (A4)</p>
+    <div className={cn('flex gap-2', compact ? 'flex-wrap items-center' : 'flex-col sm:items-end')}>
+      <p className={cn('font-semibold text-heading', compact ? 'text-xs' : 'text-sm')}>Download as PDF (A4)</p>
       <div
         className={cn('grid grid-cols-1 gap-2 sm:flex sm:flex-wrap', align === 'end' && 'sm:justify-end')}
         onPointerEnter={() => void loadPdf()}
@@ -62,7 +66,7 @@ export function CalendarDownload({ calendar, months, month, align = 'end' }: Cal
           disabled={busy !== undefined}
           onClick={() => void download('month')}
           aria-label={`Download ${monthName} as a PDF`}
-          className="disabled:pointer-events-none disabled:opacity-60"
+          className={buttonStyle}
         >
           {icon('month')}
           {monthName}
@@ -72,7 +76,7 @@ export function CalendarDownload({ calendar, months, month, align = 'end' }: Cal
           disabled={busy !== undefined}
           onClick={() => void download('year')}
           aria-label={`Download the full academic year ${calendar.year} as a PDF, ${months.length} pages`}
-          className="disabled:pointer-events-none disabled:opacity-60"
+          className={buttonStyle}
         >
           {icon('year')}
           Full year ({months.length} pages)

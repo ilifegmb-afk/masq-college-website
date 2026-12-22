@@ -1,16 +1,23 @@
-import { useRef } from 'react'
+import { useEffect, useId, useRef } from 'react'
 import type { KeyboardEvent, ReactNode } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import type { Variants } from 'motion/react'
-import { FiChevronLeft, FiChevronRight, FiStar } from 'react-icons/fi'
-import { useFormatters, usePrefersReducedMotion } from '@/hooks'
+import { FiChevronDown, FiChevronLeft, FiChevronRight, FiStar } from 'react-icons/fi'
+import { useFormatters, useMediaQuery, usePrefersReducedMotion } from '@/hooks'
 import { cn } from '@/lib'
-import type { CalendarEntry } from '@/types/calendar'
+import type { AcademicYear, CalendarEntry } from '@/types/calendar'
 import { addDays, daysOf, isSunday, weekdayOf } from './dates'
 import { entryTone } from './entryTone'
 import type { EntryTone } from './entryTone'
 
 interface CalendarMonthProps {
+  /** Every academic year with a calendar (the latest first), and the one shown, e.g. "2026-2027". */
+  years: AcademicYear[]
+  year: string
+  onYearChange: (year: string) => void
+  /** The months of the academic year (June to May), as yyyy-mm. */
+  months: string[]
+  onMonthChange: (month: string) => void
   /** The month shown, as yyyy-mm. */
   month: string
   /** Each date of the month that has something on it, with its entries (a holiday first). */
@@ -48,7 +55,8 @@ const keySteps: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp
 
 /**
  * One month as a page of a wall calendar, bound by a wire spiral along its top with the pad's next sheets peeking out
- * below. The page has the month's name with Today / previous / next buttons on a brand-gradient band, the days of the
+ * below. The page has a brand-gradient band to choose the month and the academic year (two dropdowns, and Today /
+ * previous / next buttons), the days of the
  * week (Sunday first) and a box for each day, then a legend. Changing month turns the page over the spiral.
  *
  * The days form one compact grid divided by thin lines: each day its date in the middle and a short coloured mark under
@@ -58,6 +66,11 @@ const keySteps: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp
  * or in a popup where there is no panel.
  */
 export function CalendarMonth({
+  years,
+  year,
+  onYearChange,
+  months,
+  onMonthChange,
   month,
   byDate,
   today,
@@ -72,7 +85,18 @@ export function CalendarMonth({
 }: CalendarMonthProps) {
   const { dateAs } = useFormatters()
   const reducedMotion = usePrefersReducedMotion()
+  // Phones: short names in the two dropdowns, so the whole top band stays on one line.
+  const phone = useMediaQuery('(max-width: 639px)')
   const gridRef = useRef<HTMLDivElement>(null)
+  const rootRef = useRef<HTMLDivElement>(null)
+
+  // The month dropdown is on the page that turns away, so the new page's dropdown takes over the focus.
+  const monthPicked = useRef(false)
+  useEffect(() => {
+    if (!monthPicked.current) return
+    monthPicked.current = false
+    rootRef.current?.querySelector<HTMLSelectElement>(`select[data-month="${month}"]`)?.focus({ preventScroll: true })
+  }, [month])
 
   const days = daysOf(month)
   // Six weeks of seven days from the Sunday on or before the 1st, so the 1st falls under its weekday.
@@ -137,7 +161,7 @@ export function CalendarMonth({
   return (
     // Room above the page for the spiral, and below it for the pad's next sheets.
     // Grows to the height it is given (the page fills the screen), its six weeks sharing the room equally.
-    <div className="relative isolate flex min-h-0 flex-1 flex-col pt-4 pb-3">
+    <div ref={rootRef} className="relative isolate flex min-h-0 flex-1 flex-col pt-4 pb-3">
       <span aria-hidden className="absolute inset-x-2 top-6 bottom-1.5 -z-10 rounded-2xl border border-line bg-white shadow-sm sm:inset-x-3" />
       <span aria-hidden className="absolute inset-x-4 top-8 bottom-0 -z-20 rounded-2xl border border-line bg-surface sm:inset-x-6" />
       <Spiral />
@@ -156,16 +180,40 @@ export function CalendarMonth({
             style={{ transformOrigin: '50% 0%', backfaceVisibility: 'hidden' }}
             className="flex min-h-0 w-full flex-1 flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-lg shadow-heading/10"
           >
-            {/* The page's top band, under the spiral: the month, with Today / previous / next. */}
-            <div className="flex items-center justify-between gap-3 bg-linear-to-r from-primary to-secondary px-4 pt-7 pb-2.5 sm:px-6">
-              <h2 className="text-lg text-white">{dateAs(month, { month: 'long', year: 'numeric' })}</h2>
-              <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+            {/* The page's top band, under the spiral: the month and the academic year, with Today / previous / next,
+                all on one line (smaller on phones). */}
+            <div className="flex items-center justify-between gap-1.5 bg-linear-to-r from-primary to-secondary px-2.5 pt-7 pb-2.5 sm:gap-3 sm:px-5">
+              <h2 className="sr-only">{dateAs(month, { month: 'long', year: 'numeric' })}</h2>
+              <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
+                <BandSelect
+                  label="Month"
+                  value={month}
+                  data-month={month}
+                  onChange={(next) => {
+                    monthPicked.current = true
+                    onMonthChange(next)
+                  }}
+                  options={months.map((value) => ({ value, label: dateAs(value, { month: phone ? 'short' : 'long', year: 'numeric' }) }))}
+                  className="text-xs sm:text-base"
+                />
+                {years.length > 1 && (
+                  <BandSelect
+                    label="Academic year"
+                    value={year}
+                    onChange={onYearChange}
+                    // "2026-2027" -> "2026 – 2027", or "2026–27" on phones
+                    options={years.map((option) => ({ value: option.year, label: phone ? option.year.replace(/-\d\d/, '–') : option.year.replace('-', ' – ') }))}
+                    className="text-xs sm:text-sm"
+                  />
+                )}
+              </div>
+              <div className="flex shrink-0 items-center gap-1 sm:gap-2">
                 {onToday && (
                   <button
                     type="button"
                     onClick={onToday}
                     disabled={today.startsWith(month)}
-                    className="h-8 rounded-full border border-white/45 px-3 text-sm font-semibold text-white transition-colors hover:bg-white hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:pointer-events-none disabled:opacity-50 sm:px-4"
+                    className="h-8 rounded-full border border-white/45 px-2 text-xs font-semibold text-white transition-colors hover:bg-white hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:pointer-events-none disabled:opacity-50 sm:px-4 sm:text-sm"
                   >
                     Today
                   </button>
@@ -229,7 +277,7 @@ export function CalendarMonth({
             {/* What the colours mean. */}
             <ul
               aria-label="Legend"
-              className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-line bg-surface/60 px-4 py-2 text-xs font-medium text-body sm:px-6"
+              className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 border-t border-line bg-surface/60 px-4 py-2 text-xs font-medium text-body sm:px-6"
             >
               <LegendItem swatch="rounded-[4px] bg-linear-to-br from-primary to-secondary shadow-sm shadow-primary/40">Today</LegendItem>
               <LegendItem swatch="rounded border border-slate-200 bg-slate-50">Sunday</LegendItem>
@@ -267,7 +315,7 @@ function Spiral() {
 }
 
 /** A day's least size. The weeks share whatever height the screen gives the month (from sm), so most days are taller. */
-const DAY_SIZE = 'min-h-14 p-1 sm:min-h-12'
+const DAY_SIZE = 'min-h-14 p-1 sm:min-h-11'
 
 interface DayBoxProps {
   day: string
@@ -401,6 +449,44 @@ function OtherMonthDay({ day }: { day: string }) {
   )
 }
 
+interface BandSelectProps {
+  label: string
+  value: string
+  onChange: (value: string) => void
+  options: { value: string; label: string }[]
+  className?: string
+  'data-month'?: string
+}
+
+/** A dropdown on the gradient band: see-through white with an arrow. The browser draws its list. */
+function BandSelect({ label, value, onChange, options, className, 'data-month': dataMonth }: BandSelectProps) {
+  const id = useId()
+  return (
+    <span className="relative min-w-0">
+      <label htmlFor={id} className="sr-only">
+        {label}
+      </label>
+      <select
+        id={id}
+        value={value}
+        data-month={dataMonth}
+        onChange={(event) => onChange(event.target.value)}
+        className={cn(
+          'h-8 w-full cursor-pointer appearance-none rounded-md bg-white/15 pr-5 pl-2 font-semibold sm:pr-7 sm:pl-2.5 text-white ring-1 ring-white/25 transition-colors hover:bg-white/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white',
+          className,
+        )}
+      >
+        {options.map((option) => (
+          <option key={option.value} value={option.value} className="text-sm text-heading">
+            {option.label}
+          </option>
+        ))}
+      </select>
+      <FiChevronDown aria-hidden className="pointer-events-none absolute top-1/2 right-1 -translate-y-1/2 text-xs text-white/85 sm:right-2 sm:text-base" />
+    </span>
+  )
+}
+
 function RoundButton({ label, disabled, onClick, children }: { label: string; disabled: boolean; onClick: () => void; children: ReactNode }) {
   return (
     <button
@@ -408,7 +494,7 @@ function RoundButton({ label, disabled, onClick, children }: { label: string; di
       aria-label={label}
       disabled={disabled}
       onClick={onClick}
-      className="grid size-8 place-items-center rounded-full bg-white/15 text-lg text-white transition-colors hover:bg-white hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:pointer-events-none disabled:opacity-35"
+      className="grid size-7 place-items-center rounded-full bg-white/15 text-base sm:size-8 sm:text-lg text-white transition-colors hover:bg-white hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:pointer-events-none disabled:opacity-35"
     >
       {children}
     </button>

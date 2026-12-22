@@ -1,9 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { FiChevronDown, FiX } from 'react-icons/fi'
+import { useLocation } from 'react-router'
 import { AppLink, ButtonLink, SocialLinks } from '@/components/ui'
 import { useSite } from '@/context/site-context'
 import { cn } from '@/lib'
 import type { NavItem } from '@/types/navigation'
+import { activeNavItems } from './activeNavItems'
 import { Logo } from './Logo'
 import { NavBadge } from './NavBadge'
 import { NavSearchInput } from './NavSearchInput'
@@ -21,6 +23,8 @@ interface MobileNavProps {
  */
 export function MobileNav({ items, open, onClose }: MobileNavProps) {
   const { institute, navigation } = useSite()
+  const { pathname, search, hash } = useLocation()
+  const activeItems = useMemo(() => activeNavItems(items, { pathname, search, hash }), [items, pathname, search, hash])
 
   useEffect(() => {
     if (!open) return
@@ -81,7 +85,7 @@ export function MobileNav({ items, open, onClose }: MobileNavProps) {
         <nav aria-label="Mobile" className="mt-6">
           <ul>
             {items.map((item, index) => (
-              <MobileNavItem key={item.id} item={item} onNavigate={onClose} index={index} menuOpen={open} />
+              <MobileNavItem key={item.id} item={item} activeItems={activeItems} onNavigate={onClose} index={index} menuOpen={open} />
             ))}
           </ul>
         </nav>
@@ -111,16 +115,19 @@ export function MobileNav({ items, open, onClose }: MobileNavProps) {
 
 interface MobileNavItemProps {
   item: NavItem
+  /** The entries of the open page, highlighted. */
+  activeItems: Set<NavItem>
   onNavigate: () => void
   /** Top-level position, used to stagger the entries as the menu opens. Omitted for nested entries. */
   index?: number
   menuOpen?: boolean
 }
 
-function MobileNavItem({ item, onNavigate, index, menuOpen }: MobileNavItemProps) {
+function MobileNavItem({ item, activeItems, onNavigate, index, menuOpen }: MobileNavItemProps) {
   const [expanded, setExpanded] = useState(false)
   const [search, setSearch] = useState('')
   const children = item.children ?? []
+  const active = activeItems.has(item)
   const staggered = index !== undefined
 
   // Entries marked "searchable" (e.g. Departments) only list the children that match the search box.
@@ -132,13 +139,17 @@ function MobileNavItem({ item, onNavigate, index, menuOpen }: MobileNavItemProps
     staggered && (menuOpen ? 'translate-x-0 opacity-100' : 'translate-x-6 opacity-0'),
   )
   const itemStyle = staggered && menuOpen ? { transitionDelay: `${150 + index * 35}ms` } : undefined
-  const rowClass =
-    'flex w-full items-center justify-between py-3 text-left font-medium text-heading transition-colors hover:text-primary'
+  const rowClass = cn(
+    'flex w-full items-center justify-between py-3 text-left font-medium text-heading transition-colors hover:text-primary',
+    // The open page's entry: brand text on a soft tint reaching a little out to the left of the text.
+    active &&
+      'relative isolate pr-2 text-primary before:absolute before:inset-y-1 before:right-0 before:-left-2 before:-z-10 before:rounded-md before:bg-primary/10',
+  )
 
   if (children.length === 0) {
     return (
       <li className={itemClass} style={itemStyle}>
-        <AppLink href={item.href ?? '#'} {...(item.newTab && { target: '_blank', rel: 'noopener noreferrer' })} onClick={onNavigate} className={rowClass}>
+        <AppLink href={item.href ?? '#'} {...(item.newTab && { target: '_blank', rel: 'noopener noreferrer' })} onClick={onNavigate} aria-current={active ? 'page' : undefined} className={rowClass}>
           <span>{item.label}</span>
           {item.badge && <NavBadge>{item.badge}</NavBadge>}
         </AppLink>
@@ -171,7 +182,7 @@ function MobileNavItem({ item, onNavigate, index, menuOpen }: MobileNavItemProps
               </li>
             )}
             {visibleChildren.map((child) => (
-              <MobileNavItem key={child.id} item={child} onNavigate={onNavigate} />
+              <MobileNavItem key={child.id} item={child} activeItems={activeItems} onNavigate={onNavigate} />
             ))}
             {visibleChildren.length === 0 && <li className="py-3 text-sm">No matches found</li>}
           </ul>
